@@ -311,16 +311,32 @@
     return out;
   }
   /**
-   * The straight line that fits the yearly averages best (least squares), over the years up to this one that rest on
-   * no estimate: what it adds a year, and its value in any year. Null with fewer than two such years.
+   * The trend through the yearly averages, as a curve: each year's average at the middle of its months, joined by a
+   * smooth curve that never bends past them (a monotone cubic, Steffen's), and carried on straight past the first and
+   * the last along the slope it has there. Over the years up to this one that rest on no estimate; time in months, a
+   * year's January being year × 12. Its points, and its value at any month. Null with fewer than two such years.
    */
   function salaryTrend(years, today) {
     const now = (today || new Date()).getFullYear();
-    const pts = years.filter((y) => !y.est && y.year <= now);
+    const pts = years.filter((y) => !y.est && y.year <= now).map((y) => ({ m: y.year * 12 + 12 - y.months / 2, v: y.average }));
     if (pts.length < 2) return null;
-    const mx = sum(pts.map((p) => p.year)) / pts.length, my = sum(pts.map((p) => p.average)) / pts.length;
-    const perYear = sum(pts.map((p) => (p.year - mx) * (p.average - my))) / sum(pts.map((p) => (p.year - mx) ** 2));
-    return { perYear, at: (y) => my + perYear * (y - mx) };
+    const n = pts.length, h = [], d = [], s = [];
+    for (let k = 0; k < n - 1; k++) { h.push(pts[k + 1].m - pts[k].m); d.push((pts[k + 1].v - pts[k].v) / h[k]); }
+    const sign = (x) => (x > 0 ? 1 : x < 0 ? -1 : 0);
+    for (let k = 0; k < n; k++) {
+      if (k === 0 || k === n - 1) { s.push(d[k ? k - 1 : 0]); continue; }
+      const p = (d[k - 1] * h[k] + d[k] * h[k - 1]) / (h[k - 1] + h[k]);
+      s.push((sign(d[k - 1]) + sign(d[k])) * Math.min(Math.abs(d[k - 1]), Math.abs(d[k]), Math.abs(p) / 2));
+    }
+    const at = (m) => {
+      if (m <= pts[0].m) return pts[0].v + s[0] * (m - pts[0].m);
+      if (m >= pts[n - 1].m) return pts[n - 1].v + s[n - 1] * (m - pts[n - 1].m);
+      let k = 0;
+      while (m > pts[k + 1].m) k++;
+      const t = (m - pts[k].m) / h[k], t2 = t * t, t3 = t2 * t;
+      return (2 * t3 - 3 * t2 + 1) * pts[k].v + (t3 - 2 * t2 + t) * h[k] * s[k] + (-2 * t3 + 3 * t2) * pts[k + 1].v + (t3 - t2) * h[k] * s[k + 1];
+    };
+    return { pts, at };
   }
 
   /*

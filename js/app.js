@@ -420,7 +420,6 @@
   const monthYear = (iso) => { const d = fromIso(iso); return d ? d.toLocaleDateString(loc(), { month: 'short', year: 'numeric' }).replace('.', '') : ''; };
   const riseText = (r) => (r.rise != null ? `${r.rise >= 0 ? '+' : ''}${(r.rise * 100).toFixed(1)}%` : '');
   const compact = (v) => new Intl.NumberFormat(I.lang === 'es' ? 'es-CO' : 'en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(v); // 20M, not 20m
-  const signed = (v) => (Math.round(v) > 0 ? '+' : '') + money(v);
   const percentOf = (v, total) => (total > 0 ? Math.max(0, Math.min(100, (v / total) * 100)) : 0);
   const fundShade = (i) => Math.max(0.35, 1 - i * 0.22); // each fund a step lighter, so its colour stays its own
   const swatch = (c, o, ring) => `<i class="sw${ring ? ' ring' : ''}" style="background:${c}${o != null && o < 1 ? `;opacity:${o}` : ''}" aria-hidden="true"></i>`;
@@ -502,7 +501,7 @@
   /*
    * Salary, as the Spending chart is drawn: on top, the salary picked (the one paid now, to start with), then each
    * salary over time as a line, shaded under, from the first one to today; past today, dotted in clay, a salary still to
-   * come or an estimate; and the trend through the years' averages, dashed. Touch or drag along the chart (or use the
+   * come or an estimate; and the trend, curved through the years' averages, dashed. Touch or drag along the chart (or use the
    * arrow keys) to pick another salary: the top shows it, as the year it began in; a tap there opens it. A salary with
    * no date has no place on the chart, so it is listed under it; with fewer than two dated, every salary is listed.
    */
@@ -539,9 +538,7 @@
     const ms = dated.map((r) => mo(fromIso(r.date))), tm = mo(b.today), t0 = ms[0];
     const later = ms.filter((m) => m > tm);
     const t1 = Math.max(tm, later.length ? later[later.length - 1] + 4 : tm, t0 + 1);
-    // the trend's yearly averages sit in the middle of their years
-    const tv = (m) => trend.at(m / 12 - 0.5);
-    const { top, ticks } = niceScale(Math.max(1, ...dated.map((r) => r.amount), ...(trend ? [tv(t0), tv(t1)] : [])) * 1.1);
+    const { top, ticks } = niceScale(Math.max(1, ...dated.map((r) => r.amount), ...(trend ? [trend.at(t0), trend.at(t1)] : [])) * 1.1);
     const W = 314, H = 150, pl = 30, pr = 6;
     const X = (m) => pl + ((m - t0) / (t1 - t0)) * (W - pl - pr), Y = (v) => H - (Math.max(0, Math.min(top, v)) / top) * H;
     // each salary flat until the next begins: drawn solid up to today, dotted from it
@@ -557,10 +554,16 @@
     const path = (pts) => pts.map(([m, v], k) => `${k ? 'L' : 'M'}${f(X(m))} ${f(Y(v))}`).join('');
     const out = [];
     ticks.forEach((v) => out.push(`<path class="grid" d="M${pl} ${f(Y(v))}H${W}"/><text x="${pl - 6}" y="${f(Y(v) + 3.5)}" text-anchor="end">${esc(compact(v))}</text>`));
+    // the trend, curved through the years' averages: drawn a few pixels at a time, and left out where it is under nothing
     if (trend) {
-      const a = { m: t0, v: tv(t0) }, z = { m: t1, v: tv(t1) };
-      const at0 = (p, q) => (p.v >= 0 ? p : { m: p.m + (q.m - p.m) * (p.v / (p.v - q.v)), v: 0 });
-      if (a.v >= 0 || z.v >= 0) { const p = at0(a, z), q = at0(z, a); out.push(`<path class="guide" d="M${f(X(p.m))} ${f(Y(p.v))}L${f(X(q.m))} ${f(Y(q.v))}"/>`); }
+      let d = '', on = false;
+      for (let k = 0, steps = 120; k <= steps; k++) {
+        const m = t0 + ((t1 - t0) * k) / steps, v = trend.at(m);
+        if (v < 0) { on = false; continue; }
+        d += `${on ? 'L' : 'M'}${f(X(m))} ${f(Y(v))}`;
+        on = true;
+      }
+      if (d.includes('L')) out.push(`<path class="guide" d="${d}"/>`);
     }
     const shown = past.length > 1;
     if (shown) out.push(`<path class="area" d="${path(past)}L${f(X(past[past.length - 1][0]))} ${H}L${f(X(t0))} ${H}Z"/><path class="run" d="${path(past)}"/>`);
@@ -596,7 +599,7 @@
       if (k) sum = T('×{f} since {when}', { f: (Math.round(k * 10) / 10).toLocaleString(loc()), when: esc(monthYear(a.date)) })
         + (yrs >= 1 ? ` · ${T('{p} a year on average', { p: pct(Math.pow(k, 1 / yrs) - 1) })}` : '');
     }
-    const key = `${shown ? `<span><i class="k-run"></i>${T('Salary')}</span>` : ''}${ahead.length > 1 ? `<span><i class="k-ahead"></i>${later.some((m, k) => dated[n - later.length + k].est) ? T('Estimate') : T('Still to come')}</span>` : ''}${trend ? `<span><i class="k-guide"></i>${T('Trend, {v} a year', { v: signed(trend.perYear) })}</span>` : ''}`;
+    const key = `${shown ? `<span><i class="k-run"></i>${T('Salary')}</span>` : ''}${ahead.length > 1 ? `<span><i class="k-ahead"></i>${later.some((m, k) => dated[n - later.length + k].est) ? T('Estimate') : T('Still to come')}</span>` : ''}${trend ? `<span><i class="k-guide"></i>${T('Trend')}</span>` : ''}`;
     return `<div class="sal-heads">${heads}</div>
       <div class="sal" data-key="sal-chart">
         <div class="sal-chart">

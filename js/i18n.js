@@ -148,7 +148,7 @@
     'In funds': 'En fondos',
     "{p} of December's": '{p} de lo previsto a diciembre', 'Salary now': 'Salario actual', 'since {when}': 'desde {when}',
     'Add your salary to see it year by year, and its trend.': 'Agrega tu salario para verlo año por año, con su tendencia.',
-    'Trend, {v} a year': 'Tendencia, {v} al año', 'Salaries': 'Salarios', 'Still to come': 'Por venir',
+    'Trend': 'Tendencia', 'Salaries': 'Salarios', 'Still to come': 'Por venir',
     'Salary in {y}': 'Salario en {y}', 'Estimate for {y}': 'Estimado para {y}', 'Salary from {when}': 'Salario desde {when}', 'from {when}': 'desde {when}',
     '1 day left': 'queda 1 día', '{n} days left': 'quedan {n} días', 'Paid {d}': 'Pago {d}', 'Day {n} of {t}': 'Día {n} de {t}', 'Payday {d}': 'Próximo pago {d}',
 

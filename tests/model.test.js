@@ -177,7 +177,7 @@ test('salaries in order, each estimate worked out from the one before', () => {
   assert.ok(Math.abs(h[2].amount - 11500000) < 1e-6);
 });
 
-test('the salary year by year, and the straight trend through it', () => {
+test('the salary year by year, and the curved trend through it', () => {
   const list = [
     { id: 'a', date: '2024-03-01', company: 'Acme', amount: 3000000 },
     { id: 'b', date: '2025-07-01', company: 'Acme', amount: 3600000 },
@@ -192,11 +192,16 @@ test('the salary year by year, and the straight trend through it', () => {
   assert.deepStrictEqual(ys[2].who, ['Acme', 'Lumen']);
   assert.ok(Math.abs(ys[3].average - (2 * 4800000 + 10 * 5280000) / 12) < 1e-6); // the estimate: 10% on the one before
   const t = M.salaryTrend(ys, new Date(2026, 6, 9)); // the estimate's year is left out
-  const xs = [2024, 2025, 2026], vs = ys.slice(0, 3).map((y) => y.average);
-  const mx = 2025, my = (vs[0] + vs[1] + vs[2]) / 3;
-  const slope = ((xs[0] - mx) * (vs[0] - my) + (xs[2] - mx) * (vs[2] - my)) / 2;
-  assert.ok(Math.abs(t.perYear - slope) < 1e-6);
-  assert.ok(Math.abs(t.at(2025) - my) < 1e-6);
+  // each year's average at the middle of its months: 2024 from March, so its middle is the start of August
+  assert.deepStrictEqual(t.pts.map((p) => p.m), [2024 * 12 + 7, 2025 * 12 + 6, 2026 * 12 + 6]);
+  t.pts.forEach((p, k) => assert.ok(Math.abs(t.at(p.m) - ys[k].average) < 1e-6));
+  // a curve, not a straight line, and it never bends past the averages
+  const mid = (2024 * 12 + 7 + 2025 * 12 + 6) / 2, line = (ys[0].average + ys[1].average) / 2;
+  assert.ok(Math.abs(t.at(mid) - line) > 1000);
+  for (let m = 2024 * 12 + 7, prev = -Infinity; m <= 2026 * 12 + 6; m += 0.25) { const v = t.at(m); assert.ok(v >= prev - 1e-6); prev = v; }
+  // past the last average it carries on straight, along the slope between the last two
+  const slope = (ys[2].average - ys[1].average) / 12;
+  assert.ok(Math.abs(t.at(2026 * 12 + 12) - (ys[2].average + 6 * slope)) < 1e-6);
   assert.strictEqual(M.salaryTrend(ys.slice(0, 1), new Date(2026, 6, 9)), null);
   assert.deepStrictEqual(M.salaryYears([], new Date()), []);
 });
