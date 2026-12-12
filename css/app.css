@@ -345,10 +345,13 @@ button.st-explain:focus-visible { outline: 1.5px solid var(--accent); outline-of
 /* the line under a page's title can carry its key figure */
 .sub b { font-weight: 500; color: var(--ink); }
 
-/* under the year's columns, the chosen month: its name, then its figures, each part's swatch beside its name */
-.ymonth { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--edge); }
-.ytotals.mfigs { margin-top: 12px; row-gap: 16px; }
-.ytotals .lbl i { display: inline-block; width: 8px; height: 8px; margin-right: 6px; vertical-align: 0; }
+/* under the year's columns, the chosen month: its name, how much of its income is assigned and what is left over */
+.ymonth { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--edge); }
+.ysay { font: 400 13px/1.3 var(--font); color: var(--soft); text-align: right; }
+.ysay .fig { font-size: 15px; }
+/* a group of the planner, as a section of Balance: each line's detail under its name, past its square */
+.plan-panel .row .detail { padding-left: 18px; }
+.bal-sum .seccap { margin-top: 16px; padding: 0; }
 
 /* Spending: each budget as a tile, two to a row; the last one adds a budget */
 .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -461,9 +464,6 @@ button.yweeks { all: unset; box-sizing: border-box; padding: 15px 0 15px 12px; m
 .ymonths { margin-top: 8px; margin-left: 32px; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 5px; text-align: center;
   font: 500 9px/1 var(--font); letter-spacing: 0; text-transform: uppercase; color: var(--label); }
 .ymonths .on { color: var(--ink); font-weight: 700; }
-.ytotals { margin-top: 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
-.ytotals .lbl { display: block; }
-.ytotals .fig { display: block; margin-top: 6px; font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* a section of the planner: its name, its total for the month and its share of income */
 .sec-head .sec-sum { display: flex; align-items: baseline; gap: 8px; font: 500 15px/1 var(--fig); color: var(--ink); white-space: nowrap; }

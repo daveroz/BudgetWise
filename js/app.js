@@ -3,9 +3,9 @@
  * buttons, the car's lights in its motion). Four pages, drawn from the state on every change and patched into place
  * (js/morph.js); motion in js/motion.js.
  *
- *   Planner   one planner a year, as many years as you like: a month's income, expenses, savings and debt on the
- *             driver display, what is left over, where the income goes, the year in twelve columns, and every line
- *             (an amount a month, so much a week, or the same as another line)
+ *   Planner   one planner a year, as many years as you like: the year in twelve columns, how much of the chosen month's
+ *             income is assigned and what is left over; then income, expenses, savings and debt one at a time, each
+ *             line an amount a month, so much a week, or the same as another line
  *   Spending  the pay period running now: each tracked expense's budget, what has gone and what is left
  *   Balance   what you have, what is set aside, what is free; savings pots and their year-end estimates; funds;
  *             the salary over the years
@@ -94,7 +94,7 @@
   const groupColour = { income: 'var(--ink)', expense: 'var(--expense)', saving: 'var(--saving)', debt: 'var(--debt)' };
 
   // ---------------------------------------------------------------- state
-  const ui = { tab: 'planner', month: null, dialog: null, scroll: {}, frames: {}, periodKey: null, sums: false, hideRestore: false, balTab: 'accounts', salId: null };
+  const ui = { tab: 'planner', month: null, dialog: null, scroll: {}, frames: {}, periodKey: null, sums: false, hideRestore: false, balTab: 'accounts', planGroup: 'expense', salId: null };
   const settings = () => S.settings;
   const plan = () => S.active;
   const today = () => new Date();
@@ -156,32 +156,40 @@
     return (same ? (vals[0] ? T('Every month') : T('Not set')) : T('Changes by month')) + cycle;
   }
 
-  function renderLines(p, c, g, m) {
-    const gr = c.groups[g];
-    const inc = c.months[m].income;
-    const total = gr.total[m];
-    const share = g === 'income' ? null : (inc > 0 ? total / inc : null);
-    const tracked = S.spending.tracked;
+  /**
+   * One group of the planner at a time, as Balance's sections are: its total and its share of the income, a bar with a
+   * part for each line, each line's square the colour of its part, so the list is the bar's legend; the debt capacity
+   * sits with the debts. A line with nothing in the month has an empty square. Tap a line to change it.
+   */
+  function planPanel(p, c, g, m) {
+    const gr = c.groups[g], mo = c.months[m], total = gr.total[m];
+    const tracked = S.spending.tracked, isTracked = (l) => g === 'expense' && tracked.some((t) => M.sameName(t, l.name));
+    const live = gr.lines.filter((l) => c.values[l.id][m] > 0);
+    const step = Math.min(0.22, 0.65 / Math.max(1, live.length - 1));
+    const tone = (l) => { const k = live.indexOf(l); return k < 0 ? null : Math.max(0.35, 1 - k * step); };
     const rows = gr.lines.map((l) => {
-      const val = c.values[l.id][m];
-      const tags = (l.salary && g === 'income' ? `<span class="tag">${T('Salary')}</span>` : '') +
-        (g === 'expense' && tracked.some((t) => M.sameName(t, l.name)) ? `<span class="tag">${T('Tracked')}</span>` : '');
+      const val = c.values[l.id][m], o = tone(l);
+      const tags = (l.salary && g === 'income' ? `<span class="tag">${T('Salary')}</span>` : '') + (isTracked(l) ? `<span class="tag">${T('Tracked')}</span>` : '');
       return `<button class="row" data-act="open" data-dlg="line" data-id="${esc(l.id)}" data-key="line-${esc(l.id)}">
-          <span class="words"><span class="name">${esc(l.name || T('Untitled'))}${tags}</span><span class="detail">${lineDetail(p, l, c, m)}</span></span>
-          <span class="value${val ? '' : ' zero'}">${money(val)}</span>
+          <span class="words"><span class="name">${o != null ? swatch(groupColour[g], o) : swatch('none', null, true)}${esc(l.name || T('Untitled'))}${tags}</span><span class="detail">${lineDetail(p, l, c, m)}</span></span>
+          <span class="value${val ? '' : ' zero'}">${money(val)}${val && total > 0 ? `<small>${pct(val / total)}</small>` : ''}</span>
         </button>`;
     }).join('');
-    // the debt a month could still take on sits with the debts
-    const mo = c.months[m];
     const cap = g !== 'debt' ? '' : `<button class="seccap" data-act="open" data-dlg="capacity" data-key="sec-cap" aria-label="${T('How debt capacity is worked out')}">
           <span class="lbl">${T('Debt capacity')}${icon('info')}</span>
           <span class="seccap-fig${mo.capacity < 0 ? ' short' : ''}">${money(mo.capacity)}<small>${T('{p} of the salary', { p: pct(mo.capacityPct) })}</small></span></button>`;
     const add = `<button class="row add" data-act="add-line" data-group="${g}" data-key="add-${g}">${icon('plus', { cls: 'plus' })}<span class="words"><span class="name">${T(groupAdd[g])}</span></span></button>`;
-    return `<section class="sec" data-key="sec-${g}">
-        <div class="sec-head"><h2 class="section"><i style="background:${groupColour[g]}" aria-hidden="true"></i>${T(groupName[g])}</h2>
-          <span class="sec-sum">${money(total)}${share != null ? `<small>${pct(share)}</small>` : ''}</span></div>
-        ${cap}<div class="card list">${rows}${add}</div>
-      </section>`;
+    const n = gr.lines.filter(isTracked).length;
+    const note = [I.n(gr.lines.length, 'line'), n ? T('{n} tracked on Spending', { n }) : ''].filter(Boolean).join(' · ');
+    const share = g !== 'income' && mo.income > 0 ? ` · ${T('{p} of the income', { p: pct(total / mo.income) })}` : '';
+    return `<div class="card bal-panel plan-panel" role="region" aria-label="${esc(T(groupName[g]))}" data-key="plan-panel-${g}">
+        <div class="bal-sum">
+          <span class="lbl">${T(groupName[g])}${share}</span>
+          <span class="bal-fig fig">${money(total)}</span>
+          <span class="bal-note">${note}</span>
+          ${split(live.map((l) => ({ v: c.values[l.id][m], c: groupColour[g], o: tone(l) })), 'big')}
+          ${cap}
+        </div>${rows}${add}</div>`;
   }
 
   // The year as budget capacity: each column is its month's whole income, up to the line, filled from the bottom by
@@ -216,12 +224,9 @@
   function yearChart(c, m) {
     const cols = c.months.map((x, i) => capacityColumn(x, i, i === m)).join('');
     const names = c.months.map((x, i) => `<span${i === m ? ' class="on"' : ''}>${esc(monthName(i).slice(0, 3))}</span>`).join('');
-    const mo = c.months[m];
-    const cell = (name, v, key, cls) => `<div><span class="lbl">${key ? `<i style="background:var(--${key})" aria-hidden="true"></i>` : ''}${name}</span><span class="fig${cls || ''}" data-n="${Math.round(v)}">${money(v)}</span></div>`;
-    const parts = [['expense', mo.expense, T('Expenses'), mo.expensePct], ['saving', mo.saving, T('Savings'), mo.savingPct], ['debt', mo.debt, T('Debt'), mo.debtPct]];
-    const left = mo.surplus < 0 ? cell(T('Short'), -mo.surplus, 'short', ' short') : cell(T('Left over'), mo.surplus);
-    const named = (name, share) => (share != null ? `${name} · ${pct(share)}` : name);
-    const figs = cell(T('Income'), mo.income) + left + parts.map(([k, v, name, share]) => cell(named(name, share), v, k)).join('');
+    const mo = c.months[m], short = mo.surplus < 0, out = mo.expense + mo.saving + mo.debt;
+    const fig = `<b class="fig${short ? ' short' : ''}" data-n="${Math.round(Math.abs(mo.surplus))}">${money(Math.abs(mo.surplus))}</b>`;
+    const said = mo.income > 0 ? T(short ? '{p} assigned · {v} short' : '{p} assigned · {v} left over', { p: pct(out / mo.income), v: fig }) : esc(usage(mo));
     const key = [['expense', T('Expenses')], ['saving', T('Savings')], ['debt', T('Debt')]].map(([k, name]) => `<span><i style="background:var(--${k})"></i>${name}</span>`).join('')
       + `<span><i class="free"></i>${T('Left over')}</span>`;
     return `<section class="ychart" aria-label="${T('Budget capacity')} · ${c.year}">
@@ -233,8 +238,7 @@
           <div class="ycols" data-key="ycols"><i class="yline half" style="bottom:${LINE / 2}%" aria-hidden="true"></i><i class="yline" style="bottom:${LINE}%" aria-hidden="true"></i>${cols}</div>
         </div>
         <div class="ymonths" aria-hidden="true">${names}</div>
-        <div class="ymonth"><span class="lbl b">${esc(monthName(m, 'long'))}</span></div>
-        <div class="ytotals mfigs">${figs}</div>
+        <div class="ymonth mfigs"><span class="lbl b">${esc(monthName(m, 'long'))}</span><span class="ysay">${said}</span></div>
       </section>`;
   }
 
@@ -246,6 +250,7 @@
 
   function renderPlanner() {
     const p = plan(), c = M.computePlan(p, settings()), m = shownMonth(p), mo = c.months[m];
+    const grp = M.GROUPS.includes(ui.planGroup) ? ui.planGroup : 'expense';
     const years = strip('years', S.plans.map((x) => ({ id: x.id, label: String(x.year), on: x.id === p.id, attrs: `data-act="open-plan" data-id="${esc(x.id)}"` })), '', T('Planners'));
     return `
       ${restoreNotice()}
@@ -259,7 +264,8 @@
       </div>
       ${years}
       ${yearChart(c, m)}
-      ${M.GROUPS.map((g) => renderLines(p, c, g, m)).join('')}
+      ${strip('groups', M.GROUPS.map((g) => ({ id: g, label: T(groupName[g]), on: g === grp, attrs: `data-act="plan-group" data-group="${g}"` })), 'bal-strip', T('Planner sections'))}
+      ${planPanel(p, c, grp, m)}
       <p class="hint" style="padding-top:18px">${T('Each month runs from its payday to the next one. Weekly lines count the Sundays in between.')}</p>`;
   }
 
@@ -434,11 +440,10 @@
   function renderBalance() {
     const b = M.computeBalance(S.data, today());
     const tab = balTabs.some((t) => t[0] === ui.balTab) ? ui.balTab : 'accounts', name = balTabs.find((t) => t[0] === tab)[1];
-    const years = M.salaryYears(b.salaries, b.today), trend = M.salaryTrend(years, b.today);
     const kindSum = (k) => b.accounts.filter((a) => a.kind === k).reduce((s, a) => s + a.amount, 0);
     const december = b.pots.reduce((s, p) => s + p.estimate, 0) + kindSum('savings');
     const sections = strip('balance', balTabs.map(([id, label]) => ({ id, label: T(label), on: id === tab, attrs: `data-act="bal-tab" data-tab="${id}"` })), 'bal-strip', T('Balance sections'));
-    const panel = tab === 'accounts' ? accountsPanel(b) : tab === 'savings' ? savingsPanel(b, december) : tab === 'funds' ? fundsPanel(b) : salaryPanel(b, years, trend);
+    const panel = tab === 'accounts' ? accountsPanel(b) : tab === 'savings' ? savingsPanel(b, december) : tab === 'funds' ? fundsPanel(b) : salaryPanel(b);
     return `
       <div class="head"><div class="head-text"><span class="kicker">${T('Balance · today')}</span><h1 class="title">${T('Balance')}</h1>
         <span class="sub">${esc(longDate(today()))}</span></div>${backupBtn()}</div>
@@ -501,19 +506,19 @@
   /*
    * Salary, as the Spending chart is drawn: on top, the salary picked (the one paid now, to start with), then each
    * salary over time as a line, shaded under, from the first one to today; past today, dotted in clay, a salary still to
-   * come or an estimate; and the trend, curved through the years' averages, dashed. Touch or drag along the chart (or use the
+   * come or an estimate. Touch or drag along the chart (or use the
    * arrow keys) to pick another salary: the top shows it, as the year it began in; a tap there opens it. A salary with
    * no date has no place on the chart, so it is listed under it; with fewer than two dated, every salary is listed.
    */
-  function salaryPanel(b, years, trend) {
+  function salaryPanel(b) {
     const dated = b.salaries.filter((r) => fromIso(r.date));
-    const chart = dated.length >= 2 ? salaryChart(b, dated, trend) : '';
+    const chart = dated.length >= 2 ? salaryChart(b, dated) : '';
     const listed = (chart ? b.salaries.filter((r) => !fromIso(r.date)) : b.salaries.slice().reverse()).map((r) => salaryRow(r)).join('');
     const cur = b.currentSalary;
     const about = cur ? [esc(cur.company || T('Untitled')), cur.date ? T('since {when}', { when: esc(monthYear(cur.date)) }) : '', riseText(cur)].filter(Boolean).join(' · ') : '';
     const head = chart ? '' : `<div class="bal-sum">
         <span class="lbl">${T('Salary now')}</span>
-        ${cur ? `<span class="bal-fig fig">${money(cur.amount)}</span><span class="bal-note">${about}</span>` : `<span class="bal-note">${T('Add your salary to see it year by year, and its trend.')}</span>`}
+        ${cur ? `<span class="bal-fig fig">${money(cur.amount)}</span><span class="bal-note">${about}</span>` : `<span class="bal-note">${T('Add your salary to see it over the years.')}</span>`}
       </div>`;
     return `${head}${chart}${listed}${addRow('salary', T('Add salary'))}`;
   }
@@ -531,14 +536,14 @@
     const when = now ? T('since {when}', { when: esc(monthYear(r.date)) }) : r.est ? esc(monthYear(r.date)) : ahead ? '' : T('from {when}', { when: esc(monthYear(r.date)) });
     return { label, note: [esc(r.company || T('Untitled')), when, riseText(r)].filter(Boolean).join(' · ') };
   }
-  function salaryChart(b, dated, trend) {
+  function salaryChart(b, dated) {
     const n = dated.length, f = (v) => v.toFixed(1);
     // time in months, a day a 31st of one
     const mo = (d) => d.getFullYear() * 12 + d.getMonth() + (d.getDate() - 1) / 31;
     const ms = dated.map((r) => mo(fromIso(r.date))), tm = mo(b.today), t0 = ms[0];
     const later = ms.filter((m) => m > tm);
     const t1 = Math.max(tm, later.length ? later[later.length - 1] + 4 : tm, t0 + 1);
-    const { top, ticks } = niceScale(Math.max(1, ...dated.map((r) => r.amount), ...(trend ? [trend.at(t0), trend.at(t1)] : [])) * 1.1);
+    const { top, ticks } = niceScale(Math.max(1, ...dated.map((r) => r.amount)) * 1.1);
     const W = 314, H = 150, pl = 30, pr = 6;
     const X = (m) => pl + ((m - t0) / (t1 - t0)) * (W - pl - pr), Y = (v) => H - (Math.max(0, Math.min(top, v)) / top) * H;
     // each salary flat until the next begins: drawn solid up to today, dotted from it
@@ -554,17 +559,6 @@
     const path = (pts) => pts.map(([m, v], k) => `${k ? 'L' : 'M'}${f(X(m))} ${f(Y(v))}`).join('');
     const out = [];
     ticks.forEach((v) => out.push(`<path class="grid" d="M${pl} ${f(Y(v))}H${W}"/><text x="${pl - 6}" y="${f(Y(v) + 3.5)}" text-anchor="end">${esc(compact(v))}</text>`));
-    // the trend, curved through the years' averages: drawn a few pixels at a time, and left out where it is under nothing
-    if (trend) {
-      let d = '', on = false;
-      for (let k = 0, steps = 120; k <= steps; k++) {
-        const m = t0 + ((t1 - t0) * k) / steps, v = trend.at(m);
-        if (v < 0) { on = false; continue; }
-        d += `${on ? 'L' : 'M'}${f(X(m))} ${f(Y(v))}`;
-        on = true;
-      }
-      if (d.includes('L')) out.push(`<path class="guide" d="${d}"/>`);
-    }
     const shown = past.length > 1;
     if (shown) out.push(`<path class="area" d="${path(past)}L${f(X(past[past.length - 1][0]))} ${H}L${f(X(t0))} ${H}Z"/><path class="run" d="${path(past)}"/>`);
     if (ahead.length > 1) out.push(`<path class="ahead" d="${path(ahead)}"/>`);
@@ -599,7 +593,7 @@
       if (k) sum = T('×{f} since {when}', { f: (Math.round(k * 10) / 10).toLocaleString(loc()), when: esc(monthYear(a.date)) })
         + (yrs >= 1 ? ` · ${T('{p} a year on average', { p: pct(Math.pow(k, 1 / yrs) - 1) })}` : '');
     }
-    const key = `${shown ? `<span><i class="k-run"></i>${T('Salary')}</span>` : ''}${ahead.length > 1 ? `<span><i class="k-ahead"></i>${later.some((m, k) => dated[n - later.length + k].est) ? T('Estimate') : T('Still to come')}</span>` : ''}${trend ? `<span><i class="k-guide"></i>${T('Trend')}</span>` : ''}`;
+    const key = `${shown ? `<span><i class="k-run"></i>${T('Salary')}</span>` : ''}${ahead.length > 1 ? `<span><i class="k-ahead"></i>${later.some((m, k) => dated[n - later.length + k].est) ? T('Estimate') : T('Still to come')}</span>` : ''}`;
     return `<div class="sal-heads">${heads}</div>
       <div class="sal" data-key="sal-chart">
         <div class="sal-chart">
@@ -607,7 +601,7 @@
           <div class="sal-pick" tabindex="0" role="slider" aria-label="${T('Salaries')}" aria-valuemin="0" aria-valuemax="${n - 1}" aria-valuenow="${pick}" aria-valuetext="${esc(tell(pick))}"
             data-xs="${ms.map((m) => f(X(m))).join(' ')}" data-w="${W}" data-says="${esc(JSON.stringify(dated.map((r, i) => tell(i))))}" data-ids="${esc(dated.map((r) => r.id).join(' '))}"></div>
         </div>
-        <div class="line-key" aria-hidden="true">${key}</div>
+        ${ahead.length > 1 ? `<div class="line-key" aria-hidden="true">${key}</div>` : ''}
         ${sum ? `<p class="sal-sum">${sum}</p>` : ''}
       </div>`;
   }
@@ -1053,7 +1047,7 @@
   const together = (delay, step) => (i) => MO.SETTLED - delay - i * step;
   function arrive(tab) {
     const page = $('#page-' + tab);
-    if (tab === 'planner') { countFigs(page, 300, MO.SETTLED - 300); growColumns(page); }
+    if (tab === 'planner') { countFigs(page, 300, MO.SETTLED - 300); growColumns(page); MO.fill($$('.plan-panel .bal-split', page), 380, 0, together(380, 0)); }
     if (tab === 'spending') {
       const tracks = $$('.free-run i, .track span', page), step = Math.min(40, 360 / Math.max(1, tracks.length));
       MO.fill(tracks, 380, step, together(380, step));
@@ -1064,7 +1058,7 @@
       MO.fill(fills, 380, step, together(380, step));
     }
   }
-  /** A section of Balance opening under the strip: it rises in, its bars fill and its columns grow, done by 0.9 s. */
+  /** A section of Balance (or a group of the planner) opening under the strip: it rises in, its bars fill and its columns grow, done by 0.9 s. */
   function panelIn(panel) {
     if (!panel) return;
     MO.rise([panel], 0);
@@ -1178,6 +1172,14 @@
         MO.at(tap, () => panelIn($('#page-balance .bal-panel')));
         return;
       }
+      case 'plan-group': {
+        const to = el.dataset.group;
+        if (to === ui.planGroup) return;
+        ui.planGroup = to;
+        render();
+        MO.at(tap, () => panelIn($('#page-planner .plan-panel')));
+        return;
+      }
       case 'close': closeDialog(); return;
       case 'open': {
         const dlg = el.dataset.dlg;
@@ -1277,7 +1279,7 @@
         S.spending.tracked = on ? (t.some((x) => M.sameName(x, l.name)) ? t : t.concat([l.name])) : t.filter((x) => !M.sameName(x, l.name));
         changed(); return;
       }
-      case 'line-group': findLine(id).group = el.dataset.val; changed(); return;
+      case 'line-group': findLine(id).group = el.dataset.val; ui.planGroup = el.dataset.val; changed(); return;
       case 'line-up': {
         const l = findLine(id), same = p.lines.filter((x) => x.group === l.group), i = same.indexOf(l);
         if (i <= 0) return;

@@ -33,7 +33,7 @@
     'Add income': 'Agregar ingreso', 'Add expense': 'Agregar gasto', 'Add saving': 'Agregar ahorro', 'Add debt': 'Agregar deuda',
     'Weekly': 'Semanal', ', rounded up': ', redondeado hacia arriba', 'Same as {line}': 'Igual que {line}',
     'Every month': 'Cada mes', 'Not set': 'Sin valor', 'Changes by month': 'Cambia según el mes', 'Tracked': 'Con presupuesto',
-    'Left over': 'Sobrante', 'left over': 'sobrante', 'Short': 'Faltante', 'Where the income goes': 'A dónde va el ingreso',
+    'Left over': 'Sobrante', 'left over': 'sobrante', 'Where the income goes': 'A dónde va el ingreso',
     'Budget capacity': 'Capacidad del presupuesto',
     '{p} of the income assigned': '{p} del ingreso asignado', '{p} assigned · {q} left': '{p} asignado · {q} libre',
     '{p} assigned · {q} short': '{p} asignado · {q} faltante', 'Nothing planned yet': 'Nada planeado todavía',
@@ -45,7 +45,9 @@
     'payday the {d}': 'pago el {d}', 'New planner': 'Planeador nuevo',
     'How the weeks are counted': 'Cómo se cuentan las semanas',
     'How debt capacity is worked out': 'Cómo se calcula la capacidad de endeudamiento', 'Debt capacity': 'Capacidad de endeudamiento',
-    '{p} of the salary': '{p} del salario',
+    '{p} of the salary': '{p} del salario', '{p} of the income': '{p} del ingreso',
+    '{p} assigned · {v} left over': '{p} asignado · {v} de sobrante', '{p} assigned · {v} short': '{p} asignado · faltan {v}',
+    '{n} tracked on Spending': '{n} con seguimiento en Gastos', 'Planner sections': 'Secciones del planificador',
     'Each month runs from its payday to the next one. Weekly lines count the Sundays in between.':
       'Cada mes va de su día de pago al siguiente. Las líneas semanales cuentan los domingos que hay entre ambos.',
 
@@ -147,8 +149,8 @@
     'Balance sections': 'Secciones del balance', 'What you have': 'Lo que tienes',
     'In funds': 'En fondos',
     "{p} of December's": '{p} de lo previsto a diciembre', 'Salary now': 'Salario actual', 'since {when}': 'desde {when}',
-    'Add your salary to see it year by year, and its trend.': 'Agrega tu salario para verlo año por año, con su tendencia.',
-    'Trend': 'Tendencia', 'Salaries': 'Salarios', 'Still to come': 'Por venir',
+    'Add your salary to see it over the years.': 'Agrega tu salario para verlo a lo largo de los años.',
+    'Salaries': 'Salarios', 'Still to come': 'Por venir',
     'Salary in {y}': 'Salario en {y}', 'Estimate for {y}': 'Estimado para {y}', 'Salary from {when}': 'Salario desde {when}', 'from {when}': 'desde {when}',
     '1 day left': 'queda 1 día', '{n} days left': 'quedan {n} días', 'Paid {d}': 'Pago {d}', 'Day {n} of {t}': 'Día {n} de {t}', 'Payday {d}': 'Próximo pago {d}',
 
