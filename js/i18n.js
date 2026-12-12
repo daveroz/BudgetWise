@@ -84,7 +84,7 @@
     'Pay periods': 'Periodos de pago', 'Own budget': 'Presupuesto propio', 'Track another expense': 'Llevar otro gasto',
     'left of {budget}': 'libres de {budget}', 'over {budget}': 'pasado de {budget}',
     'Spent this period': 'Gastado en el periodo', 'of {budget}': 'de {budget}', 'in the budgets': 'en los presupuestos',
-    'Budgets {v}': 'Presupuestos {v}', 'Today': 'Hoy', 'Spent so far': 'Gastado hasta hoy', 'Even pace': 'Ritmo parejo',
+    'Budgets {v}': 'Presupuestos {v}', 'Spent so far': 'Gastado hasta hoy', 'Even pace': 'Ritmo parejo',
     'At this pace': 'A este ritmo',
     'Spent so far each day of the pay period, against an even pace': 'Lo gastado cada día del periodo, frente a un ritmo parejo',
     'At this pace the budgets reach {v} by payday, {d} over.': 'A este ritmo los presupuestos llegan a {v} el día de pago: {d} de más.',
@@ -148,7 +148,8 @@
     'In funds': 'En fondos',
     "{p} of December's": '{p} de lo previsto a diciembre', 'Salary now': 'Salario actual', 'since {when}': 'desde {when}',
     'Add your salary to see it year by year, and its trend.': 'Agrega tu salario para verlo año por año, con su tendencia.',
-    'Average that year': 'Promedio del año', 'With an estimate': 'Con un estimado', 'Trend, {v} a year': 'Tendencia, {v} al año',
+    'Trend, {v} a year': 'Tendencia, {v} al año', 'Salaries': 'Salarios', 'Still to come': 'Por venir',
+    'Salary in {y}': 'Salario en {y}', 'Estimate for {y}': 'Estimado para {y}', 'Salary from {when}': 'Salario desde {when}', 'from {when}': 'desde {when}',
     '1 day left': 'queda 1 día', '{n} days left': 'quedan {n} días', 'Paid {d}': 'Pago {d}', 'Day {n} of {t}': 'Día {n} de {t}', 'Payday {d}': 'Próximo pago {d}',
 
     // settings and backups

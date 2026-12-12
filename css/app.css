@@ -371,27 +371,31 @@ button.tile.add .plus { width: 16px; height: 16px; }
 .pace-head .lbl { display: block; }
 .pace-fig { display: block; margin-top: 10px; font: 500 30px/1 var(--fig); letter-spacing: -0.02em; color: var(--ink); white-space: nowrap; }
 .pace-of { flex: 0 1 auto; min-width: 0; font: 400 13px/1.35 var(--font); color: var(--soft); text-align: right; }
-.pace-chart { display: block; width: 100%; height: auto; margin-top: 18px; overflow: visible; }
-.pace-chart text { font: 400 10px var(--font); fill: var(--label); }
-.pace-chart text.soft { fill: var(--soft); }
-.pace-chart text.now { fill: var(--ink); }
-.pace-chart text.today { font-size: 9px; letter-spacing: 0.08em; }
-.pace-chart text.halo { paint-order: stroke; stroke: var(--card); stroke-width: 4px; stroke-linejoin: round; }
-.pace-chart .grid { stroke: var(--div); }
-.pace-chart .axis { stroke: var(--tick); }
-.pace-chart .budget { stroke: var(--tick); stroke-dasharray: 2 3; }
-.pace-chart .even { fill: none; stroke: var(--label); stroke-width: 1.5; stroke-dasharray: 5 4; }
-.pace-chart .area { fill: rgba(242, 242, 242, 0.07); }
-.pace-chart .spent { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
-.pace-chart .at { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 2 3; }
-.pace-chart .mark { stroke: var(--ring); stroke-dasharray: 2 3; }
-.pace-chart .dot { fill: var(--ink); stroke: var(--card); stroke-width: 2; }
-.pace-key { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 14px; font: 400 12px/1.2 var(--font); color: var(--soft); }
-.pace-key span { display: inline-flex; align-items: center; gap: 7px; }
-.pace-key i { display: block; width: 16px; }
-.pace-key .k-spent { height: 2px; background: var(--ink); }
-.pace-key .k-even { border-top: 1.5px dashed var(--label); }
-.pace-key .k-at { border-top: 1.5px dotted var(--accent); }
+.line-chart { display: block; width: 100%; height: auto; overflow: visible; }
+.pace .line-chart { margin-top: 18px; }
+.line-chart text { font: 400 10px var(--font); fill: var(--label); }
+.line-chart text.soft { fill: var(--soft); }
+.line-chart text.now { fill: var(--ink); }
+.line-chart text.today { font-size: 9px; letter-spacing: 0.08em; }
+.line-chart text.halo { paint-order: stroke; stroke: var(--card); stroke-width: 4px; stroke-linejoin: round; }
+.line-chart .grid { stroke: var(--div); }
+.line-chart .axis { stroke: var(--tick); }
+.line-chart .ref { stroke: var(--tick); stroke-dasharray: 2 3; }
+.line-chart .guide { fill: none; stroke: var(--label); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.line-chart .area { fill: rgba(242, 242, 242, 0.07); }
+.line-chart .run { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.line-chart .ahead { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 2 3; }
+.line-chart .mark { stroke: var(--ring); stroke-dasharray: 2 3; }
+.line-chart .dot { fill: var(--ink); stroke: var(--card); stroke-width: 2; }
+.line-chart .dot.est { fill: var(--accent); }
+.line-chart .pt { fill: var(--soft); }
+.line-chart .pt.est { fill: var(--card); stroke: var(--accent); stroke-width: 1.5; }
+.line-key { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 14px; font: 400 12px/1.2 var(--font); color: var(--soft); }
+.line-key span { display: inline-flex; align-items: center; gap: 7px; }
+.line-key i { display: block; flex: none; width: 16px; }
+.line-key .k-run { height: 2px; background: var(--ink); }
+.line-key .k-guide { border-top: 1.5px dashed var(--label); }
+.line-key .k-ahead { border-top: 1.5px dotted var(--accent); }
 .pace-say { margin-top: 12px; font: 400 14px/1.45 var(--font); color: var(--soft); }
 .pace-say b { font-weight: 500; color: var(--ink); }
 .pace-say b.over { color: var(--short); }
@@ -543,47 +547,23 @@ button.yweeks { all: unset; box-sizing: border-box; padding: 15px 0 15px 12px; m
 .pot-track { height: 6px; margin-top: 10px; background: #2A2A2A; }
 .pot-foot { display: flex; justify-content: space-between; gap: 12px; margin-top: 7px; font: 400 12px/1.25 var(--font); color: var(--label); }
 
-/* the salary year by year: the year read, a bar a year on a light scale with the trend dashed through it, the years */
-.yr { position: relative; padding: 8px 16px 18px; }
-/* the chosen year's salaries under the bars: every year's drawn in the same place and only the chosen one seen, so
-   the space is the tallest year's and what follows never moves */
-.yr-recs { display: grid; margin-top: 14px; border-top: 1px solid var(--div); }
-.yr-rec { grid-area: 1 / 1; visibility: hidden; }
-.yr-rec.on { visibility: visible; }
-.yr-rec .row { padding-left: 0; padding-right: 0; }
-.yr-rec .row + .row::before { left: 0; right: 0; }
-.yr-chart { display: grid; grid-template-columns: 32px minmax(0, 1fr); grid-template-rows: 150px auto; margin-top: 4px; }
-.yr-y { position: relative; grid-column: 1; grid-row: 1; }
-.yr-y span { position: absolute; right: 6px; transform: translateY(50%); font: 400 10px/1 var(--font); color: var(--label); white-space: nowrap; }
-.yr-plot { position: relative; grid-column: 2; grid-row: 1; box-shadow: 0 1px 0 var(--tick); }
-.yr-grid i { position: absolute; left: 0; right: 0; height: 1px; background: var(--div); }
-.yr-cols { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: pointer; outline: none; }
-.yr-cols:focus-visible { outline: 1.5px solid var(--accent); outline-offset: 6px; }
-.yr-col { position: relative; height: 100%; }
-.yr-bar { position: absolute; bottom: 0; left: 0; right: 0; width: min(74%, 36px); margin: 0 auto; background: #6B6B6B; transform-origin: 50% 100%; transition: background-color 160ms ease; }
-.yr-col.on .yr-bar { background: var(--ink); }
-.yr-col.est .yr-bar { background: repeating-linear-gradient(135deg, #5A5A5A 0 2px, #1C1C1C 2px 5px); box-shadow: inset 0 0 0 1px var(--soft); }
-.yr-col.est.on .yr-bar { background: repeating-linear-gradient(135deg, var(--ink) 0 2px, #1C1C1C 2px 5px); box-shadow: inset 0 0 0 1px var(--ink); }
-.yr-val { position: absolute; left: 50%; display: none; transform: translate(-50%, -5px); font: 400 10px/1 var(--font); color: var(--soft); white-space: nowrap; pointer-events: none; }
-.yr-col.lab .yr-val, .yr-col.on .yr-val { display: block; }
-.yr-col.on .yr-val { color: var(--ink); }
-.yr-col.first:not(.last) .yr-val { margin-left: calc(-1 * min(37%, 18px)); transform: translateY(-5px); }
-.yr-col.last:not(.first) .yr-val { left: auto; right: 50%; margin-right: calc(-1 * min(37%, 18px)); transform: translateY(-5px); }
-.yr-trend { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.yr-trend path { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; }
-.yr-x { grid-column: 2; grid-row: 2; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); margin-top: 7px; font: 400 10px/1 var(--font); color: var(--label); text-align: center; }
-.yr-x span.on { color: var(--ink); }
-.yr-x span.skip:not(.on) { visibility: hidden; }
-.yr-key { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 16px; font: 400 12px/1.2 var(--font); color: var(--soft); }
-.yr-key span { display: inline-flex; align-items: center; gap: 7px; }
-.yr-key i { display: block; flex: none; width: 10px; height: 10px; }
-.yr-key .k-bar { background: #6B6B6B; }
-.yr-key .k-est { background: repeating-linear-gradient(135deg, #5A5A5A 0 2px, #1C1C1C 2px 4px); box-shadow: inset 0 0 0 1px var(--soft); }
-.yr-key .k-trend { width: 16px; height: 0; border-top: 1.5px dashed var(--accent); }
-.yr-sum { margin-top: 12px; font: 400 12px/1.4 var(--font); color: var(--soft); }
-@media (prefers-reduced-motion: reduce) {
-  .yr-bar { transition: none; }
-}
+/* the salary picked on the chart, on top of it: every salary's drawn in the same place and only the picked one seen,
+   so the space is the tallest's and the chart never moves; a tap opens it */
+.sal-heads { display: grid; }
+button.sal-head { all: unset; box-sizing: border-box; grid-area: 1 / 1; display: block; min-width: 0; padding: 16px; cursor: pointer; visibility: hidden; }
+button.sal-head.on { visibility: visible; }
+button.sal-head:active { background: #181818; }
+button.sal-head:focus-visible { outline: 1.5px solid var(--accent); outline-offset: -2px; }
+.sal-head .lbl { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sal-head .go { flex: none; width: 16px; height: 16px; color: var(--soft); }
+/* the salary over time, drawn as Spending's chart is: touch or drag along it to pick a salary */
+.sal { position: relative; padding: 4px 16px 18px; }
+.sal-chart { position: relative; }
+.sal-pick { position: absolute; inset: 0; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: pointer; outline: none; }
+.sal-pick:focus-visible { outline: 1.5px solid var(--accent); outline-offset: 6px; }
+.line-chart .sal-sel { display: none; }
+.line-chart .sal-sel.on { display: inline; }
+.sal-sum { margin-top: 12px; font: 400 12px/1.4 var(--font); color: var(--soft); }
 
 /* a note across the top of a page (a backup to restore, a backup that is late) */
 .notice { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 16px; padding: 14px 14px 14px 16px; background: var(--card); border-left: 2px solid var(--accent); }
