@@ -306,8 +306,8 @@
       <div class="tiles">${tiles}${add}</div>
       ${noPlan}
       <p class="hint">${T("A budget is the planner's amount for this month, unless you set your own for this period. Expenses you don't track are bills.")}</p>
-      ${isNow ? paceCard(sp, today()) : ''}
-      ${bills}`;
+      ${bills}
+      ${isNow ? paceCard(sp, today()) : ''}`;
   }
 
   /*
