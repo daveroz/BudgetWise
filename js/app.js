@@ -172,19 +172,26 @@
   }
 
   // ---------------------------------------------------------------- the planner
+  /**
+   * What a line is, under its name. A saving also shows its total for the planner's year ("4,800,000 in 2027"),
+   * counting up with the page: after what it is ("Every month", "Same as …"), or in place of "Changes by month".
+   */
   function lineDetail(p, l, c, m) {
+    const vals = c.values[l.id], total = vals.reduce((a, b) => a + b, 0);
+    const year = l.group === 'saving' && total ? `<span class="nw">${T('{v} in {y}', { v: num(total), y: p.year })}</span>` : '';
+    const withYear = (what) => (year ? `${what}\u00A0· ${year}` : what); // no line starts with the dot; the total stays whole
     if (l.kind === 'weekly') {
       const w = c.weeks[m];
-      return `${T('Weekly')} · ${l.times} × ${money(l.price)} × ${I.n(w, 'week')}${l.round ? T(', rounded up') : ''}`;
+      return withYear(`${T('Weekly')} · ${l.times} × ${money(l.price)} × ${I.n(w, 'week')}${l.round ? T(', rounded up') : ''}`);
     }
     if (l.kind === 'link') {
       const src = p.lines.find((x) => x.id === l.link);
-      return T('Same as {line}', { line: esc(src ? src.name : '?') }) + (src ? ` (${T(groupOne[src.group])})` : '');
+      return withYear(T('Same as {line}', { line: esc(src ? src.name : '?') }) + (src ? ` (${T(groupOne[src.group])})` : ''));
     }
-    const vals = c.values[l.id];
     const same = vals.every((x) => x === vals[0]);
     const cycle = l.group === 'expense' && M.billEvery(l) > 1 ? ' · ' + T('paid every {n} months', { n: M.billEvery(l) }) : '';
-    return (same ? (vals[0] ? T('Every month') : T('Not set')) : T('Changes by month')) + cycle;
+    if (!same && year) return year;
+    return withYear((same ? (vals[0] ? T('Every month') : T('Not set')) : T('Changes by month')) + cycle);
   }
 
   /**
