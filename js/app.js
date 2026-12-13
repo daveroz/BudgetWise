@@ -23,6 +23,8 @@
   /** A whole amount, Nova's digits: 16,500,000; a minus sign when below zero. */
   const money = (v) => (isFinite(v) ? (Math.round(v) < 0 ? '−' : '') + nf0.format(Math.abs(Math.round(v)) || 0) : '--');
   const pct = (share) => (share == null || !isFinite(share) ? '–' : share > 0 && share < 0.005 ? '<1%' : Math.round(share * 100) + '%');
+  /** An amount that counts up from nothing as its page, section or dialog comes in (countIn), its value in data-n. */
+  const num = (v) => (isFinite(v) ? `<span class="num" data-n="${Math.round(v)}">${money(v)}</span>` : money(v));
   const loc = () => (I.lang === 'es' ? 'es-CO' : 'en-GB');
   const monthName = (m, style) => new Date(2000, m, 1).toLocaleDateString(I.lang === 'es' ? 'es-CO' : 'en-US', { month: style || 'short' }).replace('.', '');
   const dayMonth = (d) => d.toLocaleDateString(loc(), { day: 'numeric', month: 'short' }).replace('.', '');
@@ -200,12 +202,12 @@
       const tags = (l.salary && g === 'income' ? `<span class="tag">${T('Salary')}</span>` : '') + (isTracked(l) ? `<span class="tag">${T('Tracked')}</span>` : '');
       return `<button class="row" data-act="open" data-dlg="line" data-id="${esc(l.id)}" data-key="line-${esc(l.id)}">
           <span class="words"><span class="name">${hue ? swatch(hue) : swatch('none', true)}${esc(l.name || T('Untitled'))}${tags}</span><span class="detail">${lineDetail(p, l, c, m)}</span></span>
-          <span class="value${val ? '' : ' zero'}">${money(val)}${val && total > 0 ? `<small>${pct(val / total)}</small>` : ''}</span>
+          <span class="value${val ? '' : ' zero'}">${num(val)}${val && total > 0 ? `<small>${pct(val / total)}</small>` : ''}</span>
         </button>`;
     }).join('');
     const cap = g !== 'debt' ? '' : `<button class="seccap" data-act="open" data-dlg="capacity" data-key="sec-cap" aria-label="${T('How debt capacity is worked out')}">
           <span class="lbl">${T('Debt capacity')}${icon('info')}</span>
-          <span class="seccap-fig${mo.capacity < 0 ? ' short' : ''}">${money(mo.capacity)}<small>${T('{p} of the salary', { p: pct(mo.capacityPct) })}</small></span></button>`;
+          <span class="seccap-fig${mo.capacity < 0 ? ' short' : ''}">${num(mo.capacity)}<small>${T('{p} of the salary', { p: pct(mo.capacityPct) })}</small></span></button>`;
     const add = `<button class="row add" data-act="add-line" data-group="${g}" data-key="add-${g}">${icon('plus', { cls: 'plus' })}<span class="words"><span class="name">${T(groupAdd[g])}</span></span></button>`;
     const n = gr.lines.filter(isTracked).length;
     const note = [I.n(gr.lines.length, 'line'), n ? T('{n} tracked on Spending', { n }) : ''].filter(Boolean).join(' · ');
@@ -213,7 +215,7 @@
     return `<div class="card bal-panel plan-panel" role="region" aria-label="${esc(T(groupName[g]))}" data-key="plan-panel-${g}">
         <div class="bal-sum">
           <span class="lbl">${T(groupName[g])}${share}</span>
-          <span class="bal-fig fig">${money(total)}</span>
+          <span class="bal-fig fig">${num(total)}</span>
           <span class="bal-note">${note}</span>
           ${split(live.map((l, k) => ({ v: c.values[l.id][m], c: hues[k] })), 'big')}
           ${cap}
@@ -315,14 +317,14 @@
       const over = e.left < 0;
       return `<button class="tile" data-act="open" data-dlg="envelope" data-name="${esc(e.name)}" data-key="env-${esc(e.name)}">
         <span class="tile-name">${esc(e.name)}${e.own ? ` <span class="tag">${T('Own budget')}</span>` : ''}</span>
-        <span class="tile-fig${over ? ' over' : ''}">${money(e.left)}</span>
+        <span class="tile-fig${over ? ' over' : ''}">${num(e.left)}</span>
         <span class="track${over ? ' over' : ''}" aria-hidden="true"><span style="width:${Math.min(100, e.share * 100)}%"></span></span>
         <span class="tile-foot">${over ? T('over {budget}', { budget: money(e.budget) }) : T('left of {budget}', { budget: money(e.budget) })}</span>
       </button>`;
     }).join('');
     const add = `<button class="tile add" data-act="open" data-dlg="track" data-key="env-add">${icon('plus', { cls: 'plus' })}<span>${T('Track another expense')}</span></button>`;
     // the period's other expenses, ticked off here once paid
-    const bills = sp.bills.length ? `<div class="sec-head"><h2 class="section">${T('Bills to pay')}</h2><span class="sec-sum">${money(sp.unpaid)}</span></div>
+    const bills = sp.bills.length ? `<div class="sec-head"><h2 class="section">${T('Bills to pay')}</h2><span class="sec-sum">${num(sp.unpaid)}</span></div>
       <div class="card list">${billRows(sp)}</div><p class="hint">${T('Tick a bill once it is paid.')}</p>` : '';
     const noPlan = !sp.plan ? `<p class="hint">${T('There is no {y} planner yet, so budgets start at nothing. Add one on the Planner page.', { y: per.year })}</p>` : '';
     return `
@@ -336,7 +338,7 @@
       </div>
       ${periods}
       ${isNow ? freeCard(M.computeBalance(S.data, today()), true) : ''}
-      <div class="sec-head"><h2 class="section">${T('Budgets')}</h2><span class="sec-sum">${money(sp.left)}<small>${T('left of {budget}', { budget: money(sp.budget) })}</small></span></div>
+      <div class="sec-head"><h2 class="section">${T('Budgets')}</h2><span class="sec-sum">${num(sp.left)}<small>${T('left of {budget}', { budget: money(sp.budget) })}</small></span></div>
       <div class="tiles">${tiles}${add}</div>
       ${noPlan}
       <p class="hint">${T("A budget is the planner's amount for this month, unless you set your own for this period. Expenses you don't track are bills.")}</p>
@@ -418,11 +420,11 @@
   function freeCard(b, full) {
     const sp = b.spending, free = b.free, short = free < 0, per = sp.period;
     const say = `<span class="free-say">${short ? T('The budgets and bills still ahead need more than you have to spend.') : T('Yours to use once the budgets and bills still ahead are paid.')}</span>`;
-    let body = `<span class="free-fig${short ? ' short' : ''}">${money(free)}</span>${say}`;
+    let body = `<span class="free-fig${short ? ' short' : ''}">${num(free)}</span>${say}`;
     if (full) {
       const start = M.dayNo(per.start), next = M.dayNo(per.next), now = M.dayNo(b.today);
       const left = Math.max(1, next - now), len = Math.max(1, next - start), dayIn = Math.min(len, Math.max(1, now - start + 1));
-      body = `<span class="free-top"><span class="free-fig${short ? ' short' : ''}">${money(free)}</span>
+      body = `<span class="free-top"><span class="free-fig${short ? ' short' : ''}">${num(free)}</span>
           <span class="free-pace">${left === 1 ? T('1 day left') : T('{n} days left', { n: left })}</span></span>
         ${short ? say : ''}
         <span class="free-run" aria-hidden="true"><i style="width:${((dayIn / len) * 100).toFixed(2)}%"></i></span>
@@ -437,9 +439,9 @@
   function billRows(sp) {
     return sp.bills.map((x) => x.due ? `<button class="row${x.paid ? ' paid' : ''}" data-act="paid" data-name="${esc(x.name)}" data-key="bill-${esc(x.name)}" aria-pressed="${x.paid}">
         <span class="tick${x.paid ? ' on' : ''}" aria-hidden="true">${x.paid ? icon('check', { w: 2 }) : ''}</span>
-        <span class="words"><span class="name">${esc(x.name)}</span>${x.every > 1 ? `<span class="detail">${x.months.map((i) => esc(monthName(i))).join(' + ')}</span>` : ''}</span><span class="value">${money(x.amount)}</span></button>`
+        <span class="words"><span class="name">${esc(x.name)}</span>${x.every > 1 ? `<span class="detail">${x.months.map((i) => esc(monthName(i))).join(' + ')}</span>` : ''}</span><span class="value">${num(x.amount)}</span></button>`
       : `<div class="row aside" data-key="bill-${esc(x.name)}"><span class="tick wait" aria-hidden="true"></span>
-        <span class="words"><span class="name">${esc(x.name)}</span><span class="detail">${T('Set aside for {month}', { month: esc(monthName(x.next, 'long')) })}</span></span><span class="value">${money(x.amount)}</span></div>`).join('');
+        <span class="words"><span class="name">${esc(x.name)}</span><span class="detail">${T('Set aside for {month}', { month: esc(monthName(x.next, 'long')) })}</span></span><span class="value">${num(x.amount)}</span></div>`).join('');
   }
 
   // ---------------------------------------------------------------- balance
@@ -494,11 +496,11 @@
       const c = colour(a), aside = a.kind === 'credit' ? T('Owed on a card') : a.kind === 'investment' ? T('Investment, not counted') : '';
       return `<button class="row" data-act="open" data-dlg="account" data-id="${esc(a.id)}" data-key="acct-${esc(a.id)}">
         <span class="words"><span class="name">${c ? swatch(c) : swatch('none', true)}${esc(a.name || T('Untitled'))}</span>${aside ? `<span class="detail">${aside}</span>` : ''}</span>
-        <span class="value${a.amount ? '' : ' zero'}">${a.kind === 'credit' && a.amount ? '−' : ''}${money(a.amount)}</span></button>`;
+        <span class="value${a.amount ? '' : ' zero'}">${num(a.kind === 'credit' ? -a.amount : a.amount)}</span></button>`;
     }).join('');
     return `<div class="bal-sum">
         <span class="lbl">${T('What you have')}</span>
-        <span class="bal-fig fig${b.have < 0 ? ' short' : ''}">${money(b.have)}</span>
+        <span class="bal-fig fig${b.have < 0 ? ' short' : ''}">${num(b.have)}</span>
         ${counted.length ? split(counted.map((a) => ({ v: a.amount, c: colour(a) })), 'big') : ''}
       </div>${rows}${addRow('account', T('Add account'))}`;
   }
@@ -508,17 +510,17 @@
     const pots = b.pots.map((p) => {
       const has = p.estimate > 0, part = has ? Math.min(1, Math.max(0, p.saved / p.estimate)) : 0;
       return `<button class="row pot" data-act="open" data-dlg="pot" data-id="${esc(p.id)}" data-key="pot-${esc(p.id)}">
-        <span class="words"><span class="pot-top"><span class="name">${esc(p.name || T('Untitled'))}</span><span class="value${p.saved ? '' : ' zero'}">${money(p.saved)}</span></span>
+        <span class="words"><span class="pot-top"><span class="name">${esc(p.name || T('Untitled'))}</span><span class="value${p.saved ? '' : ' zero'}">${num(p.saved)}</span></span>
           ${has ? `<span class="track pot-track" aria-hidden="true"><span style="width:${(part * 100).toFixed(2)}%"></span></span>` : ''}
           <span class="pot-foot">${has ? `<span>${T("{p} of December's", { p: pct(part) })}</span>` : ''}<span>${T('By December: {v}', { v: money(p.estimate) })}</span></span></span></button>`;
     }).join('');
     // a savings account shows with the pots too, and opens the same as it does under Accounts
     const saving = b.accounts.filter((a) => a.kind === 'savings'), hues = shades(kindFamily.savings, saving.length); // the steps they have under Accounts
     const accts = saving.map((a, i) => `<button class="row" data-act="open" data-dlg="account" data-id="${esc(a.id)}" data-key="sav-${esc(a.id)}">
-        <span class="words"><span class="name">${esc(a.name || T('Untitled'))}</span><span class="detail">${swatch(hues[i])}${T('Savings account')}</span></span><span class="value${a.amount ? '' : ' zero'}">${money(a.amount)}</span></button>`).join('');
+        <span class="words"><span class="name">${esc(a.name || T('Untitled'))}</span><span class="detail">${swatch(hues[i])}${T('Savings account')}</span></span><span class="value${a.amount ? '' : ' zero'}">${num(a.amount)}</span></button>`).join('');
     return `<div class="bal-sum">
         <span class="lbl">${T('Saved')}</span>
-        <span class="bal-fig fig">${money(b.saved)}</span>
+        <span class="bal-fig fig">${num(b.saved)}</span>
         ${december > 0 ? `<span class="track bal-prog" aria-hidden="true"><span style="width:${percentOf(b.saved, december).toFixed(2)}%"></span></span>
         <span class="pot-foot"><span>${T("{p} of December's", { p: pct(b.saved / december) })}</span><span>${T('By December: {v}', { v: money(december) })}</span></span>` : ''}
       </div>${pots}${accts}${addRow('pot', T('Add savings pot'))}`;
@@ -528,10 +530,10 @@
   function fundsPanel(b) {
     const hues = shades('taupe', b.funds.length); // each fund a step of taupe, in the funds' order
     const rows = b.funds.map((f, i) => `<button class="row" data-act="open" data-dlg="fund" data-id="${esc(f.id)}" data-key="fund-${esc(f.id)}">
-        <span class="words"><span class="name">${esc(f.name || T('Untitled'))}</span><span class="detail">${swatch(hues[i])}${T(fundKind[f.kind])}</span></span><span class="value${f.amount ? '' : ' zero'}">${money(f.amount)}</span></button>`).join('');
+        <span class="words"><span class="name">${esc(f.name || T('Untitled'))}</span><span class="detail">${swatch(hues[i])}${T(fundKind[f.kind])}</span></span><span class="value${f.amount ? '' : ' zero'}">${num(f.amount)}</span></button>`).join('');
     return `<div class="bal-sum">
         <span class="lbl">${T('In funds')}</span>
-        <span class="bal-fig fig">${money(b.fundsTotal)}</span>
+        <span class="bal-fig fig">${num(b.fundsTotal)}</span>
         ${b.funds.length ? split(b.funds.map((f, i) => ({ v: f.amount, c: hues[i] })), 'big') : ''}
       </div>${rows}${addRow('fund', T('Add fund'))}`;
   }
@@ -551,7 +553,7 @@
     const about = cur ? [esc(cur.company || T('Untitled')), cur.date ? T('since {when}', { when: esc(monthYear(cur.date)) }) : '', riseText(cur)].filter(Boolean).join(' · ') : '';
     const head = chart ? '' : `<div class="bal-sum">
         <span class="lbl">${T('Salary now')}</span>
-        ${cur ? `<span class="bal-fig fig">${money(cur.amount)}</span><span class="bal-note">${about}</span>` : `<span class="bal-note">${T('Add your salary to see it over the years.')}</span>`}
+        ${cur ? `<span class="bal-fig fig">${num(cur.amount)}</span><span class="bal-note">${about}</span>` : `<span class="bal-note">${T('Add your salary to see it over the years.')}</span>`}
       </div>`;
     return `${head}${chart}${listed}${addRow('salary', T('Add salary'))}`;
   }
@@ -559,7 +561,7 @@
   function salaryRow(r) {
     return `<button class="row" data-act="open" data-dlg="salary" data-id="${esc(r.id)}" data-key="sal-${esc(r.id)}">
         <span class="words"><span class="name">${esc(r.company || T('Untitled'))}${r.est ? `<span class="tag">${T('Estimate')}</span>` : ''}</span><span class="detail">${fromIso(r.date) ? esc(monthYear(r.date)) : T('No date')}${r.rise != null ? ` · ${riseText(r)}` : ''}</span></span>
-        <span class="value">${money(r.amount)}</span></button>`;
+        <span class="value">${num(r.amount)}</span></button>`;
   }
   /** What the top of the salary card says of a salary: the one paid now, one to come, an estimate, or the year it began. */
   function salarySaid(b, r) {
@@ -789,7 +791,7 @@
           body += `<div class="field"><span class="lbl">${T('Times a week')}</span><div class="card stepper" style="background:var(--sunk);border:1px solid var(--edge)"><div class="words"><div class="name">${I.n(l.times, 'time')}</div></div>
             <span class="count" data-of="times">${l.times}</span>${stepBtn('line-times', -1, 0, 14, T('Once less'), l.times <= 0)}${stepBtn('line-times', 1, 0, 14, T('Once more'), l.times >= 14)}</div></div>`;
           body += field(T('Round up'), seg([{ val: 'no', label: T('As it comes') }, { val: 'yes', label: T('To the thousand') }], l.round ? 'yes' : 'no', `data-act="line-round" data-id="${esc(l.id)}"`));
-          body += `<div class="result"><span class="math">${esc(monthName(m, 'long'))}: ${l.times} × ${money(l.price)} × ${I.n(w, 'week')}${l.round ? T(', rounded up') : ''}</span><span class="fig">${money(val)}</span></div>`;
+          body += `<div class="result"><span class="math">${esc(monthName(m, 'long'))}: ${l.times} × ${money(l.price)} × ${I.n(w, 'week')}${l.round ? T(', rounded up') : ''}</span><span class="fig">${num(val)}</span></div>`;
           body += field(T('Note'), textWell(`data-bind="line-note" data-id="${esc(l.id)}"`, l.note || '', T('Public transport and a car ride…')));
         } else {
           const others = p.lines.filter((x) => x.id !== l.id && x.kind !== 'link');
@@ -854,7 +856,7 @@
       case 'free': {
         const b = M.computeBalance(S.data, today()), sp = b.spending;
         const from = b.accounts.filter((a) => a.kind === 'spending').map((a) => esc(a.name)).concat(b.accounts.filter((a) => a.kind === 'credit' && a.amount).map((a) => '− ' + esc(a.name)));
-        const row = (name, v, detail, cls) => `<div class="ledger-row${cls ? ' ' + cls : ''}"><span class="words"><span class="name">${name}</span>${detail ? `<span class="detail">${detail}</span>` : ''}</span><span class="fig${cls && v < 0 ? ' short' : ''}">${money(v)}</span></div>`;
+        const row = (name, v, detail, cls) => `<div class="ledger-row${cls ? ' ' + cls : ''}"><span class="words"><span class="name">${name}</span>${detail ? `<span class="detail">${detail}</span>` : ''}</span><span class="fig${cls && v < 0 ? ' short' : ''}">${num(v)}</span></div>`;
         return {
           title: T('Free to use'), sub: T('Until {d}', { d: esc(longDate(sp.period.next)) }),
           body: `<div class="ledger">
@@ -874,7 +876,7 @@
         return {
           title: T('Debt capacity'), sub: esc(monthName(m, 'long')),
           body: `<p class="dlg-text">${T('What is left of the salary after expenses, times {p}: how much a month a new loan could take.', { p: pct(s.capacity) })}</p>
-            <div class="result"><span class="math">(${money(mo.salary)} − ${money(mo.expense)}) × ${pct(s.capacity)}</span><span class="fig">${money(mo.capacity)}</span></div>
+            <div class="result"><span class="math">(${money(mo.salary)} − ${money(mo.expense)}) × ${pct(s.capacity)}</span><span class="fig">${num(mo.capacity)}</span></div>
             <p class="dnote">${T('{p} of the salary. The salary is the income line marked Salary.', { p: pct(mo.capacityPct) })}</p><div class="actions">${closeBtn(T('OK'))}</div>`,
         };
       }
@@ -882,7 +884,7 @@
       case 'envelope': {
         const key = ui.periodKey || nowKey(), sp = M.computeSpending(S.data, key), e = sp.envelopes.find((x) => M.sameName(x.name, d.name));
         if (!e) return null;
-        const rows = e.entries.slice().reverse().map((x) => `<button class="row" data-act="open" data-dlg="entry" data-id="${esc(x.id)}"><span class="words"><span class="name">${esc(x.note || T('Expense'))}</span><span class="detail">${x.date ? esc(longDate(fromIso(x.date))) : T('No date')}</span></span><span class="value">${money(x.amount)}</span></button>`).join('');
+        const rows = e.entries.slice().reverse().map((x) => `<button class="row" data-act="open" data-dlg="entry" data-id="${esc(x.id)}"><span class="words"><span class="name">${esc(x.note || T('Expense'))}</span><span class="detail">${x.date ? esc(longDate(fromIso(x.date))) : T('No date')}</span></span><span class="value">${num(x.amount)}</span></button>`).join('');
         return {
           title: e.name, sub: T('{spent} of {budget} · {left} left', { spent: money(e.spent), budget: money(e.budget), left: money(e.left) }),
           body: `<div class="field-row"><div class="field"><span class="lbl">${T('Budget this period')}</span>${moneyWell(`data-bind="budget" data-name="${esc(e.name)}"`, e.own ? e.budget : null, null, shown(e.planned || 0))}</div>
@@ -953,7 +955,7 @@
               `<button class="row" data-act="pot-line" data-id="${esc(pot.id)}" data-name="${esc(l.name)}"><span class="words"><span class="name">${l.name ? esc(l.name) : T('None')}</span></span>${M.sameName(l.name, pot.line) ? icon('check', { cls: 'check', w: 2 }) : ''}</button>`).join('')}</div></div>
             <div class="field"><span class="lbl">${T('Also counts on')}</span><div class="card list" style="background:var(--sunk);border:1px solid var(--edge)">${extras}
               <button class="row add" data-act="open" data-dlg="extra" data-id="${esc(pot.id)}">${icon('plus', { cls: 'plus' })}<span class="words"><span class="name">${T('Add')}</span></span></button></div></div>
-            <div class="result"><span class="math">${T('{saved} saved + {extras} + {toCome} still to come from the planner this year', { saved: money(pc.saved), extras: money(pc.extras.reduce((a, x) => a + x.value, 0)), toCome: money(pc.toCome) })}</span><span class="fig">${money(pc.estimate)}</span></div>
+            <div class="result"><span class="math">${T('{saved} saved + {extras} + {toCome} still to come from the planner this year', { saved: money(pc.saved), extras: money(pc.extras.reduce((a, x) => a + x.value, 0)), toCome: money(pc.toCome) })}</span><span class="fig">${num(pc.estimate)}</span></div>
             <div class="actions">${roundBtn(`data-act="pot-delete" data-id="${esc(pot.id)}"`, 'trash', T('Delete this pot'))}${closeBtn()}</div>`,
           focus: d.isNew ? '[data-bind="pot-name"]' : null,
         };
@@ -1007,7 +1009,7 @@
             field(T('Since'), `<input class="well text" type="date" data-bind="sal-date" data-id="${esc(r.id)}" value="${esc(r.date || '')}">`) +
             field(T('Kind'), seg([{ val: 'no', label: T('Actual') }, { val: 'yes', label: T('Estimate') }], r.est ? 'yes' : 'no', `data-act="sal-est" data-id="${esc(r.id)}"`)) +
             (r.est ? field(T('Rise on the one before'), `<label class="well money"><span class="code">%</span><input inputmode="decimal" autocomplete="off" data-bind="sal-growth" data-id="${esc(r.id)}" value="${esc(+(r.growth * 100).toFixed(2))}" placeholder="10"></label>`) +
-              `<div class="result"><span class="math">${T('Estimated')}</span><span class="fig">${money(h ? h.amount : 0)}</span></div>`
+              `<div class="result"><span class="math">${T('Estimated')}</span><span class="fig">${num(h ? h.amount : 0)}</span></div>`
               : field(T('Monthly salary'), moneyWell(`data-bind="sal-amount" data-id="${esc(r.id)}"`, r.amount, null))) +
             `<div class="actions">${roundBtn(`data-act="sal-delete" data-id="${esc(r.id)}"`, 'trash', T('Delete'))}${closeBtn()}</div>`,
           focus: d.isNew ? '[data-bind="sal-company"]' : null,
@@ -1073,6 +1075,7 @@
       const box = $('.dialog', layer);
       box.scrollTop = 0;
       MO.pageIn(box, 0);
+      countIn(box, 120, 720, null, true);
       const first = c.focus && $(c.focus, layer);
       requestAnimationFrame(() => (first || box).focus({ preventScroll: true }));
     }
@@ -1080,11 +1083,14 @@
 
   // ---------------------------------------------------------------- motion
   const fmt = (v) => money(v);
+  // figures land this much before what moves beside them, so their last digit is never seen to change after it has stopped
+  const EARLY = 40;
   /** Pieces starting one after another, `step` apart, that all land together at Motion.SETTLED (1.2 s after the tap). */
   const together = (delay, step) => (i) => MO.SETTLED - delay - i * step;
   function arrive(tab) {
     const page = $('#page-' + tab);
-    if (tab === 'planner') { countFigs(page, 300, MO.SETTLED - 300); growColumns(page); MO.fill($$('.plan-panel .bal-split', page), 380, 0, together(380, 0)); }
+    countIn(page, 300, MO.SETTLED);
+    if (tab === 'planner') { growColumns(page); MO.fill($$('.plan-panel .bal-split', page), 380, 0, together(380, 0)); }
     if (tab === 'spending') {
       const tracks = $$('.free-run i, .track span', page), step = Math.min(40, 360 / Math.max(1, tracks.length));
       MO.fill(tracks, 380, step, together(380, step));
@@ -1120,13 +1126,13 @@
   /** The pay period's chart on Spending: what is spent counts up as its line draws itself in, both landing at `end`. */
   function paceIn(card, delay, end) {
     const from = Math.max(0, delay - 80);
-    MO.countUp($('.pace-fig', card), fmt, from, end - from);
+    MO.countUp($('.pace-fig', card), fmt, from, end - EARLY - from);
     MO.draw($('svg', card), delay, end);
   }
   /** The salary chart: the salary picked counts up as the line draws itself in, both landing at `end`. */
   function salaryIn(panel, delay, end) {
     const from = Math.max(0, delay - 80);
-    MO.countUp($('.sal-head.on .bal-fig', panel), fmt, from, end - from);
+    MO.countUp($('.sal-head.on .bal-fig', panel), fmt, from, end - EARLY - from);
     MO.draw($('.sal svg', panel), delay, end);
   }
   /** A section of Balance (or a group of the planner) opening under the strip: it rises in, its bars fill, its columns
@@ -1136,11 +1142,37 @@
     MO.rise([panel], 0);
     const end = 900, fills = $$('.bal-split, .track span', panel), step = Math.min(40, 240 / Math.max(1, fills.length));
     MO.fill(fills, 160, step, (i) => end - 160 - i * step);
+    countIn(panel, 100, end);
     whenSeen($('.sal', panel), (now) => salaryIn(panel, now ? 160 : 0, now ? end : end - 160));
   }
-  /** The chosen month's figures under the year's columns count up, landing with them. */
-  function countFigs(page, delay, duration) {
-    $$('.mfigs .fig', page).forEach((el) => MO.countUp(el, fmt, delay, duration));
+  /*
+   * The amounts that matter count up from nothing as a page, a section or a dialog comes in (`data-n`, see num): those
+   * in view from `delay`, landing at `end`; those still below the fold held at nothing, each counting up once it has
+   * scrolled into view. The Spending chart's figure and the salary picked count with their charts.
+   */
+  const heldFigs = new Map();
+  let figIO = null;
+  /** In a dialog (`all`), every amount counts at once; on a page, the tab bar's top is the bottom of the view. */
+  function countIn(root, delay, end, sel, all) {
+    if (!root) return;
+    const bar = $('#tabbar'), floor = bar && bar.getBoundingClientRect().height > 0 ? bar.getBoundingClientRect().top : window.innerHeight;
+    if (!figIO && !all && 'IntersectionObserver' in window) {
+      figIO = new IntersectionObserver((es) => {
+        for (const e of es) {
+          const go = heldFigs.get(e.target);
+          if (!go || !e.isIntersecting || e.intersectionRatio < 0.99) continue;
+          heldFigs.delete(e.target); figIO.unobserve(e.target); go();
+        }
+      }, { threshold: 1, rootMargin: `0px 0px -${Math.max(0, Math.round(window.innerHeight - floor))}px 0px` });
+    }
+    for (const el of $$(sel || '[data-n]', root)) {
+      if (el.closest('.pace, .sal-heads') || !isFinite(+el.dataset.n)) continue;
+      if (heldFigs.has(el)) { heldFigs.delete(el); figIO.unobserve(el); }
+      const r = el.getBoundingClientRect();
+      if (!(r.height > 0)) continue; // not shown
+      if (all || !figIO || (r.top < floor && r.bottom > 0)) MO.countUp(el, fmt, delay, end - EARLY - delay);
+      else { heldFigs.set(el, MO.hold(() => MO.countUp(el, fmt, 0, 700))); figIO.observe(el); }
+    }
   }
   /** The year's columns grow from the bottom one after another, all landing together; the chosen month's share follows. */
   function growColumns(page) {
@@ -1273,7 +1305,7 @@
         if (m === shownMonth(p)) return;
         ui.month = m;
         render(); centreChips(true);
-        MO.at(tap, () => { countFigs($('#page-planner'), 0, 700); MO.roll($('#page-planner .ypct')); });
+        MO.at(tap, () => { countIn($('#page-planner'), 0, 700, '.mfigs [data-n], .plan-panel [data-n]'); MO.roll($('#page-planner .ypct')); });
         return;
       }
       case 'period': ui.periodKey = el.dataset.keyPeriod === nowKey() ? null : el.dataset.keyPeriod; render(); centreChips(true); MO.at(tap, () => arrive('spending')); return;
