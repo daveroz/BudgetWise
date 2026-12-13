@@ -95,16 +95,18 @@
    * The palette's colour families, light to dark (the user's own palette): a group's lines, an account kind's accounts
    * and the funds take their colours from one, a step of it each, never a colour faded. Only the steps that still show
    * on the cards' grey (#111, about 1.5:1 and up) are kept: navy's Midnight and Ink, olive's Dark moss and taupe's Dark
-   * chocolate are left out. Debt starts at Cognac, as Clay is the colour for short.
+   * chocolate are left out. Nor the near-whites: income starts at Sand, not White, Cream or Ecru, and goes on to
+   * Oatmeal and Taupe (funds share Taupe, but they are on Balance, never beside income). Debt starts at Cognac, as Clay
+   * is the colour for short.
    */
   const FAMILY = {
-    ivory: ['#FFFFFF', '#F3EBDD', '#E9E0D0', '#D6C3A5', '#B5A18A'], // income
+    sand: ['#D6C3A5', '#B5A18A', '#847773'], // income
     navy: ['#718096', '#45566D', '#263247'], // expenses, and the money to spend from
     olive: ['#AAA58C', '#89836B', '#625A49', '#454638'], // savings
     rust: ['#A96C49', '#91593B', '#8B5333', '#60402E'], // debt
     taupe: ['#B09B88', '#847773', '#604541', '#463F3D'], // funds, the long term
   };
-  const groupFamily = { income: 'ivory', expense: 'navy', saving: 'olive', debt: 'rust' };
+  const groupFamily = { income: 'sand', expense: 'navy', saving: 'olive', debt: 'rust' };
   /**
    * n colours of a family, light to dark: its own colours, spread across it as far apart as they go; with more parts
    * than it has colours, colours in between them, evenly.
