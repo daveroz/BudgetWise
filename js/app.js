@@ -1147,8 +1147,8 @@
   }
   /*
    * The amounts that matter count up from nothing as a page, a section or a dialog comes in (`data-n`, see num): those
-   * in view from `delay`, landing at `end`; those still below the fold held at nothing, each counting up once it has
-   * scrolled into view. The Spending chart's figure and the salary picked count with their charts.
+   * in view from `delay`, landing at `end`; those still below the fold held at nothing, each counting up once half
+   * of it has scrolled into view. The Spending chart's figure and the salary picked count with their charts.
    */
   const heldFigs = new Map();
   let figIO = null;
@@ -1160,10 +1160,10 @@
       figIO = new IntersectionObserver((es) => {
         for (const e of es) {
           const go = heldFigs.get(e.target);
-          if (!go || !e.isIntersecting || e.intersectionRatio < 0.99) continue;
+          if (!go || !e.isIntersecting || e.intersectionRatio < 0.49) continue;
           heldFigs.delete(e.target); figIO.unobserve(e.target); go();
         }
-      }, { threshold: 1, rootMargin: `0px 0px -${Math.max(0, Math.round(window.innerHeight - floor))}px 0px` });
+      }, { threshold: 0.5, rootMargin: `0px 0px -${Math.max(0, Math.round(window.innerHeight - floor))}px 0px` });
     }
     for (const el of $$(sel || '[data-n]', root)) {
       if (el.closest('.pace, .sal-heads') || !isFinite(+el.dataset.n)) continue;
