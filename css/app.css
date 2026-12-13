@@ -393,6 +393,9 @@ button.tile.add .plus { width: 16px; height: 16px; }
 .line-chart .dot.est { fill: var(--accent); }
 .line-chart .pt { fill: var(--soft); }
 .line-chart .pt.est { fill: var(--card); stroke: var(--accent); stroke-width: 1.5; }
+/* what draws itself in (js/motion.js draw): the box that spans it, and the dots that pop from their own centres */
+.line-chart .box { fill: none; }
+.line-chart [data-at] { transform-box: fill-box; transform-origin: center; }
 .line-key { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 14px; font: 400 12px/1.2 var(--font); color: var(--soft); }
 .line-key span { display: inline-flex; align-items: center; gap: 7px; }
 .line-key i { display: block; flex: none; width: 16px; }

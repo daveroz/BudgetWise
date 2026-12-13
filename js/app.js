@@ -373,9 +373,13 @@
     ticks.forEach((v) => out.push(`<path class="grid" d="M${pl} ${f(Y(v))}H${W}"/><text x="${pl - 6}" y="${f(Y(v) + 3.5)}" text-anchor="end">${esc(compact(v))}</text>`));
     const by = Y(sp.budget), early = tx - pl < 50;
     out.push(`<path class="ref" d="M${pl} ${f(by)}H${W}"/><path class="guide" d="M${f(X(0))} ${f(Y(0))}L${f(X(len))} ${f(Y(sp.budget))}"/>`);
-    out.push(`<path class="area" d="${run}L${f(tx)} ${H}L${f(X(0))} ${H}Z"/><path class="run" d="${run}"/>`);
-    if (guess) out.push(`<path class="ahead" d="M${f(tx)} ${f(Y(sp.spent))}L${f(X(end.i))} ${f(Y(end.v))}"/>`);
-    out.push(`<path class="mark" d="M${f(tx)} 0V${H}"/><circle class="dot" cx="${f(tx)}" cy="${f(Y(sp.spent))}" r="4"/><path class="axis" d="M${pl} ${H}H${W}"/>`);
+    // drawn in from the left as the chart comes in (js/motion.js draw): the line and the pace ahead, in a box as wide as
+    // they go, and today's dot popping in as the line reaches it
+    const x0 = pl - 3, x1 = (guess ? X(end.i) : tx) + 3, along = (x) => ((x - x0) / (x1 - x0)).toFixed(3);
+    out.push(`<g class="sweep"><rect class="box" x="${x0}" y="-6" width="${f(x1 - x0)}" height="${H + 12}"/>`
+      + `<path class="area" d="${run}L${f(tx)} ${H}L${f(X(0))} ${H}Z"/><path class="run" d="${run}"/>`
+      + `${guess ? `<path class="ahead" d="M${f(tx)} ${f(Y(sp.spent))}L${f(X(end.i))} ${f(Y(end.v))}"/>` : ''}</g>`);
+    out.push(`<path class="mark" d="M${f(tx)} 0V${H}"/><circle class="dot" data-at="${along(tx)}" cx="${f(tx)}" cy="${f(Y(sp.spent))}" r="4"/><path class="axis" d="M${pl} ${H}H${W}"/>`);
     // over the lines, ringed in the card's grey so a line that crosses one stops short of it: the budgets' total, named
     // on the side away from today's mark, and today
     const right = tx < (pl + W) / 2;
@@ -389,7 +393,7 @@
     xs.push(`<text class="now" x="${f(tx)}" y="${H + 14}" text-anchor="${anchor}">${esc(dayMonth(now))}</text>`);
     const over = proj > sp.budget, at = { v: `<b class="${over ? 'over' : ''}">${money(proj)}</b>`, d: money(Math.abs(proj - sp.budget)) };
     return `<div class="card pace" data-key="pace">
-        <div class="pace-head"><div><span class="lbl">${T('Spent this period')}</span><span class="pace-fig">${money(sp.spent)}</span></div>
+        <div class="pace-head"><div><span class="lbl">${T('Spent this period')}</span><span class="pace-fig" data-n="${sp.spent}">${money(sp.spent)}</span></div>
           <span class="pace-of">${T('of {budget}', { budget: money(sp.budget) })}<br>${T('in the budgets')}</span></div>
         <svg class="line-chart" viewBox="0 0 ${W} ${H + 18}" role="img" aria-label="${T('Spent so far each day of the pay period, against an even pace')}">${out.join('')}${xs.join('')}</svg>
         <div class="line-key" aria-hidden="true"><span><i class="k-run"></i>${T('Spent so far')}</span><span><i class="k-guide"></i>${T('Even pace')}</span>${guess ? `<span><i class="k-ahead"></i>${T('At this pace')}</span>` : ''}</div>
@@ -588,12 +592,14 @@
     const path = (pts) => pts.map(([m, v], k) => `${k ? 'L' : 'M'}${f(X(m))} ${f(Y(v))}`).join('');
     const out = [];
     ticks.forEach((v) => out.push(`<path class="grid" d="M${pl} ${f(Y(v))}H${W}"/><text x="${pl - 6}" y="${f(Y(v) + 3.5)}" text-anchor="end">${esc(compact(v))}</text>`));
-    const shown = past.length > 1;
-    if (shown) out.push(`<path class="area" d="${path(past)}L${f(X(past[past.length - 1][0]))} ${H}L${f(X(t0))} ${H}Z"/><path class="run" d="${path(past)}"/>`);
-    if (ahead.length > 1) out.push(`<path class="ahead" d="${path(ahead)}"/>`);
+    // drawn in from the left as the chart comes in (js/motion.js draw), each salary's dot popping in as the line reaches it
+    const shown = past.length > 1, x0 = X(t0) - 3, x1 = X(t1) + 3, along = (x) => ((x - x0) / (x1 - x0)).toFixed(3);
+    out.push(`<g class="sweep"><rect class="box" x="${f(x0)}" y="-6" width="${f(x1 - x0)}" height="${H + 12}"/>`
+      + `${shown ? `<path class="area" d="${path(past)}L${f(X(past[past.length - 1][0]))} ${H}L${f(X(t0))} ${H}Z"/><path class="run" d="${path(past)}"/>` : ''}`
+      + `${ahead.length > 1 ? `<path class="ahead" d="${path(ahead)}"/>` : ''}</g>`);
     if (later.length) out.push(`<path class="mark" d="M${f(X(tm))} 0V${H}"/>`);
     out.push(`<path class="axis" d="M${pl} ${H}H${W}"/>`);
-    dated.forEach((r, i) => out.push(`<circle class="pt${r.est ? ' est' : ''}" cx="${f(X(ms[i]))}" cy="${f(Y(r.amount))}" r="2.5"/>`));
+    dated.forEach((r, i) => out.push(`<circle class="pt${r.est ? ' est' : ''}" data-at="${along(X(ms[i]))}" cx="${f(X(ms[i]))}" cy="${f(Y(r.amount))}" r="2.5"/>`));
     if (later.length) out.push(`<text class="today halo" x="${f(X(tm) - 4)}" y="9" text-anchor="end">${esc(T('Today')).toLocaleUpperCase(loc())}</text>`);
     // the salary picked, to start with the one paid now: its dot made bigger, its year under the axis in white, and
     // the first and last years where it leaves them room and they are other years; one of these for each salary, only the picked one showing
@@ -606,12 +612,12 @@
       if (x - X(t0) >= near && yearOf(t0) !== yearOf(ms[i])) xs.push(`<text x="${f(X(t0))}" y="${H + 14}" text-anchor="start">${yearOf(t0)}</text>`);
       if (X(t1) - x >= near && yearOf(t1) !== yearOf(ms[i]) && yearOf(t1) !== yearOf(t0)) xs.push(`<text x="${f(X(t1))}" y="${H + 14}" text-anchor="end">${yearOf(t1)}</text>`);
       xs.push(`<text class="now" x="${f(x)}" y="${H + 14}" text-anchor="${anchor}">${yearOf(ms[i])}</text>`);
-      return `<g class="sal-sel${i === pick ? ' on' : ''}" data-i="${i}"><circle class="dot${r.est ? ' est' : ''}" cx="${f(x)}" cy="${f(Y(r.amount))}" r="4.5"/>${xs.join('')}</g>`;
+      return `<g class="sal-sel${i === pick ? ' on' : ''}" data-i="${i}"><circle class="dot${r.est ? ' est' : ''}" data-at="${along(x)}" cx="${f(x)}" cy="${f(Y(r.amount))}" r="4.5"/>${xs.join('')}</g>`;
     }).join('');
     const said = dated.map((r) => salarySaid(b, r));
     const heads = dated.map((r, i) => `<button class="sal-head${i === pick ? ' on' : ''}" data-act="open" data-dlg="salary" data-id="${esc(r.id)}" data-i="${i}" data-key="sal-head-${esc(r.id)}">
         <span class="lbl">${said[i].label}${icon('chevron', { cls: 'go' })}</span>
-        <span class="bal-fig fig">${money(r.amount)}</span>
+        <span class="bal-fig fig" data-n="${r.amount}">${money(r.amount)}</span>
         <span class="bal-note">${said[i].note}</span></button>`).join('');
     const tell = (i) => plain(`${said[i].label}: ${money(dated[i].amount)}, ${said[i].note}`);
     // how far it has come: from the first salary to the latest that has happened
@@ -645,6 +651,8 @@
     el.setAttribute('aria-valuenow', i);
     el.setAttribute('aria-valuetext', JSON.parse(el.dataset.says)[i]);
     ui.salId = el.dataset.ids.split(' ')[i];
+    MO.pop($('.sal-sel.on .dot', panel));
+    MO.roll($('.sal-head.on .bal-fig', panel));
   }
   /** The salary whose start is nearest the finger. */
   function salaryAt(el, clientX) {
@@ -1080,19 +1088,55 @@
     if (tab === 'spending') {
       const tracks = $$('.free-run i, .track span', page), step = Math.min(40, 360 / Math.max(1, tracks.length));
       MO.fill(tracks, 380, step, together(380, step));
+      const pace = $('.pace', page);
+      whenSeen(pace, (now) => paceIn(pace, now ? 380 : 0, now ? MO.SETTLED : MO.SETTLED - 380));
     }
     if (tab === 'balance') {
       // the pay period so far and the open section's bars and columns, all landing together
       const fills = $$('.free-run i, .bal-panel .bal-split, .bal-panel .track span', page), step = Math.min(40, 360 / Math.max(1, fills.length));
       MO.fill(fills, 380, step, together(380, step));
+      const panel = $('.bal-panel', page);
+      whenSeen(panel && $('.sal', panel), (now) => salaryIn(panel, now ? 380 : 0, now ? MO.SETTLED : MO.SETTLED - 380));
     }
   }
-  /** A section of Balance (or a group of the planner) opening under the strip: it rises in, its bars fill and its columns grow, done by 0.9 s. */
+  /*
+   * A chart that may be below the fold moves when it is seen: at once (`now`), if enough of it is in view, else held at
+   * its first frame until a third of it has scrolled into view, and then without the wait it would have had after a tap.
+   */
+  const seen = new Map();
+  function whenSeen(el, fn) {
+    if (!el) return;
+    if (seen.has(el)) { seen.get(el).disconnect(); seen.delete(el); }
+    const r = el.getBoundingClientRect(), shown = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0);
+    if (!('IntersectionObserver' in window) || (r.height > 0 && shown >= Math.min(r.height * 0.3, 120))) { fn(true); return; }
+    const go = MO.hold(() => fn(false));
+    const io = new IntersectionObserver((es) => {
+      if (!es.some((e) => e.isIntersecting && e.intersectionRatio >= 0.29)) return;
+      io.disconnect(); seen.delete(el); go();
+    }, { threshold: 0.3 });
+    io.observe(el);
+    seen.set(el, io);
+  }
+  /** The pay period's chart on Spending: what is spent counts up as its line draws itself in, both landing at `end`. */
+  function paceIn(card, delay, end) {
+    const from = Math.max(0, delay - 80);
+    MO.countUp($('.pace-fig', card), fmt, from, end - from);
+    MO.draw($('svg', card), delay, end);
+  }
+  /** The salary chart: the salary picked counts up as the line draws itself in, both landing at `end`. */
+  function salaryIn(panel, delay, end) {
+    const from = Math.max(0, delay - 80);
+    MO.countUp($('.sal-head.on .bal-fig', panel), fmt, from, end - from);
+    MO.draw($('.sal svg', panel), delay, end);
+  }
+  /** A section of Balance (or a group of the planner) opening under the strip: it rises in, its bars fill, its columns
+   *  grow and the salary chart draws itself in, done by 0.9 s. */
   function panelIn(panel) {
     if (!panel) return;
     MO.rise([panel], 0);
     const end = 900, fills = $$('.bal-split, .track span', panel), step = Math.min(40, 240 / Math.max(1, fills.length));
     MO.fill(fills, 160, step, (i) => end - 160 - i * step);
+    whenSeen($('.sal', panel), (now) => salaryIn(panel, now ? 160 : 0, now ? end : end - 160));
   }
   /** The chosen month's figures under the year's columns count up, landing with them. */
   function countFigs(page, delay, duration) {

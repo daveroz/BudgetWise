@@ -1,7 +1,7 @@
 /*
- * The planner's motion, after the car's lights: bars lighting up and columns growing, figures counting up, pages
- * rising from the bottom, a light opening along the top and gliding along the tab bar, a glint through a switch, a light running
- * once round a round button. All of it with the Web Animations API, so the page's redraws (js/morph.js rewrites
+ * The planner's motion, after the car's lights: bars lighting up and columns growing, lines drawing themselves,
+ * figures counting up, pages rising from the bottom, a light opening along the top and gliding along the tab bar, a
+ * glint through a switch, a light running once round a round button. All of it with the Web Animations API, so the page's redraws (js/morph.js rewrites
  * attributes) never cut an animation short, and every animation ends where the page already is: nothing is left
  * applied afterwards. With "reduce motion" on, nothing moves and numbers show straight away.
  */
@@ -19,16 +19,27 @@
    * being added to it: a start-up still ends when it should. Without a tap, motion starts with the first frame it is
    * drawn in, the count-ups too.
    */
-  let zero = null;
+  let zero = null, held = null;
   /** Runs `fn`, timing all the motion it starts from the moment `t` (performance.now()'s clock, as an event's timeStamp). */
   function at(t, fn) {
     const before = zero;
     zero = isFinite(t) && t > 0 && t <= performance.now() ? t : null;
     try { fn(); } finally { zero = before; }
   }
+  /*
+   * Held motion, for what is still below the fold: what `fn` starts waits at its first frame (a figure at nothing, a
+   * line not drawn yet) until the returned function is called, and then plays from that moment, its delays and all.
+   */
+  function hold(fn) {
+    const before = held, mine = [];
+    held = mine;
+    try { fn(); } finally { held = before; }
+    return () => mine.forEach((go) => go());
+  }
   function run(el, frames, o) {
     const a = el.animate(frames, o);
-    if (zero != null && root.document && document.timeline) a.startTime = zero; // the same clock as performance.now()
+    if (held) { a.pause(); held.push(() => a.playState === 'paused' && a.play()); } // one cancelled meanwhile stays so
+    else if (zero != null && root.document && document.timeline) a.startTime = zero; // the same clock as performance.now()
     return a;
   }
 
@@ -48,10 +59,11 @@
     for (const c of counts) if (c.el === el) counts.delete(c);
     if (still()) return;
     // from the tap, or else from the first frame, as the animations beside it start
-    const c = { el, format, from: zero, delay: delay || 0, t0: null, dur: duration || 1000 };
-    counts.add(c);
+    const c = { el, format, from: held ? null : zero, delay: delay || 0, t0: null, dur: duration || 1000 };
     el.textContent = format(0);
-    tick();
+    // held, it counts once let go, unless a redraw has put the figure back meanwhile
+    if (held) held.push(() => { if (el.isConnected && el.textContent === format(0)) { counts.add(c); tick(); } });
+    else { counts.add(c); tick(); }
   }
   let ticking = false;
   function tick() {
@@ -144,10 +156,28 @@
     Array.from(spans).forEach((s, i) => play(s, [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: lasting(duration, i, 820), easing: LAND, delay: (delay || 0) + i * (step == null ? 90 : step) }));
   }
 
+  /*
+   * A line chart draws itself from the left: its marks (a `.sweep` group, whose box spans the part drawn) are uncovered
+   * left to right, and each dot on them (`data-at`, how far along the sweep it sits, 0 to 1) pops in as the line reaches
+   * it, the last one landing at `end`.
+   */
+  const POP = 200;
+  function pop(el, delay) {
+    play(el, [{ opacity: 0, transform: 'scale(0.2)' }, { opacity: 1, transform: 'scale(1.35)', offset: 0.6 }, { opacity: 1, transform: 'scale(1)' }],
+      { duration: POP, easing: 'ease-out', delay: delay || 0 });
+  }
+  function draw(svg, delay, end) {
+    if (!svg) return;
+    const dur = Math.max(1, end - POP - delay);
+    play(svg.querySelector('.sweep'), [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: dur, easing: LAND, delay });
+    // LAND is close to 1 - (1 - t)², so the line is a fraction p along at t = 1 - √(1 - p)
+    svg.querySelectorAll('[data-at]').forEach((el) => pop(el, delay + dur * (1 - Math.sqrt(1 - Math.max(0, Math.min(1, +el.dataset.at))))));
+  }
+
   /** Columns grow from the bottom. */
   function grow(els, delay, step, duration) {
     Array.from(els).forEach((s, i) => play(s, [{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }], { duration: lasting(duration, i, 820), easing: LAND, delay: (delay || 0) + i * (step == null ? 30 : step) }));
   }
 
-  root.Motion = { at, chart, countUp, pageIn, rise, navigate, glint, ring, roll, ignite, fill, grow, still, SETTLED };
+  root.Motion = { at, hold, chart, countUp, pageIn, rise, navigate, glint, ring, roll, ignite, fill, grow, draw, pop, still, SETTLED };
 })(typeof window !== 'undefined' ? window : globalThis);
