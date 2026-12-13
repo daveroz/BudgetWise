@@ -59,7 +59,7 @@
     'Public transport and a car ride…': 'Transporte público y un carro…', 'The same as': 'Igual a', 'No': 'No',
     'Counts as salary': 'Cuenta como salario', 'A bill': 'Una factura', 'Track a budget': 'Llevar un presupuesto',
     'Section': 'Sección', 'Move up': 'Subir', 'Delete this line': 'Eliminar esta línea', 'New line': 'Línea nueva',
-    '{v} in {y}': '{v} en {y}',
+    '{v} in {y}': '{v} en {y}', '{v} saved by {m}': '{v} acumulado a {m}',
 
     // planners
     'The usual lines, empty': 'Las líneas de siempre, vacías', 'A copy of {y}': 'Una copia de {y}',

@@ -173,13 +173,15 @@
 
   // ---------------------------------------------------------------- the planner
   /**
-   * What a line is, under its name. A saving also shows its total for the planner's year ("4,800,000 in 2027"),
-   * counting up with the page: after what it is ("Every month", "Same as …"), or in place of "Changes by month".
+   * What a line is, under its name. A saving also shows what it has put away from the year's first month up to the
+   * chosen one, that month included ("1,400,000 saved by April"), counting up with the page: after what it is
+   * ("Every month", "Same as …"), or in place of "Changes by month".
    */
   function lineDetail(p, l, c, m) {
     const vals = c.values[l.id], total = vals.reduce((a, b) => a + b, 0);
-    const year = l.group === 'saving' && total ? `<span class="nw">${T('{v} in {y}', { v: num(total), y: p.year })}</span>` : '';
-    const withYear = (what) => (year ? `${what}\u00A0· ${year}` : what); // no line starts with the dot; the total stays whole
+    const sofar = vals.slice(0, m + 1).reduce((a, b) => a + b, 0);
+    const year = l.group === 'saving' && total ? `<span class="nw">${T('{v} saved by {m}', { v: num(sofar), m: esc(monthName(m, 'long')) })}</span>` : '';
+    const withYear = (what) => (year ? `${what}\u00A0· ${year}` : what); // no line starts with the dot; the sum stays whole
     if (l.kind === 'weekly') {
       const w = c.weeks[m];
       return withYear(`${T('Weekly')} · ${l.times} × ${money(l.price)} × ${I.n(w, 'week')}${l.round ? T(', rounded up') : ''}`);
