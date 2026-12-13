@@ -507,8 +507,9 @@ button.yweeks { all: unset; box-sizing: border-box; padding: 15px 0 15px 12px; m
 .by-done .btn { flex: none; }
 
 /* ------------------------------------------------------------------ Balance */
-/* one colour for each kind of money, in the charts only: ready to spend, set aside, long term */
-:root { --c-now: #5B8FD6; --c-aside: #CC7A45; --c-long: #A884D9; }
+/* one colour family for each kind of money, in the charts only (js/app.js FAMILY): navy to spend from, olive set
+   aside, taupe for the long term; the savings bars take olive's first step */
+:root { --c-aside: #AAA58C; }
 
 /* the free card on Balance: the days left and what that is a day beside the figure, and the pay period so far */
 .free-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-top: 12px; }

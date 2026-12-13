@@ -91,7 +91,34 @@
   const groupName = { income: 'Income', expense: 'Expenses', saving: 'Savings', debt: 'Debt' };
   const groupOne = { income: 'income', expense: 'expense', saving: 'saving', debt: 'debt' };
   const groupAdd = { income: 'Add income', expense: 'Add expense', saving: 'Add saving', debt: 'Add debt' };
-  const groupColour = { income: 'var(--ink)', expense: 'var(--expense)', saving: 'var(--saving)', debt: 'var(--debt)' };
+  /*
+   * The palette's colour families, light to dark (the user's own palette): a group's lines, an account kind's accounts
+   * and the funds take their colours from one, a step of it each, never a colour faded. Only the steps that still show
+   * on the cards' grey (#111, about 1.5:1 and up) are kept: navy's Midnight and Ink, olive's Dark moss and taupe's Dark
+   * chocolate are left out. Debt starts at Cognac, as Clay is the colour for short.
+   */
+  const FAMILY = {
+    ivory: ['#FFFFFF', '#F3EBDD', '#E9E0D0', '#D6C3A5', '#B5A18A'], // income
+    navy: ['#718096', '#45566D', '#263247'], // expenses, and the money to spend from
+    olive: ['#AAA58C', '#89836B', '#625A49', '#454638'], // savings
+    rust: ['#A96C49', '#91593B', '#8B5333', '#60402E'], // debt
+    taupe: ['#B09B88', '#847773', '#604541', '#463F3D'], // funds, the long term
+  };
+  const groupFamily = { income: 'ivory', expense: 'navy', saving: 'olive', debt: 'rust' };
+  /**
+   * n colours of a family, light to dark: its own colours, spread across it as far apart as they go; with more parts
+   * than it has colours, colours in between them, evenly.
+   */
+  function shades(family, n) {
+    const f = FAMILY[family], s = f.length;
+    if (n < 2) return f.slice(0, Math.max(0, n));
+    if (n <= s) return Array.from({ length: n }, (_, k) => f[Math.round((k * (s - 1)) / (n - 1))]);
+    const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+    return Array.from({ length: n }, (_, k) => {
+      const t = (k * (s - 1)) / (n - 1), i = Math.min(s - 2, Math.floor(t)), u = t - i, a = rgb(f[i]), b = rgb(f[i + 1]);
+      return '#' + a.map((x, j) => Math.round(x + (b[j] - x) * u).toString(16).padStart(2, '0')).join('').toUpperCase();
+    });
+  }
 
   // ---------------------------------------------------------------- state
   const ui = { tab: 'planner', month: null, dialog: null, scroll: {}, frames: {}, periodKey: null, sums: false, hideRestore: false, balTab: 'accounts', planGroup: 'expense', salId: null };
@@ -165,13 +192,12 @@
     const gr = c.groups[g], mo = c.months[m], total = gr.total[m];
     const tracked = S.spending.tracked, isTracked = (l) => g === 'expense' && tracked.some((t) => M.sameName(t, l.name));
     const live = gr.lines.filter((l) => c.values[l.id][m] > 0);
-    const step = Math.min(0.22, 0.65 / Math.max(1, live.length - 1));
-    const tone = (l) => { const k = live.indexOf(l); return k < 0 ? null : Math.max(0.35, 1 - k * step); };
+    const hues = shades(groupFamily[g], live.length); // each line with something in the month, a step of the group's family
     const rows = gr.lines.map((l) => {
-      const val = c.values[l.id][m], o = tone(l);
+      const val = c.values[l.id][m], hue = hues[live.indexOf(l)];
       const tags = (l.salary && g === 'income' ? `<span class="tag">${T('Salary')}</span>` : '') + (isTracked(l) ? `<span class="tag">${T('Tracked')}</span>` : '');
       return `<button class="row" data-act="open" data-dlg="line" data-id="${esc(l.id)}" data-key="line-${esc(l.id)}">
-          <span class="words"><span class="name">${o != null ? swatch(groupColour[g], o) : swatch('none', null, true)}${esc(l.name || T('Untitled'))}${tags}</span><span class="detail">${lineDetail(p, l, c, m)}</span></span>
+          <span class="words"><span class="name">${hue ? swatch(hue) : swatch('none', true)}${esc(l.name || T('Untitled'))}${tags}</span><span class="detail">${lineDetail(p, l, c, m)}</span></span>
           <span class="value${val ? '' : ' zero'}">${money(val)}${val && total > 0 ? `<small>${pct(val / total)}</small>` : ''}</span>
         </button>`;
     }).join('');
@@ -187,7 +213,7 @@
           <span class="lbl">${T(groupName[g])}${share}</span>
           <span class="bal-fig fig">${money(total)}</span>
           <span class="bal-note">${note}</span>
-          ${split(live.map((l) => ({ v: c.values[l.id][m], c: groupColour[g], o: tone(l) })), 'big')}
+          ${split(live.map((l, k) => ({ v: c.values[l.id][m], c: hues[k] })), 'big')}
           ${cap}
         </div>${rows}${add}</div>`;
   }
@@ -413,27 +439,23 @@
   // ---------------------------------------------------------------- balance
   /*
    * Balance: the free card, then four sections in a strip, as the pay periods are on Spending (accounts, savings,
-   * funds, the salary); under it, the chosen section. One colour for each kind of money: ready to spend, set aside,
-   * long term (the chart palette checks pass for them on the cards' grey).
+   * funds, the salary); under it, the chosen section. One colour family for each kind of money: navy to spend from,
+   * olive set aside (as savings are on the Planner), taupe for the long term; each account or fund a step of it.
    */
   const kindName = { spending: 'To spend from', savings: 'Savings account', credit: 'Owed on a card', investment: 'Investment, not counted' };
   const fundKind = { pension: 'Pension', severance: 'Severance', other: 'Fund' };
-  const kindColour = { spending: 'var(--c-now)', savings: 'var(--c-aside)', investment: 'var(--c-long)', credit: 'var(--ring)' };
-  // one colour for each account counted in what you have, in the accounts' order, never repeated (the chart palette
-  // checks pass for these seven, in this order, on the cards' grey); an eighth and on share the grey
-  const ACCOUNT_COLOURS = ['#5B8FD6', '#CC7A45', '#A884D9', '#00A888', '#D28E05', '#E24D8B', '#0AAC23'];
+  const kindFamily = { spending: 'navy', savings: 'olive' }; // the kinds counted in what you have
   const balTabs = [['accounts', 'Accounts'], ['savings', 'Savings'], ['funds', 'Funds'], ['salary', 'Salary']];
   const monthYear = (iso) => { const d = fromIso(iso); return d ? d.toLocaleDateString(loc(), { month: 'short', year: 'numeric' }).replace('.', '') : ''; };
   const riseText = (r) => (r.rise != null ? `${r.rise >= 0 ? '+' : ''}${(r.rise * 100).toFixed(1)}%` : '');
   const compact = (v) => new Intl.NumberFormat(I.lang === 'es' ? 'es-CO' : 'en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(v); // 20M, not 20m
   const percentOf = (v, total) => (total > 0 ? Math.max(0, Math.min(100, (v / total) * 100)) : 0);
-  const fundShade = (i) => Math.max(0.35, 1 - i * 0.22); // each fund a step lighter, so its colour stays its own
-  const swatch = (c, o, ring) => `<i class="sw${ring ? ' ring' : ''}" style="background:${c}${o != null && o < 1 ? `;opacity:${o}` : ''}" aria-hidden="true"></i>`;
-  /** A bar in parts, 2px apart, each as long as its share: [{ v, c, o }]; parts with nothing in them are left out. */
+  const swatch = (c, ring) => `<i class="sw${ring ? ' ring' : ''}" style="background:${c}" aria-hidden="true"></i>`;
+  /** A bar in parts, 2px apart, each as long as its share: [{ v, c }]; parts with nothing in them are left out. */
   function split(parts, cls) {
     const live = parts.filter((p) => p.v > 0), total = live.reduce((s, p) => s + p.v, 0);
     if (!total) return `<span class="bal-split empty ${cls || ''}" aria-hidden="true"></span>`;
-    return `<span class="bal-split ${cls || ''}" aria-hidden="true">${live.map((p) => `<i style="flex:${(p.v / total).toFixed(4)} 1 0;background:${p.c}${p.o != null && p.o < 1 ? `;opacity:${p.o}` : ''}"></i>`).join('')}</span>`;
+    return `<span class="bal-split ${cls || ''}" aria-hidden="true">${live.map((p) => `<i style="flex:${(p.v / total).toFixed(4)} 1 0;background:${p.c}"></i>`).join('')}</span>`;
   }
   const addRow = (dlg, label) => `<button class="row add" data-act="add" data-what="${dlg}" data-key="add-${dlg}">${icon('plus', { cls: 'plus' })}<span class="words"><span class="name">${label}</span></span></button>`;
 
@@ -458,11 +480,14 @@
    */
   function accountsPanel(b) {
     const counted = b.accounts.filter((a) => a.kind === 'spending' || a.kind === 'savings');
-    const colour = (a) => { const i = counted.indexOf(a); return i < 0 ? null : ACCOUNT_COLOURS[i] || 'var(--tick)'; };
+    // each kind its family, and each of its accounts a step of it, in the accounts' order
+    const ofKind = (k) => counted.filter((a) => a.kind === k);
+    const hues = Object.fromEntries(Object.keys(kindFamily).map((k) => [k, shades(kindFamily[k], ofKind(k).length)]));
+    const colour = (a) => (kindFamily[a.kind] ? hues[a.kind][ofKind(a.kind).indexOf(a)] || null : null);
     const rows = b.accounts.map((a) => {
       const c = colour(a), aside = a.kind === 'credit' ? T('Owed on a card') : a.kind === 'investment' ? T('Investment, not counted') : '';
       return `<button class="row" data-act="open" data-dlg="account" data-id="${esc(a.id)}" data-key="acct-${esc(a.id)}">
-        <span class="words"><span class="name">${c ? swatch(c) : swatch('none', null, true)}${esc(a.name || T('Untitled'))}</span>${aside ? `<span class="detail">${aside}</span>` : ''}</span>
+        <span class="words"><span class="name">${c ? swatch(c) : swatch('none', true)}${esc(a.name || T('Untitled'))}</span>${aside ? `<span class="detail">${aside}</span>` : ''}</span>
         <span class="value${a.amount ? '' : ' zero'}">${a.kind === 'credit' && a.amount ? '−' : ''}${money(a.amount)}</span></button>`;
     }).join('');
     return `<div class="bal-sum">
@@ -482,8 +507,9 @@
           <span class="pot-foot">${has ? `<span>${T("{p} of December's", { p: pct(part) })}</span>` : ''}<span>${T('By December: {v}', { v: money(p.estimate) })}</span></span></span></button>`;
     }).join('');
     // a savings account shows with the pots too, and opens the same as it does under Accounts
-    const accts = b.accounts.filter((a) => a.kind === 'savings').map((a) => `<button class="row" data-act="open" data-dlg="account" data-id="${esc(a.id)}" data-key="sav-${esc(a.id)}">
-        <span class="words"><span class="name">${esc(a.name || T('Untitled'))}</span><span class="detail">${swatch(kindColour.savings)}${T('Savings account')}</span></span><span class="value${a.amount ? '' : ' zero'}">${money(a.amount)}</span></button>`).join('');
+    const saving = b.accounts.filter((a) => a.kind === 'savings'), hues = shades(kindFamily.savings, saving.length); // the steps they have under Accounts
+    const accts = saving.map((a, i) => `<button class="row" data-act="open" data-dlg="account" data-id="${esc(a.id)}" data-key="sav-${esc(a.id)}">
+        <span class="words"><span class="name">${esc(a.name || T('Untitled'))}</span><span class="detail">${swatch(hues[i])}${T('Savings account')}</span></span><span class="value${a.amount ? '' : ' zero'}">${money(a.amount)}</span></button>`).join('');
     return `<div class="bal-sum">
         <span class="lbl">${T('Saved')}</span>
         <span class="bal-fig fig">${money(b.saved)}</span>
@@ -494,12 +520,13 @@
 
   /** Funds: what is in them, a bar with a part for each, then each fund. */
   function fundsPanel(b) {
+    const hues = shades('taupe', b.funds.length); // each fund a step of taupe, in the funds' order
     const rows = b.funds.map((f, i) => `<button class="row" data-act="open" data-dlg="fund" data-id="${esc(f.id)}" data-key="fund-${esc(f.id)}">
-        <span class="words"><span class="name">${esc(f.name || T('Untitled'))}</span><span class="detail">${swatch('var(--c-long)', fundShade(i))}${T(fundKind[f.kind])}</span></span><span class="value${f.amount ? '' : ' zero'}">${money(f.amount)}</span></button>`).join('');
+        <span class="words"><span class="name">${esc(f.name || T('Untitled'))}</span><span class="detail">${swatch(hues[i])}${T(fundKind[f.kind])}</span></span><span class="value${f.amount ? '' : ' zero'}">${money(f.amount)}</span></button>`).join('');
     return `<div class="bal-sum">
         <span class="lbl">${T('In funds')}</span>
         <span class="bal-fig fig">${money(b.fundsTotal)}</span>
-        ${b.funds.length ? split(b.funds.map((f, i) => ({ v: f.amount, c: 'var(--c-long)', o: fundShade(i) })), 'big') : ''}
+        ${b.funds.length ? split(b.funds.map((f, i) => ({ v: f.amount, c: hues[i] })), 'big') : ''}
       </div>${rows}${addRow('fund', T('Add fund'))}`;
   }
 
