@@ -169,6 +169,26 @@ test('the balance: what you have, what is set aside, what is free, and each pot 
   assert.strictEqual(Math.round(pot.estimate), 4000000 + 30000000 + 11500000 + 250000 + 3000000);
 });
 
+test("the next pay period counts in what is free while its pay has come early, until its payday", () => {
+  const st = state(), day = new Date(2026, 11, 9);
+  const off = M.computeBalance(st, day);
+  assert.strictEqual(off.next, null);
+  assert.strictEqual(off.nextKey, '2026-12');
+  assert.strictEqual(M.dayNo(off.until), M.dayNo(off.spending.period.next));
+  st.spending.withNext = '2026-12';
+  st.spending.periods['2026-12'] = { budgets: {}, entries: [{ id: 'd1', envelope: 'Bus', amount: 40000 }], paid: { Rent: true } };
+  const on = M.computeBalance(st, day), dec = M.computeSpending(st, '2026-12');
+  assert.strictEqual(on.next.key, '2026-12');
+  assert.ok(dec.left + dec.unpaid > 0);
+  assert.strictEqual(on.free, off.free - dec.left - dec.unpaid);
+  assert.strictEqual(on.setAside, off.setAside + dec.left + dec.unpaid);
+  assert.strictEqual(M.dayNo(on.until), M.dayNo(dec.period.next)); // free until December's period ends
+  // from its payday it is the period running now: counted once, as that, and January is not counted
+  const later = M.computeBalance(st, new Date(2026, 11, 28));
+  assert.strictEqual(later.spending.key, '2026-12');
+  assert.strictEqual(later.next, null);
+});
+
 test('salaries in order, each estimate worked out from the one before', () => {
   const h = M.salaryHistory(state().balance.salaries.slice().reverse());
   assert.deepStrictEqual(h.map((r) => r.id), ['s1', 's2', 's3']);

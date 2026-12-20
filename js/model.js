@@ -17,8 +17,8 @@
  *                 after expenses, times 35%.
  *   Spending      a pay period's budgets (the plan's amounts, or your own) less what has been spent from them.
  *   Balance       what you have (accounts less what you owe on cards), less what is set aside (savings and what is
- *                 still to spend or pay this period), is what is free; each savings pot's year-end estimate adds the
- *                 savings the plan still has to come this year.
+ *                 still to spend or pay this period, and the next one's too when its pay came early), is what is
+ *                 free; each savings pot's year-end estimate adds the savings the plan still has to come this year.
  */
 (function (root) {
   const GROUPS = ['income', 'expense', 'saving', 'debt'];
@@ -288,7 +288,8 @@
 
   /*
    * Where the money stands today: what you have, what is set aside (savings, and what is still to spend or pay in
-   * this pay period), what is free; the funds; and each pot's estimate at the end of the year: what is in it, what it
+   * this pay period, and in the next one when you count it: its pay came early, so its budgets and bills are needs
+   * now; that holds until its payday, when it is the period running now), what is free; the funds; and each pot's estimate at the end of the year: what is in it, what it
    * counts on (an account, a fund, the latest salary or an amount), and the plan's savings for it still to come this
    * year (the months whose payday is still ahead).
    */
@@ -297,6 +298,8 @@
     const now = today || new Date();
     const cur = periodOf(now, s);
     const spending = computeSpending(state, periodKey(cur.year, cur.month));
+    const nextKey = periodKey(cur.month === 11 ? cur.year + 1 : cur.year, (cur.month + 1) % MONTHS);
+    const next = state.spending.withNext === nextKey ? computeSpending(state, nextKey) : null;
     const accounts = b.accounts.map((a) => ({ ...a, amount: num(a.amount) }));
     const of = (kind) => sum(accounts.filter((a) => a.kind === kind).map((a) => a.amount));
     const have = of('spending') + of('savings') - of('credit');
@@ -327,12 +330,13 @@
     });
     const potsSaved = sum(pots.map((p) => p.saved));
     const saved = potsSaved + of('savings');
-    const setAside = saved + spending.left + spending.unpaid;
+    const needs = spending.left + spending.unpaid + (next ? next.left + next.unpaid : 0);
+    const setAside = saved + needs;
     // the same free, as it reads best: a savings account counts in what you have and in what is set aside, so it drops
     // out; what is left is the money in the everyday accounts, less the pots, less what the pay period still needs
     const everyday = of('spending') - of('credit');
     return {
-      today: now, period: spending.period, spending, accounts, have, owed: of('credit'), invested: of('investment'),
+      today: now, period: spending.period, spending, next, nextKey, until: (next || spending).period.next, needs, accounts, have, owed: of('credit'), invested: of('investment'),
       everyday, potsSaved, spendable: everyday - potsSaved,
       saved, setAside, free: have - setAside, pots, funds, fundsTotal: sum(funds.map((f) => f.amount)), salaries, latestSalary, currentSalary,
       planYear: plan ? year : null,

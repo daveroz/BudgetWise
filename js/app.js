@@ -132,6 +132,7 @@
   const today = () => new Date();
   const nowPeriod = () => M.periodOf(today(), settings());
   const nowKey = () => { const p = nowPeriod(); return M.periodKey(p.year, p.month); };
+  const nextKey = () => { const p = nowPeriod(); return M.periodKey(p.month === 11 ? p.year + 1 : p.year, (p.month + 1) % 12); };
   /** The month shown on the planner: the one chosen, or the pay period running now, or January. */
   function shownMonth(p) {
     if (ui.month != null) return ui.month;
@@ -425,24 +426,26 @@
   /**
    * Free to use until payday: the main reading on Balance and on Spending. What you have to spend (the everyday
    * accounts, less what is saved in the pots), less what the pay period still needs (what is left in the budgets and
-   * the bills still to pay): one figure and a line on what it means. A tap shows the sum. On Balance (`full`) it also
-   * says how many days are left, and shows how far through the pay period today is.
+   * the bills still to pay): one figure and a line on what it means. A tap shows the sum, and the switch that counts
+   * the next pay period too, when its pay comes early: then it is free until that period's payday, and says so. On
+   * Balance (`full`) it also says how many days are left, and shows how far through the pay period today is.
    */
   function freeCard(b, full) {
     const sp = b.spending, free = b.free, short = free < 0, per = sp.period;
     const say = `<span class="free-say">${short ? T('The budgets and bills still ahead need more than you have to spend.') : T('Yours to use once the budgets and bills still ahead are paid.')}</span>`;
-    let body = `<span class="free-fig${short ? ' short' : ''}">${num(free)}</span>${say}`;
+    const too = b.next ? `<span class="free-say">${T("{m}'s budgets and bills count too.", { m: esc(monthName(b.next.period.month, 'long')) })}</span>` : '';
+    let body = `<span class="free-fig${short ? ' short' : ''}">${num(free)}</span>${say}${too}`;
     if (full) {
-      const start = M.dayNo(per.start), next = M.dayNo(per.next), now = M.dayNo(b.today);
+      const start = M.dayNo(per.start), next = M.dayNo(b.until), now = M.dayNo(b.today);
       const left = Math.max(1, next - now), len = Math.max(1, next - start), dayIn = Math.min(len, Math.max(1, now - start + 1));
       body = `<span class="free-top"><span class="free-fig${short ? ' short' : ''}">${num(free)}</span>
           <span class="free-pace">${left === 1 ? T('1 day left') : T('{n} days left', { n: left })}</span></span>
-        ${short ? say : ''}
+        ${short ? say : ''}${too}
         <span class="free-run" aria-hidden="true"><i style="width:${((dayIn / len) * 100).toFixed(2)}%"></i></span>
-        <span class="free-days"><span>${T('Paid {d}', { d: esc(dayMonth(per.start)) })}</span><span>${T('Day {n} of {t}', { n: dayIn, t: len })}</span><span>${T('Payday {d}', { d: esc(dayMonth(per.next)) })}</span></span>`;
+        <span class="free-days"><span>${T('Paid {d}', { d: esc(dayMonth(per.start)) })}</span><span>${T('Day {n} of {t}', { n: dayIn, t: len })}</span><span>${T('Payday {d}', { d: esc(dayMonth(b.until)) })}</span></span>`;
     }
     return `<button class="free${full ? ' full' : ''}" data-act="open" data-dlg="free" data-key="free" aria-label="${T('How free to use is worked out')}">
-        <span class="lbl">${T('Free to use until {d}', { d: esc(longDate(sp.period.next)) })}${icon('info')}</span>
+        <span class="lbl">${T('Free to use until {d}', { d: esc(longDate(b.until)) })}${icon('info')}</span>
         ${body}
       </button>`;
   }
@@ -865,17 +868,22 @@
       }
 
       case 'free': {
-        const b = M.computeBalance(S.data, today()), sp = b.spending;
+        const b = M.computeBalance(S.data, today()), sp = b.spending, nx = b.next;
+        const cur = monthName(sp.period.month, 'long'), after = monthName(M.keyPeriod(b.nextKey).month, 'long');
         const from = b.accounts.filter((a) => a.kind === 'spending').map((a) => esc(a.name)).concat(b.accounts.filter((a) => a.kind === 'credit' && a.amount).map((a) => '− ' + esc(a.name)));
         const row = (name, v, detail, cls) => `<div class="ledger-row${cls ? ' ' + cls : ''}"><span class="words"><span class="name">${name}</span>${detail ? `<span class="detail">${detail}</span>` : ''}</span><span class="fig${cls && v < 0 ? ' short' : ''}">${num(v)}</span></div>`;
+        // what a pay period still needs, named by its month when two are counted
+        const needs = (x, m) => row(T('Left in the budgets'), -x.left, nx ? esc(m) : '')
+          + row(T('Bills to pay'), -x.unpaid, [nx ? esc(m) : '', x.aside > 0 ? T('{v} set aside', { v: money(x.aside) }) : ''].filter(Boolean).join(' · '));
         return {
-          title: T('Free to use'), sub: T('Until {d}', { d: esc(longDate(sp.period.next)) }),
-          body: `<div class="ledger">
+          title: T('Free to use'), sub: T('Until {d}', { d: esc(longDate(b.until)) }),
+          body: field(T('Pay periods'), seg([{ val: 'now', label: T('Only {m}', { m: esc(cur) }) }, { val: 'next', label: T('With {m}', { m: esc(after) }) }], nx ? 'next' : 'now', 'data-act="free-next"'))
+            + `<p class="dnote" style="padding-bottom:16px">${T("Paid early? Count {m}'s budgets and bills too, so the early pay doesn't show as free. On its payday, {d}, it goes back to one pay period.", { m: esc(after), d: esc(longDate(sp.period.next)) })}</p>
+            <div class="ledger">
               ${row(T('In your accounts'), b.everyday, from.join(' · '))}
               ${row(T('Saved in the pots'), -b.potsSaved)}
               ${row(T('You have to spend'), b.spendable, '', 'total')}
-              ${row(T('Left in the budgets'), -sp.left)}
-              ${row(T('Bills to pay'), -sp.unpaid, sp.aside > 0 ? T('{v} set aside', { v: money(sp.aside) }) : '')}
+              ${needs(sp, cur)}${nx ? needs(nx, after) : ''}
               ${row(T('Free to use'), b.free, '', 'total')}
             </div>
             <p class="dnote">${T('Savings accounts and investments stay out of it: what is in them is not for spending.')}</p><div class="actions">${closeBtn(T('OK'))}</div>`,
@@ -1423,6 +1431,7 @@
       case 'budget-plan': { const rec = S.period(ui.periodKey || nowKey()); delete rec.budgets[el.dataset.name]; changed(); return; }
       case 'track': S.spending.tracked = S.spending.tracked.concat([el.dataset.name]); ui.dialog = null; changed(); return;
       case 'untrack': S.spending.tracked = S.spending.tracked.filter((x) => !M.sameName(x, el.dataset.name)); ui.dialog = null; changed(); return;
+      case 'free-next': if (el.dataset.val === 'next') S.spending.withNext = nextKey(); else delete S.spending.withNext; changed(); return;
       case 'paid': { const rec = S.period(ui.periodKey || nowKey()), n = el.dataset.name; if (rec.paid[n]) delete rec.paid[n]; else rec.paid[n] = true; changed(); return; }
 
       // ---- balance

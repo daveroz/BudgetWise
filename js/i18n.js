@@ -103,6 +103,10 @@
       'El planeador guarda su valor cada mes. Entre pagos, ese valor queda apartado en la página de Balance; el mes en que se paga, los meses desde el último pago se juntan para marcarlos una sola vez.',
     'Type a sum and only its total is kept: 1200000+350000 keeps 1,550,000. Switch to Sums for a keyboard with + and ×.':
       'Escribe una suma y solo se guarda su total: 1200000+350000 guarda 1.550.000. Cambia a Sumas para un teclado con + y ×.',
+    "{m}'s budgets and bills count too.": 'Cuentan también los presupuestos y facturas de {m}.',
+    'Only {m}': 'Solo {m}', 'With {m}': 'Con {m}',
+    "Paid early? Count {m}'s budgets and bills too, so the early pay doesn't show as free. On its payday, {d}, it goes back to one pay period.":
+      '¿Te pagaron antes? Cuenta también los presupuestos y facturas de {m}, para que el pago adelantado no se vea como libre. En su día de pago, el {d}, vuelve a un solo periodo.',
     'Free to use until {d}': 'Libre hasta el {d}', 'Free to use': 'Libre para usar', 'Until {d}': 'Hasta el {d}',
     'How free to use is worked out': 'Cómo se calcula lo libre para usar',
     'The budgets and bills still ahead need more than you have to spend.': 'Los presupuestos y facturas que faltan necesitan más de lo que tienes para gastar.',

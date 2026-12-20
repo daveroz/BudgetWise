@@ -103,6 +103,8 @@
 
     const sp = s.spending || {};
     out.spending.tracked = Array.from(new Set((Array.isArray(sp.tracked) ? sp.tracked : []).map((x) => text(x)).filter(Boolean)));
+    // the next pay period counted in what is free, its pay having come early (until its payday)
+    if (M.keyPeriod(sp.withNext)) out.spending.withNext = sp.withNext;
     for (const [key, rec] of Object.entries(sp.periods || {})) {
       if (!M.keyPeriod(key) || !rec || typeof rec !== 'object') continue;
       const budgets = {};
