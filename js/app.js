@@ -323,6 +323,8 @@
   function renderSpending() {
     const key = ui.periodKey || nowKey(), sp = M.computeSpending(S.data, key), isNow = key === nowKey(), ahead = key > nowKey();
     const per = sp.period;
+    // free to use: on the pay period running now, and on the next one while the switch counts it (its pay came early)
+    const bal = isNow || ahead ? M.computeBalance(S.data, today()) : null, free = bal && (isNow || bal.nextKey === key && bal.next);
     const periods = strip('periods', periodChoices().map((k) => { const q = M.keyPeriod(k); return { id: k, label: `${esc(monthName(q.month))} ${String(q.year).slice(2)}`, on: k === key, now: k === nowKey(), attrs: `data-act="period" data-key-period="${k}"` }; }), 'months', T('Pay periods'));
     // each budget as a tile, two to a row: what is left of it (or how far over), a bar of what is spent, its amount
     const tiles = sp.envelopes.map((e) => {
@@ -349,7 +351,7 @@
         ${backupBtn()}
       </div>
       ${periods}
-      ${isNow ? freeCard(M.computeBalance(S.data, today()), true) : ''}
+      ${free ? freeCard(bal, true) : ''}
       <div class="sec-head"><h2 class="section">${T('Budgets')}</h2><span class="sec-sum">${num(sp.left)}<small>${T('left of {budget}', { budget: money(sp.budget) })}</small></span></div>
       <div class="tiles">${tiles}${add}</div>
       ${noPlan}
