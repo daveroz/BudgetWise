@@ -94,6 +94,7 @@
     'There is no {y} planner yet, so budgets start at nothing. Add one on the Planner page.':
       'Aún no hay planeador de {y}, así que los presupuestos empiezan en cero. Agrega uno en la página Planeador.',
     'Spending · this pay period': 'Gastos · este periodo de pago', 'Spending · a past pay period': 'Gastos · un periodo pasado',
+    'Spending · next pay period': 'Gastos · el próximo periodo',
     'Spent': 'Gastado', 'Bills to pay': 'Por pagar',
     '{v} set aside': '{v} apartados',
     'Set aside for {month}': 'Apartado para {month}', 'paid every {n} months': 'se paga cada {n} meses',

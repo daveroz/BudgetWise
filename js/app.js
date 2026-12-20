@@ -6,7 +6,8 @@
  *   Planner   one planner a year, as many years as you like: the year in twelve columns, how much of the chosen month's
  *             income is assigned and what is left over; then income, expenses, savings and debt one at a time, each
  *             line an amount a month, so much a week, or the same as another line
- *   Spending  the pay period running now: each tracked expense's budget, what has gone and what is left
+ *   Spending  the pay period running now: each tracked expense's budget, what has gone and what is left; the next
+ *             one too, for a payday that comes early, and the ones before it
  *   Balance   what you have, what is set aside, what is free; savings pots and their year-end estimates; funds;
  *             the salary over the years
  *   Settings  Google Drive backups (in the Android app), backup files, payday, currency, debt capacity
@@ -311,14 +312,15 @@
   // ---------------------------------------------------------------- spending
   function periodChoices() {
     const keys = new Set(Object.keys(S.spending.periods).filter((k) => (S.spending.periods[k].entries || []).length));
-    // the pay period running now and the two before it, for an expense written down late
+    // the pay period running now, the two before it (for an expense written down late) and the next one (for a payday
+    // that comes early, as December's does: its budgets and bills to start on while this period's are still open)
     const n = nowPeriod();
-    for (let i = 0; i < 3; i++) { const d = new Date(n.year, n.month - i, 1); keys.add(M.periodKey(d.getFullYear(), d.getMonth())); }
+    for (let i = -1; i < 3; i++) { const d = new Date(n.year, n.month - i, 1); keys.add(M.periodKey(d.getFullYear(), d.getMonth())); }
     if (ui.periodKey) keys.add(ui.periodKey);
     return Array.from(keys).sort().slice(-12);
   }
   function renderSpending() {
-    const key = ui.periodKey || nowKey(), sp = M.computeSpending(S.data, key), isNow = key === nowKey();
+    const key = ui.periodKey || nowKey(), sp = M.computeSpending(S.data, key), isNow = key === nowKey(), ahead = key > nowKey();
     const per = sp.period;
     const periods = strip('periods', periodChoices().map((k) => { const q = M.keyPeriod(k); return { id: k, label: `${esc(monthName(q.month))} ${String(q.year).slice(2)}`, on: k === key, now: k === nowKey(), attrs: `data-act="period" data-key-period="${k}"` }; }), 'months', T('Pay periods'));
     // each budget as a tile, two to a row: what is left of it (or how far over), a bar of what is spent, its amount
@@ -339,7 +341,7 @@
     return `
       <div class="head">
         <div class="head-text">
-          <span class="kicker">${isNow ? T('Spending · this pay period') : T('Spending · a past pay period')}</span>
+          <span class="kicker">${isNow ? T('Spending · this pay period') : ahead ? T('Spending · next pay period') : T('Spending · a past pay period')}</span>
           <h1 class="title">${esc(monthName(per.month, 'long'))}</h1>
           <span class="sub">${esc(range(per))}</span>
         </div>
@@ -1410,9 +1412,9 @@
       case 'new-entry': {
         const name = el.dataset.name || (d && d.type === 'envelope' ? d.name : S.spending.tracked[0]);
         if (!name) return;
-        const rec = S.period(ui.periodKey || nowKey());
-        const isNow = !ui.periodKey;
-        const e = { id: S.uid(), envelope: name, note: '', amount: 0, date: isNow ? iso(today()) : null };
+        const key = ui.periodKey || nowKey(), rec = S.period(key);
+        // dated today in this pay period or the next (spent now, from money paid early); undated in one gone by
+        const e = { id: S.uid(), envelope: name, note: '', amount: 0, date: key >= nowKey() ? iso(today()) : null };
         rec.entries.push(e);
         return openDialog({ type: 'entry', id: e.id, isNew: true, back: d && d.type === 'envelope' ? d : null }, el);
       }
