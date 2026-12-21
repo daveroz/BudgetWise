@@ -356,66 +356,9 @@
       <div class="tiles">${tiles}${add}</div>
       ${noPlan}
       <p class="hint">${T("A budget is the planner's amount for this month, unless you set your own for this period. Expenses you don't track are bills.")}</p>
-      ${bills}
-      ${isNow ? paceCard(sp, today()) : ''}`;
+      ${bills}`;
   }
 
-  /*
-   * The pay period so far as a chart: what the budgets have taken by the end of each day (a line, shaded under), against
-   * an even pace to their total by payday (dashed), and where today's pace would take them by payday (dotted clay). An
-   * expense with no date counts on the period's first day, one dated later than today, on today.
-   */
-  function paceCard(sp, now) {
-    if (!(sp.budget > 0)) return '';
-    const per = sp.period, start = M.dayNo(per.start), len = Math.max(1, M.dayNo(per.next) - start);
-    const day = Math.min(len, Math.max(1, M.dayNo(now) - start + 1));
-    const daily = new Array(day).fill(0);
-    for (const e of sp.envelopes) for (const x of e.entries) {
-      const d = fromIso(x.date), i = d ? M.dayNo(d) - start : 0;
-      daily[Math.max(0, Math.min(day - 1, i))] += typeof x.amount === 'number' && isFinite(x.amount) ? x.amount : 0;
-    }
-    // where today's pace would take the budgets by payday: from the fourth day on (before it, one big shop reads as a pace)
-    const guess = day >= 4 && day < len, proj = (sp.spent / day) * len;
-    const { top, ticks } = niceScale(Math.max(sp.budget, sp.spent, guess ? Math.min(proj, Math.max(sp.budget, sp.spent) * 1.5) : 0) * 1.12);
-    const W = 314, H = 150, pl = 30, X = (i) => pl + (i / len) * (W - pl), Y = (v) => H - (Math.max(0, Math.min(top, v)) / top) * H;
-    const f = (n) => n.toFixed(1);
-    let run = `M${f(X(0))} ${f(Y(0))}`, cum = 0;
-    daily.forEach((v, i) => { cum += v; run += `L${f(X(i + 1))} ${f(Y(cum))}`; });
-    // past the top of the scale, the pace's line stops where it leaves the chart
-    let end = { i: len, v: proj };
-    if (proj > top && proj > sp.spent) end = { i: day + ((len - day) * (top - sp.spent)) / (proj - sp.spent), v: top };
-    const tx = X(day), lbl = (s) => esc(s).toLocaleUpperCase(loc());
-    const out = [];
-    ticks.forEach((v) => out.push(`<path class="grid" d="M${pl} ${f(Y(v))}H${W}"/><text x="${pl - 6}" y="${f(Y(v) + 3.5)}" text-anchor="end">${esc(compact(v))}</text>`));
-    const by = Y(sp.budget), early = tx - pl < 50;
-    out.push(`<path class="ref" d="M${pl} ${f(by)}H${W}"/><path class="guide" d="M${f(X(0))} ${f(Y(0))}L${f(X(len))} ${f(Y(sp.budget))}"/>`);
-    // drawn in from the left as the chart comes in (js/motion.js draw): the line and the pace ahead, in a box as wide as
-    // they go, and today's dot popping in as the line reaches it
-    const x0 = pl - 3, x1 = (guess ? X(end.i) : tx) + 3, along = (x) => ((x - x0) / (x1 - x0)).toFixed(3);
-    out.push(`<g class="sweep"><rect class="box" x="${x0}" y="-6" width="${f(x1 - x0)}" height="${H + 12}"/>`
-      + `<path class="area" d="${run}L${f(tx)} ${H}L${f(X(0))} ${H}Z"/><path class="run" d="${run}"/>`
-      + `${guess ? `<path class="ahead" d="M${f(tx)} ${f(Y(sp.spent))}L${f(X(end.i))} ${f(Y(end.v))}"/>` : ''}</g>`);
-    out.push(`<path class="mark" d="M${f(tx)} 0V${H}"/><circle class="dot" data-at="${along(tx)}" cx="${f(tx)}" cy="${f(Y(sp.spent))}" r="4"/><path class="axis" d="M${pl} ${H}H${W}"/>`);
-    // over the lines, ringed in the card's grey so a line that crosses one stops short of it: the budgets' total, named
-    // on the side away from today's mark, and today
-    const right = tx < (pl + W) / 2;
-    out.push(`<text class="soft halo" x="${right ? W : pl + 4}" y="${f(by - 5)}" text-anchor="${right ? 'end' : 'start'}">${T('Budgets {v}', { v: money(sp.budget) })}</text>`);
-    out.push(`<text class="today halo" x="${f(early ? tx + 4 : tx - 4)}" y="9" text-anchor="${early ? 'start' : 'end'}">${lbl(T('Today'))}</text>`);
-    // the dates under it: the payday that opened the period, today, the next payday; today's wins where they would meet
-    const near = 48, xs = [];
-    if (tx - X(0) >= near) xs.push(`<text x="${f(X(0))}" y="${H + 14}" text-anchor="start">${esc(dayMonth(per.start))}</text>`);
-    if (X(len) - tx >= near) xs.push(`<text x="${f(X(len))}" y="${H + 14}" text-anchor="end">${esc(dayMonth(per.next))}</text>`);
-    const anchor = tx - X(0) < 24 ? 'start' : X(len) - tx < 24 ? 'end' : 'middle';
-    xs.push(`<text class="now" x="${f(tx)}" y="${H + 14}" text-anchor="${anchor}">${esc(dayMonth(now))}</text>`);
-    const over = proj > sp.budget, at = { v: `<b class="${over ? 'over' : ''}">${money(proj)}</b>`, d: money(Math.abs(proj - sp.budget)) };
-    return `<div class="card pace" data-key="pace">
-        <div class="pace-head"><div><span class="lbl">${T('Spent this period')}</span><span class="pace-fig" data-n="${sp.spent}">${money(sp.spent)}</span></div>
-          <span class="pace-of">${T('of {budget}', { budget: money(sp.budget) })}<br>${T('in the budgets')}</span></div>
-        <svg class="line-chart" viewBox="0 0 ${W} ${H + 18}" role="img" aria-label="${T('Spent so far each day of the pay period, against an even pace')}">${out.join('')}${xs.join('')}</svg>
-        <div class="line-key" aria-hidden="true"><span><i class="k-run"></i>${T('Spent so far')}</span><span><i class="k-guide"></i>${T('Even pace')}</span>${guess ? `<span><i class="k-ahead"></i>${T('At this pace')}</span>` : ''}</div>
-        ${guess ? `<p class="pace-say">${over ? T('At this pace the budgets reach {v} by payday, {d} over.', at) : T('At this pace the budgets reach {v} by payday, {d} to spare.', at)}</p>` : ''}
-      </div>`;
-  }
   /** A chart's scale: up to three steps of 1, 2, 2.5 or 5 times a power of ten, the top a whole step at or over `max`. */
   function niceScale(max) {
     const mag = Math.pow(10, Math.floor(Math.log10(max / 3)));
@@ -555,7 +498,7 @@
   }
 
   /*
-   * Salary, as the Spending chart is drawn: on top, the salary picked (the one paid now, to start with), then each
+   * Salary: on top, the salary picked (the one paid now, to start with), then each
    * salary over time as a line, shaded under, from the first one to today; past today, dotted in clay, a salary still to
    * come or an estimate. Touch or drag along the chart (or use the
    * arrow keys) to pick another salary: the top shows it, as the year it began in; a tap there opens it. A salary with
@@ -1115,8 +1058,6 @@
     if (tab === 'spending') {
       const tracks = $$('.free-run i, .track span', page), step = Math.min(40, 360 / Math.max(1, tracks.length));
       MO.fill(tracks, 380, step, together(380, step));
-      const pace = $('.pace', page);
-      whenSeen(pace, (now) => paceIn(pace, now ? 380 : 0, now ? MO.SETTLED : MO.SETTLED - 380));
     }
     if (tab === 'balance') {
       // the pay period so far and the open section's bars and columns, all landing together
@@ -1144,12 +1085,6 @@
     io.observe(el);
     seen.set(el, io);
   }
-  /** The pay period's chart on Spending: what is spent counts up as its line draws itself in, both landing at `end`. */
-  function paceIn(card, delay, end) {
-    const from = Math.max(0, delay - 80);
-    MO.countUp($('.pace-fig', card), fmt, from, end - EARLY - from);
-    MO.draw($('svg', card), delay, end);
-  }
   /** The salary chart: the salary picked counts up as the line draws itself in, both landing at `end`. */
   function salaryIn(panel, delay, end) {
     const from = Math.max(0, delay - 80);
@@ -1169,7 +1104,7 @@
   /*
    * The amounts that matter count up from nothing as a page, a section or a dialog comes in (`data-n`, see num): those
    * in view from `delay`, landing at `end`; those still below the fold held at nothing, each counting up once half
-   * of it has scrolled into view. The Spending chart's figure and the salary picked count with their charts.
+   * of it has scrolled into view. The salary picked counts with its chart.
    */
   const heldFigs = new Map();
   let figIO = null;
@@ -1187,7 +1122,7 @@
       }, { threshold: 0.5, rootMargin: `0px 0px -${Math.max(0, Math.round(window.innerHeight - floor))}px 0px` });
     }
     for (const el of $$(sel || '[data-n]', root)) {
-      if (el.closest('.pace, .sal-heads') || !isFinite(+el.dataset.n)) continue;
+      if (el.closest('.sal-heads') || !isFinite(+el.dataset.n)) continue;
       if (heldFigs.has(el)) { heldFigs.delete(el); figIO.unobserve(el); }
       const r = el.getBoundingClientRect();
       if (!(r.height > 0)) continue; // not shown

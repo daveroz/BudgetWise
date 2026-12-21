@@ -85,12 +85,6 @@
     // spending
     'Pay periods': 'Periodos de pago', 'Own budget': 'Presupuesto propio', 'Track another expense': 'Llevar otro gasto',
     'left of {budget}': 'libres de {budget}', 'over {budget}': 'pasado de {budget}',
-    'Spent this period': 'Gastado en el periodo', 'of {budget}': 'de {budget}', 'in the budgets': 'en los presupuestos',
-    'Budgets {v}': 'Presupuestos {v}', 'Spent so far': 'Gastado hasta hoy', 'Even pace': 'Ritmo parejo',
-    'At this pace': 'A este ritmo',
-    'Spent so far each day of the pay period, against an even pace': 'Lo gastado cada día del periodo, frente a un ritmo parejo',
-    'At this pace the budgets reach {v} by payday, {d} over.': 'A este ritmo los presupuestos llegan a {v} el día de pago: {d} de más.',
-    'At this pace the budgets reach {v} by payday, {d} to spare.': 'A este ritmo los presupuestos llegan a {v} el día de pago: sobran {d}.',
     'There is no {y} planner yet, so budgets start at nothing. Add one on the Planner page.':
       'Aún no hay planeador de {y}, así que los presupuestos empiezan en cero. Agrega uno en la página Planeador.',
     'Spending · this pay period': 'Gastos · este periodo de pago', 'Spending · a past pay period': 'Gastos · un periodo pasado',
