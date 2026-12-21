@@ -47,7 +47,10 @@ All of it is in [`js/model.js`](js/model.js), tested in [`tests/model.test.js`](
 - **Net pay (Colombia).** Contributions on the salary (70% of an integral one), between 1 and 25 minimum wages:
   health, pension 4%, the solidarity fund by income. Withholding by procedure 1: the contributions out, then
   dependents (10%, up to 32 UVT) and the 25% exempt (capped a year), within 40% and a yearly cap, on the article 383
-  table, to the thousand. The two sets of rules are in `PAY_RULES` (js/model.js), with where each figure comes from.
+  table (procedure 1) or at the employer's fixed percentage (procedure 2), to the thousand. The solidarity fund is
+  rounded up to the hundred, as the contribution return pays it. Allowances paid in cash that are not income add to
+  the net; benefits paid in kind that are taxed only raise the base. The two sets of rules are in `PAY_RULES`
+  (js/model.js), with where each figure comes from.
 - **Savings pots.** By December = saved + what it counts on (an account, a fund, the latest salary, an amount) +
   the planner's savings line for the paydays still ahead this year.
 - **Salaries.** In date order; an estimate is the one before it plus a rise (15%).

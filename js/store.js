@@ -98,7 +98,9 @@
     // the net pay calculator's last figures (Balance › Salary)
     const np = st.netPay && typeof st.netPay === 'object' ? st.netPay : null;
     if (np) st.netPay = Object.assign(typeof np.gross === 'number' && isFinite(np.gross) ? { gross: Math.max(0, np.gross) } : {},
-      np.year === 2026 || np.year === 2027 ? { year: np.year } : {}, { integral: !!np.integral, dependents: !!np.dependents });
+      np.year === 2026 || np.year === 2027 ? { year: np.year } : {}, { integral: !!np.integral, dependents: !!np.dependents },
+      np.method === 2 ? { method: 2 } : {}, typeof np.rate === 'number' && np.rate >= 0 && np.rate <= 1 ? { rate: np.rate } : {},
+      { allowance: Math.max(0, amount(np.allowance)), benefits: Math.max(0, amount(np.benefits)) });
     else delete st.netPay;
     if (!out.plans.length) out.plans.push(starterPlan(new Date().getFullYear()));
     // one planner a year

@@ -255,3 +255,15 @@ test('net pay under the Ley de Rescate from 2027: health by income, withholding 
   assert.strictEqual(Math.round(M.tax383(M.PAY_RULES[2027].table, 700) * 100) / 100, Math.round((164.35 + 60 * 0.39) * 100) / 100);
   assert.strictEqual(M.netPay(0, { year: 2027 }).net, 0);
 });
+
+test("net pay as a payslip has it: procedure 2's fixed rate, allowances and taxed benefits, the fund to the hundred", () => {
+  // made-up: 12,345,678 a month, the employer's rate 5.5%, a telework allowance of 40,000, a life insurance of 30,000
+  const r = M.netPay(12345678, { year: 2026, method: 2, rate: 0.055, allowance: 40000, benefits: 30000 });
+  assert.deepStrictEqual([r.health, r.pension, r.fsp], [493827, 493827, 123500]); // 1% is 123,456.78: rounded up to the hundred
+  // base: (12,345,678 + 30,000 − 1,111,154) less its 25% = 8,448,393; 5.5% of it is 464,662, to the thousand
+  assert.strictEqual(Math.round(r.base), 8448393);
+  assert.strictEqual(r.tax, 465000);
+  assert.strictEqual(r.net, 12345678 - 1111154 - 465000 + 40000); // the benefit is not paid in cash; the allowance is
+  // procedure 1 on the same pay works the tax out on the table instead
+  assert.strictEqual(M.netPay(12345678, { year: 2026, allowance: 40000, benefits: 30000 }).method, 1);
+});
