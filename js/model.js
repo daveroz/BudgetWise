@@ -268,79 +268,6 @@
       over: envelopes.filter((e) => e.left < 0).length };
   }
 
-  // ---------------------------------------------------------------- net pay (Colombia)
-  /*
-   * What an employee in Colombia takes home from a monthly salary, under one of two sets of rules:
-   *
-   *   2026     the law in force: minimum wage 1,750,905 and transport allowance 249,095; UVT 52,374 (DIAN Resolución
-   *            000238 de 2025); health and pension 4% each; the solidarity fund as Ley 797 de 2003 has it (1% from
-   *            4 minimum wages, up to 2% above 20); withholding on the article 383 table, the 25% exempt income capped
-   *            at 790 UVT a year, exempt income and deductions at 40% and 1,340 UVT a year.
-   *   2027     the Ley de Rescate Económico as Congress passed it on 21 December 2026 (awaiting the President's
-   *            signature), from 1 January 2027: minimum wage 1,927,746 and transport allowance 294,254; UVT 55,673 (DIAN's
-   *            draft resolution of 25 November 2026); health by income as the Senate approved it (4% up to 3 minimum
-   *            wages, then 4.5%, 5.5%, 6% and 6.5%), on the whole contribution base; withholding from 65 UVT, a 9% bracket
-   *            to 95 and 39% above 640 (the fixed amounts carried on from the brackets below); the 25% capped at 630
-   *            UVT a year, exempt income and deductions at 40% and 1,180 UVT a year; and the solidarity fund at the
-   *            pension reform's rates (Ley 2381 de 2024, in force from 1 April 2027 after sentencia C-264 de 2026).
-   *
-   * Brackets are [from, rate], in minimum wages (or UVT for the table); `gt` brackets start just above `from`.
-   */
-  const PAY_RULES = {
-    2026: {
-      year: 2026, smmlv: 1750905, transport: 249095, uvt: 52374,
-      health: [[0, 0.04]],
-      fsp: [[4, 0.01], [16, 0.012], [17, 0.014], [18, 0.016], [19, 0.018], [20, 0.02, 'gt']],
-      table: [[95, 0.19, 0], [150, 0.28, 10], [360, 0.33, 69], [640, 0.35, 162], [945, 0.37, 268], [2300, 0.39, 770]],
-      exempt: 790, cap: 1340,
-    },
-    2027: {
-      year: 2027, smmlv: 1927746, transport: 294254, uvt: 55673, rescate: true,
-      health: [[0, 0.04], [3, 0.045, 'gt'], [4, 0.055, 'gt'], [10, 0.06, 'gt'], [20, 0.065, 'gt']],
-      fsp: [[4, 0.015], [7, 0.018], [11, 0.025], [19, 0.028], [20, 0.03, 'gt']],
-      table: [[65, 0.09, 0], [95, 0.19, 2.7], [150, 0.28, 13.15], [360, 0.33, 71.95], [640, 0.39, 164.35]],
-      exempt: 630, cap: 1180,
-    },
-  };
-  /** The rate of the bracket a figure falls in: the last whose start it has reached (or passed, for a `gt` one). */
-  const bracket = (list, x) => list.reduce((r, b) => (b[2] === 'gt' ? x > b[0] : x >= b[0]) ? b : r, null);
-  /** Article 383's table: the tax on a monthly base, both in UVT. */
-  function tax383(table, base) {
-    const b = table.reduce((r, x) => (base > x[0] ? x : r), null);
-    return b ? (base - b[0]) * b[1] + b[2] : 0;
-  }
-  /*
-   * Net monthly pay from the gross: o.year (2026 or 2027), o.integral (an integral salary: contributions on 70% of it),
-   * o.dependents (10% of the income off the withholding base, up to 32 UVT), o.method 2 with o.rate (procedure 2: the
-   * employer's fixed percentage, set twice a year, on the same base), o.benefits (paid for you in kind and taxed, such as
-   * a life insurance: in the withholding base, not in the pay) and o.allowance (paid in cash and not income, such as a
-   * telework allowance: in the pay only). Contributions are on the salary (no less than one minimum wage, no more than
-   * 25), the solidarity fund rounded up to the hundred as the contribution return (PILA) pays it; withholding takes the
-   * contributions out, then deductions and the 25% exempt within their limits, and is rounded to the thousand. An ordinary
-   * salary up to two minimum wages also brings the transport allowance, free of both.
-   */
-  function netPay(gross, o) {
-    o = o || {};
-    const r = PAY_RULES[o.year] || PAY_RULES[2026], g = Math.max(0, num(gross)), w = r.smmlv, u = r.uvt;
-    const benefits = Math.max(0, num(o.benefits)), allowance = Math.max(0, num(o.allowance));
-    const two = o.method === 2, fixed = Math.max(0, Math.min(1, num(o.rate)));
-    if (!g) return { rules: r, gross: 0, ibc: 0, health: 0, pension: 0, fsp: 0, tax: 0, transport: 0, allowance: 0, benefits: 0, net: 0, base: 0,
-      method: two ? 2 : 1, rates: { health: 0, fsp: 0, tax: two ? fixed : null } };
-    const ibc = Math.min(25 * w, Math.max(w, o.integral ? g * 0.7 : g)), n = ibc / w;
-    const hr = bracket(r.health, n)[1], fb = bracket(r.fsp, n), fr = fb ? fb[1] : 0;
-    const health = Math.round(ibc * hr), pension = Math.round(ibc * 0.04), fsp = Math.ceil((ibc * fr) / 100) * 100;
-    const income = g + benefits;
-    const net0 = income - health - pension - fsp; // what is left once the contributions, not income for tax, are out
-    const deps = o.dependents ? Math.min(0.1 * income, 32 * u) : 0;
-    const exempt = Math.min(0.25 * Math.max(0, net0 - deps), (r.exempt / 12) * u);
-    const off = Math.min(deps + exempt, 0.4 * net0, (r.cap / 12) * u);
-    const base = Math.max(0, net0 - off);
-    const tax = Math.round((two ? base * fixed : tax383(r.table, base / u) * u) / 1000) * 1000;
-    const transport = !o.integral && g <= 2 * w ? r.transport : 0;
-    return { rules: r, gross: g, ibc, health, pension, fsp, tax, transport, allowance, benefits, deps, exempt, off, base, method: two ? 2 : 1,
-      net: g - health - pension - fsp - tax + transport + allowance, rates: { health: hr, fsp: fr, tax: two ? fixed : null } };
-  }
-
   // ---------------------------------------------------------------- balance
   const ACCOUNT_KINDS = ['spending', 'savings', 'credit', 'investment'];
 
@@ -418,6 +345,6 @@
 
   root.MonthModel = {
     GROUPS, MONTHS, ACCOUNT_KINDS, calc, isFormula, roundAway, payday, period, weeks, periodOf, periodKey, keyPeriod,
-    lineValues, computePlan, computeSpending, computeBalance, PAY_RULES, netPay, tax383, billEvery, billDue, salaryHistory, planFor, lineNamed, sameName, dayNo,
+    lineValues, computePlan, computeSpending, computeBalance, billEvery, billDue, salaryHistory, planFor, lineNamed, sameName, dayNo,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

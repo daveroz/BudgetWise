@@ -9,7 +9,7 @@
  *   Spending  the pay period running now: each tracked expense's budget, what has gone and what is left; the next
  *             one too, for a payday that comes early, and the ones before it
  *   Balance   what you have, what is set aside, what is free; savings pots and their year-end estimates; funds;
- *             the salary over the years, under a net pay calculator for Colombia
+ *             the salary over the years
  *   Settings  Google Drive backups (in the Android app), backup files, payday, currency, debt capacity
  */
 (function () {
@@ -571,50 +571,7 @@
         <span class="lbl">${T('Salary now')}</span>
         ${cur ? `<span class="bal-fig fig">${num(cur.amount)}</span><span class="bal-note">${about}</span>` : `<span class="bal-note">${T('Add your salary to see it over the years.')}</span>`}
       </div>`;
-    return `${netPayCard(b)}${head}${chart}${listed}${addRow('salary', T('Add salary'))}`;
-  }
-  /*
-   * Net pay in Colombia (M.netPay), over the salary chart: what a gross salary leaves a month, big, then what goes into
-   * it (the gross: the salary paid now until another is typed; the law: the one in force, or the Ley de Rescate from
-   * 2027; an ordinary or an integral salary; dependents or none), then the sum line by line, down to the net.
-   */
-  const payCfg = () => S.settings.netPay || (S.settings.netPay = {});
-  function netPayCard(b) {
-    const c = S.settings.netPay || {}, now = b.currentSalary ? b.currentSalary.amount : 0;
-    const year = c.year === 2026 || c.year === 2027 ? c.year : b.today.getFullYear() >= 2027 ? 2027 : 2026;
-    const two = c.method === 2, r = M.netPay(typeof c.gross === 'number' ? c.gross : now, { year, integral: !!c.integral, dependents: !!c.dependents,
-      method: two ? 2 : 1, rate: c.rate, allowance: c.allowance, benefits: c.benefits }), R = r.rules;
-    const rate = (x) => `${+(x * 100).toFixed(2)}%`;
-    const line = (name, v, detail, cls) => `<div class="ledger-row${cls ? ' ' + cls : ''}"><span class="words"><span class="name">${name}</span>${detail ? `<span class="detail">${detail}</span>` : ''}</span><span class="fig">${num(v)}</span></div>`;
-    const on = r.ibc && r.ibc !== r.gross ? ' ' + T('of {v}', { v: money(r.ibc) }) : ''; // contributions on 70%, or within one and 25 minimum wages
-    const note = R.rescate
-      ? T("The Ley de Rescate as Congress passed it on 21 December 2026; it still needs the President's signature. From 1 January 2027: minimum wage {w}, UVT {u}. The solidarity fund takes the pension reform's rates from 1 April.", { w: money(R.smmlv), u: money(R.uvt) })
-      : T('The law in force in 2026: minimum wage {w}, UVT {u}.', { w: money(R.smmlv), u: money(R.uvt) });
-    return `<div class="netpay" data-key="netpay">
-        <span class="lbl">${T('Net pay a month')}</span>
-        <span class="bal-fig fig">${num(r.net)}</span>
-        <span class="bal-note">${r.gross ? T('From {v} gross, in Colombia', { v: money(r.gross) }) : T('Type a gross salary to see what it leaves.')}</span>
-        ${field(T('Gross a month'), moneyWell('data-bind="pay-gross"', typeof c.gross === 'number' ? c.gross : null, null, shown(now)))}
-        ${field(T('Law'), seg([{ val: 2026, label: T('Current law') }, { val: 2027, label: T('Ley de Rescate') }], year, 'data-act="pay-year"'))}
-        ${field(T('Salary'), seg([{ val: 'no', label: T('Ordinary') }, { val: 'yes', label: T('Integral') }], c.integral ? 'yes' : 'no', 'data-act="pay-integral"'))}
-        ${field(T('Dependents'), seg([{ val: 'no', label: T('No') }, { val: 'yes', label: T('Yes, some') }], c.dependents ? 'yes' : 'no', 'data-act="pay-deps"'))}
-        ${field(T('Withholding'), seg([{ val: 1, label: T('Procedure 1') }, { val: 2, label: T('Procedure 2') }], two ? 2 : 1, 'data-act="pay-method"'))}
-        ${two ? field(T('Percentage on your payslip'), `<label class="well money"><span class="code">%</span><input inputmode="decimal" autocomplete="off" data-bind="pay-rate" value="${typeof c.rate === 'number' ? esc(+(c.rate * 100).toFixed(2)) : ''}" placeholder="0"></label>`) : ''}
-        ${field(T('Allowances not taxed'), moneyWell('data-bind="pay-allow"', c.allowance || null, null))}
-        ${field(T('Benefits paid for you, taxed'), moneyWell('data-bind="pay-benefit"', c.benefits || null, null))}
-        <p class="dnote">${T('Allowances paid in cash that are not income (telework, …) add to the net; benefits paid for you in kind that are taxed (a life insurance, …) only raise the withholding base.')}</p>
-        <div class="ledger">
-          ${line(T('Gross salary'), r.gross)}
-          ${line(T('Health'), -r.health, rate(r.rates.health) + on)}
-          ${line(T('Pension'), -r.pension, rate(0.04) + on)}
-          ${r.fsp ? line(T('Solidarity fund'), -r.fsp, rate(r.rates.fsp) + on) : ''}
-          ${line(T('Withholding tax'), -r.tax, r.base ? (two ? T('Procedure 2: {p} of {v}', { p: rate(r.rates.tax || 0), v: money(r.base) }) : T('Procedure 1, on {v}', { v: money(r.base) })) : '')}
-          ${r.transport ? line(T('Transport allowance'), r.transport, T('Up to two minimum wages')) : ''}
-          ${r.allowance ? line(T('Allowances not taxed'), r.allowance) : ''}
-          ${line(T('Net pay'), r.net, '', 'total')}
-        </div>
-        <p class="dnote">${note}</p>
-      </div>`;
+    return `${head}${chart}${listed}${addRow('salary', T('Add salary'))}`;
   }
   /** A salary as a row that opens it: who, the month it started, the rise. */
   function salaryRow(r) {
@@ -1477,10 +1434,6 @@
       case 'track': S.spending.tracked = S.spending.tracked.concat([el.dataset.name]); ui.dialog = null; changed(); return;
       case 'untrack': S.spending.tracked = S.spending.tracked.filter((x) => !M.sameName(x, el.dataset.name)); ui.dialog = null; changed(); return;
       case 'free-next': if (el.dataset.val === 'next') S.spending.withNext = nextKey(); else delete S.spending.withNext; changed(); return;
-      case 'pay-year': payCfg().year = +el.dataset.val; changed(); return;
-      case 'pay-integral': payCfg().integral = el.dataset.val === 'yes'; changed(); return;
-      case 'pay-deps': payCfg().dependents = el.dataset.val === 'yes'; changed(); return;
-      case 'pay-method': payCfg().method = +el.dataset.val; changed(); return;
       case 'paid': { const rec = S.period(ui.periodKey || nowKey()), n = el.dataset.name; if (rec.paid[n]) delete rec.paid[n]; else rec.paid[n] = true; changed(); return; }
 
       // ---- balance
@@ -1614,10 +1567,6 @@
       case 'sal-company': b.salaries.find((x) => x.id === id).company = raw; break;
       case 'sal-date': b.salaries.find((x) => x.id === id).date = /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : null; break;
       case 'sal-amount': b.salaries.find((x) => x.id === id).amount = v || 0; break;
-      case 'pay-rate': { const n = parse(raw); if (n == null) delete payCfg().rate; else payCfg().rate = Math.max(0, Math.min(100, n)) / 100; break; }
-      case 'pay-allow': { if (f && v == null) return; payCfg().allowance = Math.max(0, v || 0); break; }
-      case 'pay-benefit': { if (f && v == null) return; payCfg().benefits = Math.max(0, v || 0); break; }
-      case 'pay-gross': { if (f && v == null) return; if (v == null) delete payCfg().gross; else payCfg().gross = Math.max(0, v); break; }
       case 'sal-growth': { const n = parse(raw); b.salaries.find((x) => x.id === id).growth = n == null ? 0 : n / 100; break; }
       case 'currency': { const c = raw.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3); if (c.length === 3) settings().currency = c; break; }
       case 'capacity': { const n = parse(raw); if (n != null && n > 0 && n < 100) settings().capacity = n / 100; break; }

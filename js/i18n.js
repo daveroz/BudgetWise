@@ -107,22 +107,6 @@
     'Only {m}': 'Solo {m}', 'With {m}': 'Con {m}',
     "Paid early? Count {m}'s budgets and bills too, so the early pay doesn't show as free. On its payday, {d}, it goes back to one pay period.":
       '¿Te pagaron antes? Cuenta también los presupuestos y facturas de {m}, para que el pago adelantado no se vea como libre. En su día de pago, el {d}, vuelve a un solo periodo.',
-    'Net pay a month': 'Salario neto al mes', 'From {v} gross, in Colombia': 'De {v} brutos, en Colombia',
-    'Type a gross salary to see what it leaves.': 'Escribe un salario bruto para ver cuánto te queda.',
-    'Gross a month': 'Bruto al mes', 'Law': 'Normativa', 'Current law': 'Ley actual', 'Ley de Rescate': 'Ley de Rescate',
-    'Ordinary': 'Ordinario', 'Integral': 'Integral', 'Dependents': 'Dependientes', 'Yes, some': 'Sí',
-    'Gross salary': 'Salario bruto', 'Health': 'Salud', 'of {v}': 'sobre {v}', 'Solidarity fund': 'Fondo de solidaridad',
-    'Withholding tax': 'Retención en la fuente', 'Transport allowance': 'Auxilio de transporte',
-    'Up to two minimum wages': 'Hasta dos salarios mínimos', 'Net pay': 'Salario neto',
-    'Withholding': 'Retención', 'Procedure 1': 'Procedimiento 1', 'Procedure 2': 'Procedimiento 2',
-    'Percentage on your payslip': 'Porcentaje de tu desprendible', 'Allowances not taxed': 'Auxilios no gravados',
-    'Benefits paid for you, taxed': 'Beneficios en especie, gravados',
-    'Allowances paid in cash that are not income (telework, …) add to the net; benefits paid for you in kind that are taxed (a life insurance, …) only raise the withholding base.':
-      'Los auxilios en dinero que no son ingreso (teletrabajo, …) suman al neto; los beneficios en especie gravados (un seguro de vida, …) solo suben la base de retención.',
-    'Procedure 2: {p} of {v}': 'Procedimiento 2: {p} de {v}', 'Procedure 1, on {v}': 'Procedimiento 1, sobre {v}',
-    "The Ley de Rescate as Congress passed it on 21 December 2026; it still needs the President's signature. From 1 January 2027: minimum wage {w}, UVT {u}. The solidarity fund takes the pension reform's rates from 1 April.":
-      'La Ley de Rescate como la aprobó el Congreso el 21 de diciembre de 2026; aún falta la sanción presidencial. Desde el 1 de enero de 2027: salario mínimo {w}, UVT {u}. El fondo de solidaridad toma las tarifas de la reforma pensional desde el 1 de abril.',
-    'The law in force in 2026: minimum wage {w}, UVT {u}.': 'La ley vigente en 2026: salario mínimo {w}, UVT {u}.',
     'Free to use until {d}': 'Libre hasta el {d}', 'Free to use': 'Libre para usar', 'Until {d}': 'Hasta el {d}',
     'How free to use is worked out': 'Cómo se calcula lo libre para usar',
     'The budgets and bills still ahead need more than you have to spend.': 'Los presupuestos y facturas que faltan necesitan más de lo que tienes para gastar.',
