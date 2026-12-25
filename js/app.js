@@ -255,15 +255,15 @@
     const said = mo.income > 0 ? T(short ? '{p} assigned · {v} short' : '{p} assigned · {v} left over', { p: pct(out / mo.income), v: fig }) : esc(usage(mo));
     const key = [['expense', T('Expenses')], ['saving', T('Savings')], ['debt', T('Debt')]].map(([k, name]) => `<span><i class="y-${k}"></i>${name}</span>`).join('')
       + `<span><i class="free"></i>${T('Left over')}</span>`;
-    // the axis: a tick every 10% of the income, longer at 0, 50% and 100%, red past the line
+    // the axis: a tick every 10% of the income, longer at 0, 50% and 100%, red past the line; no figures, so the bars
+    // get the width and the chosen month's share is the one number on the plot
     const ticks = Array.from({ length: 13 }, (_, k) => `<i class="ytick${k % 5 ? '' : ' big'}${k > 10 ? ' red' : ''}" style="bottom:${(k / 10 * LINE).toFixed(1)}%"></i>`).join('');
     return `<section class="ychart" aria-label="${T('Budget capacity')} · ${c.year}">
         <div class="yhead"><span class="lbl">${T('Budget capacity')} · ${c.year}</span>
           <button class="yweeks lbl" data-act="open" data-dlg="weeks" aria-label="${T('How the weeks are counted')}: ${I.n(mo.weeks, 'week')}">${I.n(mo.weeks, 'week')}${icon('info')}</button></div>
         <div class="ykey" aria-hidden="true">${key}</div>
         <div class="yplot">
-          <div class="yaxis" aria-hidden="true"><i class="yspine" style="height:${LINE}%"></i><i class="yspine red" style="bottom:${LINE}%"></i>${ticks}
-            <span class="red" style="bottom:${1.2 * LINE}%">120</span><span style="bottom:${LINE}%">${pct(1)}</span><span style="bottom:${LINE / 2}%">${pct(0.5)}</span><span style="bottom:0">0</span></div>
+          <div class="yaxis" aria-hidden="true"><i class="yspine" style="height:${LINE}%"></i><i class="yspine red" style="bottom:${LINE}%"></i>${ticks}</div>
           <div class="ycols" data-key="ycols"><i class="yline half" style="bottom:${LINE / 2}%" aria-hidden="true"></i><i class="yline" style="bottom:${LINE}%" aria-hidden="true"></i>${cols}</div>
         </div>
         <div class="ymonths" aria-hidden="true">${names}</div>
