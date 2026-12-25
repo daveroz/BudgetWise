@@ -720,7 +720,7 @@
         body += field(T('Kind'), seg(kinds, l.kind, `data-act="line-kind" data-id="${esc(l.id)}"`));
         if (l.kind === 'fixed') {
           const v = l.v || [];
-          body += `<div class="field"><span class="lbl">${T('Each month')}</span>${seg([{ val: 'n', label: T('Numbers') }, { val: 's', label: T('Sums') }], ui.sums ? 's' : 'n', 'data-act="sums"', 'sm')}</div>
+          body += `<div class="field"><span class="lbl">${T('Each month')}</span>${seg([{ val: 'n', label: T('Numbers') }, { val: 's', label: T('Sums') }], ui.sums ? 's' : 'n', 'data-act="sums"')}</div>
             <div class="field-row"><div class="field">${moneyWell(`data-bind="line-all" data-id="${esc(l.id)}"`, d.all, null, T('Same every month'))}</div>
               <button class="btn" data-act="line-fill" data-id="${esc(l.id)}">${T('All 12')}</button></div>
             ${byRow(T('Take away or add, in all 12'), 'line-by', `data-id="${esc(l.id)}"`, d, T('Take it away from every month'), T('Add it to every month'))}
@@ -745,15 +745,15 @@
           body += field(T('Spending'), seg([{ val: 'no', label: T('A bill') }, { val: 'yes', label: T('Track a budget') }], on ? 'yes' : 'no', `data-act="line-track" data-id="${esc(l.id)}"`));
           if (!on) {
             const every = M.billEvery(l);
-            body += field(T('Paid'), seg([{ val: 1, label: T('Monthly') }, { val: 2, label: T('Every 2 months') }, { val: 3, label: T('Every 3 months') }], every, `data-act="line-every" data-id="${esc(l.id)}"`, 'sm'));
+            body += field(T('Paid'), seg([{ val: 1, label: T('Monthly') }, { val: 2, label: T('Every 2 months') }, { val: 3, label: T('Every 3 months') }], every, `data-act="line-every" data-id="${esc(l.id)}"`));
             if (every > 1) {
               const opts = Array.from({ length: every }, (_, k) => ({ val: k, label: [0, 1, 2].map((j) => esc(monthName(k + j * every))).join(', ') + '…' }));
-              body += field(T('Paid in'), seg(opts, M.billDue(l), `data-act="line-due" data-id="${esc(l.id)}"`, 'sm'));
+              body += field(T('Paid in'), seg(opts, M.billDue(l), `data-act="line-due" data-id="${esc(l.id)}"`));
               body += `<p class="dnote">${T('The planner keeps its amount every month. Between payments that amount is set aside on the Balance page; in the month it is paid, the months since the last payment come together to tick off once.')}</p>`;
             }
           }
         }
-        body += field(T('Section'), seg(M.GROUPS.map((g) => ({ val: g, label: T(groupName[g]) })), l.group, `data-act="line-group" data-id="${esc(l.id)}"`, 'sm'));
+        body += field(T('Section'), seg(M.GROUPS.map((g) => ({ val: g, label: T(groupName[g]) })), l.group, `data-act="line-group" data-id="${esc(l.id)}"`));
         body += `<div class="actions">${roundBtn(`data-act="line-up" data-id="${esc(l.id)}"`, 'arrow', T('Move up'))}${roundBtn(`data-act="line-delete" data-id="${esc(l.id)}"`, 'trash', T('Delete this line'))}${closeBtn()}</div>`;
         const yearTotal = c.values[l.id].reduce((a, b) => a + b, 0);
         return { title: l.name || T('New line'), sub: `${T(groupName[l.group])} · ${T('{v} in {y}', { v: money(yearTotal), y: p.year })}`, body, focus: d.isNew ? '[data-bind="line-name"]' : null };
@@ -880,7 +880,7 @@
           body: field(T('Name'), textWell(`data-bind="acct-name" data-id="${esc(a.id)}"`, a.name, T('Debit card, cash…'))) +
             field(a.kind === 'credit' ? T('Owed') : T('Balance'), moneyWell(`data-bind="acct-amount" data-id="${esc(a.id)}"`, a.amount)) +
             byRow(T('Take away or add'), 'rec-by', `data-what="acct" data-id="${esc(a.id)}"`, d, T('Take it away'), T('Add it')) +
-            field(T('Kind'), seg(kinds.map(([v, l]) => ({ val: v, label: T(l) })), a.kind, `data-act="acct-kind" data-id="${esc(a.id)}"`, 'sm')) +
+            field(T('Kind'), seg(kinds.map(([v, l]) => ({ val: v, label: T(l) })), a.kind, `data-act="acct-kind" data-id="${esc(a.id)}"`)) +
             `<p class="dnote">${T(what[a.kind])}</p><div class="actions">${roundBtn(`data-act="acct-delete" data-id="${esc(a.id)}"`, 'trash', T('Delete this account'))}${closeBtn()}</div>`,
           focus: d.isNew ? '[data-bind="acct-name"]' : null,
         };

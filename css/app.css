@@ -134,14 +134,15 @@ h1, h2, p { margin: 0; }
 .seg button[aria-pressed='true'] { color: var(--accent); background: #2C2C2C; }
 .seg button .icon { width: 16px; height: 16px; }
 .seg button:focus-visible { outline-offset: -3px; }
-.seg.sm { height: 42px; }
 
 /* ------------------------------------------------------------------ strips: the years, the months, the pay periods */
 .strip { position: relative; display: flex; height: 44px; margin-bottom: var(--block);
   overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; }
 .strip::-webkit-scrollbar { display: none; }
-/* as on a switch: every cell on one ground, only the chosen one lighter, its word in the accent */
-.chip { position: relative; flex: 1 0 auto; min-width: max-content; height: 100%; padding: 0 16px; border: 0; background: #171717; color: var(--label);
+/* as on a switch: every cell on one ground, only the chosen one lighter, its word in the accent. Every strip and switch is
+   44 px tall in 12 px type; the cells share the width equally, a longer word taking just the room it needs (a strip with
+   more words than room, as many years, scrolls sideways) */
+.chip { position: relative; flex: 1 1 0; min-width: max-content; height: 100%; padding: 0 8px; border: 0; background: #171717; color: var(--label);
   font: 500 12px/1 var(--font); letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap;
   transition: color 480ms ease, background-color 360ms ease; }
 .chip.on { color: var(--accent); background: #2C2C2C; }
@@ -328,8 +329,6 @@ button.st-explain:focus-visible { outline: 1.5px solid var(--accent); outline-of
 
 /* ------------------------------------------------------------------ Budgetwise */
 /* the months of a planner, in a strip under the years: the pay period running now has a clay mark */
-.strip.months { height: 40px; }
-.strip.months .chip { padding: 0 13px; font-size: 11px; }
 .chip .now { display: inline-block; width: 4px; height: 4px; margin-left: 6px; vertical-align: 2px; background: var(--accent); }
 
 /* a figure turns clay when the month spends more than it brings in, or nothing is left free */
@@ -524,8 +523,6 @@ button.yweeks { all: unset; box-sizing: border-box; padding: 15px 0 15px 12px; m
 
 /* the four sections in a strip, as the pay periods are on Spending: four cells the same width across the page */
 .strip.bal-strip { margin: var(--block) 0; }
-.strip.bal-strip .chip { flex: 1 1 0; min-width: 0; padding: 0 6px; font-size: 11px; }
-.strip.bal-strip .chip-name { max-width: 100%; }
 
 /* bars in parts, 2px apart */
 .bal-split { display: flex; gap: 2px; height: 6px; transform-origin: 0 50%; }
