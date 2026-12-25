@@ -85,7 +85,9 @@ h1, h2, p { margin: 0; }
 .head-words:focus-visible { outline: 1.5px solid var(--accent); outline-offset: 4px; }
 .head-text { flex: 1; min-width: 0; }
 .head .kicker, .head .sub { display: block; }
-.head .title { margin-top: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* boxes that cut off long words also leave room for what hangs below the line (Jost's J dips under it, as Futura's
+   does), padding it in and taking it back out with the margin so nothing moves */
+.head .title { margin-top: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-bottom: 0.3em; margin-bottom: -0.3em; }
 .head .kicker .icon { width: 12px; height: 12px; vertical-align: -1px; margin-left: 5px; color: var(--label); }
 
 /* ------------------------------------------------------------------ buttons */
@@ -141,7 +143,7 @@ h1, h2, p { margin: 0; }
   font: 500 12px/1 var(--font); letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap;
   transition: color 480ms ease, background-color 360ms ease; }
 .chip.on { color: var(--accent); background: #2C2C2C; }
-.chip-name { display: inline-block; vertical-align: middle; max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
+.chip-name { display: inline-block; vertical-align: middle; max-width: 160px; overflow: hidden; text-overflow: ellipsis; padding: 0.3em 0; margin: -0.3em 0; }
 .chip:focus-visible { outline-offset: -3px; }
 
 /* ------------------------------------------------------------------ facts under the income bar */
@@ -221,7 +223,7 @@ button.st-explain:focus-visible { outline: 1.5px solid var(--accent); outline-of
 .bands { position: relative; margin-top: 10px; }
 .band { width: 100%; height: 49px; padding: 0 16px; border: 0; display: flex; flex-direction: column; justify-content: center; gap: 7px; text-align: left; color: var(--ink); }
 .band-line { width: 100%; display: flex; align-items: baseline; gap: 10px; font: 400 16px/1.1 var(--font); }
-.band-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.band-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-bottom: 0.3em; margin-bottom: -0.3em; }
 .band[aria-pressed='true'] .band-name { font-weight: 700; }
 .band-val { font: 500 16px/1.1 var(--fig); }
 .band-pct { width: 36px; text-align: right; font-size: 14px; color: var(--soft); }
