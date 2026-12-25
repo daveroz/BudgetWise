@@ -182,9 +182,7 @@
    * The second language, beside the lights: a screen puts itself together top to bottom, one piece at a time. A title
    * wipes in behind a soft edge, brightening as it goes; small type lights up before its figure; a big figure comes into
    * focus as it counts; the rows, tiles and cells of a list arrive one after another; a filled button grows out from its
-   * centre; a soft clay light spreads from the main cards' top corners as they
-   * land, and stays there. These move other elements than the lights do (or a card's ::before), so neither cuts the
-   * other short, and like them they end where the page already is.
+   * centre. These move other elements than the lights do, so neither cuts the other short, and like them they end where the page already is.
    */
   const many = (x) => (!x ? [] : x.nodeType ? [x] : Array.from(x));
   const SOFT = 'linear-gradient(90deg, #000 40%, rgb(0 0 0 / 0) 60%)';
@@ -215,12 +213,7 @@
     play(el, [{ clipPath: `inset(0 ${side} 0 ${side} round ${r}px)`, opacity: 0 }, { opacity: 1, offset: 0.2 }, { clipPath: `inset(0 0 0 0 round ${r}px)`, opacity: 1 }],
       { duration: duration || 480, easing: LAND, delay: delay || 0 });
   }
-  /** A soft clay light spreads from a card's top corner as it lands, to where it stays (its ::before, css/app.css). */
-  function bloom(els, delay, duration) {
-    many(els).forEach((el, i) => play(el, [{ opacity: 0, transform: 'scale(0.6)' }, { opacity: 1, transform: 'scale(1)' }],
-      { duration: duration || 760, easing: LAND, delay: (delay || 0) + i * 120, pseudoElement: '::before' }));
-  }
 
   root.Motion = { at, hold, chart, countUp, pageIn, rise, navigate, ring, roll, ignite, fill, grow, draw, pop, still, SETTLED,
-    wipe, light, focus, cascade, spread, bloom };
+    wipe, light, focus, cascade, spread };
 })(typeof window !== 'undefined' ? window : globalThis);

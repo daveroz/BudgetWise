@@ -585,9 +585,3 @@ button.sal-head:focus-visible { outline: 1.5px solid var(--accent); outline-offs
 .code-line { font: 500 12px/1.5 ui-monospace, monospace; color: var(--soft); overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
 textarea.well { resize: vertical; min-height: 80px; }
 
-/* a soft clay light in a main card's top corner, spreading in as the card lands (js/motion.js bloom): it lies between
-   the card's ground and what is on it */
-.ychart, button.free, .bal-panel { position: relative; isolation: isolate; }
-.ychart::before, button.free::before, .bal-panel::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  transform-origin: 100% 0;
-  background: radial-gradient(340px 240px at 100% 0, rgb(193 139 104 / 0.30), rgb(193 139 104 / 0.10) 45%, rgb(193 139 104 / 0) 75%); }
