@@ -295,7 +295,7 @@
       ${yearChart(c, m)}
       ${strip('groups', M.GROUPS.map((g) => ({ id: g, label: T(groupName[g]), on: g === grp, attrs: `data-act="plan-group" data-group="${g}"` })), 'bal-strip', T('Planner sections'))}
       ${planPanel(p, c, grp, m)}
-      <p class="hint" style="padding-top:18px">${T('Each month runs from its payday to the next one. Weekly lines count the Sundays in between.')}</p>`;
+      <p class="hint">${T('Each month runs from its payday to the next one. Weekly lines count the Sundays in between.')}</p>`;
   }
 
   // ---------------------------------------------------------------- spending
@@ -680,7 +680,7 @@
     }
     return `
       <div class="head"><div class="head-text"><span class="kicker">${T('Settings')}</span><h1 class="title">${T('Settings')}</h1><span class="sub">${T('Backups and payday')}</span></div>${backupBtn()}</div>
-      <div class="sec-head" style="padding-top:8px"><h2 class="section">${T('Google Drive backup')}</h2></div>
+      <div class="sec-head"><h2 class="section">${T('Google Drive backup')}</h2></div>
       <div class="card">${drive}</div>
       <p class="hint">${T('Like a chat app: a copy of everything goes to your own Google Drive, in a Budgetwise folder, as often as you choose. Android also keeps the app in its own phone backup.')}</p>
       <div class="sec-head"><h2 class="section">${T('Backup file')}</h2></div>
