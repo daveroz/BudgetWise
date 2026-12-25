@@ -10,7 +10,7 @@
  *             one too, for a payday that comes early, and the ones before it
  *   Balance   what you have, what is set aside, what is free; savings pots and their year-end estimates; funds;
  *             the salary over the years
- *   Settings  Google Drive backups (in the Android app), backup files, payday, currency, debt capacity
+ *   Settings  Google Drive backups (in the Android app), backup files, payday
  */
 (function () {
   const M = MonthModel, S = MonthStore, I = MonthI18n, T = I.T, MO = Motion;
@@ -679,7 +679,7 @@
       }
     }
     return `
-      <div class="head"><div class="head-text"><span class="kicker">${T('Settings')}</span><h1 class="title">${T('Settings')}</h1><span class="sub">${T('Backups, payday and money')}</span></div>${backupBtn()}</div>
+      <div class="head"><div class="head-text"><span class="kicker">${T('Settings')}</span><h1 class="title">${T('Settings')}</h1><span class="sub">${T('Backups and payday')}</span></div>${backupBtn()}</div>
       <div class="sec-head" style="padding-top:8px"><h2 class="section">${T('Google Drive backup')}</h2></div>
       <div class="card">${drive}</div>
       <p class="hint">${T('Like a chat app: a copy of everything goes to your own Google Drive, in a Budgetwise folder, as often as you choose. Android also keeps the app in its own phone backup.')}</p>
@@ -691,12 +691,6 @@
         <span class="count" data-of="payday">${s.payday}</span>${stepBtn('payday', -1, 1, 31, T('A day earlier'), s.payday <= 1)}${stepBtn('payday', 1, 1, 31, T('A day later'), s.payday >= 31)}</div>
         <div class="pad">${seg([{ val: 'before', label: T('Friday before') }, { val: 'after', label: T('Monday after') }, { val: 'none', label: T('Same day') }], s.shift, 'data-act="shift"')}</div></div>
       <p class="hint">${T('When payday falls on a weekend, it moves to the Friday before (or the Monday after). Changing it changes every month\'s weeks.')}</p>
-      <div class="sec-head"><h2 class="section">${T('Money')}</h2></div>
-      <div class="card"><div class="pad" style="padding-top:16px">
-        ${field(T('Currency'), textWell('data-bind="currency" maxlength="3" style="text-transform:uppercase"', s.currency, 'COP'))}
-        ${field(T('Debt capacity'), `<label class="well money"><span class="code">%</span><input inputmode="decimal" autocomplete="off" data-bind="capacity" value="${esc(+(s.capacity * 100).toFixed(2))}" placeholder="35"></label>`)}
-        <p class="dnote">${T('Debt capacity is what is left of the salary after expenses, times this share: what a new loan could take each month.')}</p>
-      </div></div>
       <p class="hint">${T('Your figures stay on this phone, and in your own Google Drive if you turn backups on. Budgetwise has no server.')}</p>`;
   }
 
@@ -827,7 +821,8 @@
         const c = M.computePlan(p, s), m = shownMonth(p), mo = c.months[m];
         return {
           title: T('Debt capacity'), sub: esc(monthName(m, 'long')),
-          body: `<p class="dlg-text">${T('What is left of the salary after expenses, times {p}: how much a month a new loan could take.', { p: pct(s.capacity) })}</p>
+          body: `<p class="dlg-text">${T('What is left of the salary after expenses, times this share: how much a month a new loan could take.')}</p>
+            ${field(T('Share of what is left'), `<label class="well money"><span class="code">%</span><input inputmode="decimal" autocomplete="off" data-bind="capacity" value="${esc(+(s.capacity * 100).toFixed(2))}" placeholder="35"></label>`)}
             <div class="result"><span class="math">(${money(mo.salary)} − ${money(mo.expense)}) × ${pct(s.capacity)}</span><span class="fig">${num(mo.capacity)}</span></div>
             <p class="dnote">${T('{p} of the salary. The salary is the income line marked Salary.', { p: pct(mo.capacityPct) })}</p><div class="actions">${closeBtn(T('OK'))}</div>`,
         };
@@ -1544,7 +1539,6 @@
       case 'sal-date': b.salaries.find((x) => x.id === id).date = /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : null; break;
       case 'sal-amount': b.salaries.find((x) => x.id === id).amount = v || 0; break;
       case 'sal-growth': { const n = parse(raw); b.salaries.find((x) => x.id === id).growth = n == null ? 0 : n / 100; break; }
-      case 'currency': { const c = raw.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3); if (c.length === 3) settings().currency = c; break; }
       case 'capacity': { const n = parse(raw); if (n != null && n > 0 && n < 100) settings().capacity = n / 100; break; }
       default: return;
     }

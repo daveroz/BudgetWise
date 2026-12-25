@@ -78,8 +78,9 @@
     '{m} runs from its payday, {a}, to the next one, {b}. It has {n}: the Sundays in between, as the workbook counted them. Weekly lines multiply by this.':
       '{m} va de su día de pago, {a}, al siguiente, {b}. Tiene {n}: los domingos que hay entre ambos, como los contaba el libro. Las líneas semanales se multiplican por esto.',
     'Payday is the {d}; on a weekend it moves as set in Settings.': 'El pago es el {d}; si cae en fin de semana se mueve según Ajustes.',
-    'What is left of the salary after expenses, times {p}: how much a month a new loan could take.':
-      'Lo que queda del salario después de los gastos, por {p}: cuánto al mes podría tomar un crédito nuevo.',
+    'What is left of the salary after expenses, times this share: how much a month a new loan could take.':
+      'Lo que queda del salario después de los gastos, por este porcentaje: cuánto al mes podría tomar un crédito nuevo.',
+    'Share of what is left': 'Porcentaje de lo que queda',
     '{p} of the salary. The salary is the income line marked Salary.': '{p} del salario. El salario es la línea de ingreso marcada como Salario.',
 
     // spending
@@ -165,7 +166,7 @@
     'Connect Google Drive': 'Conectar Google Drive',
     "Google lets the app into Drive only once it's registered in Google Cloud, a one-time setup (see the README). Register it with these two, exactly:":
       'Google deja entrar a la app a Drive solo cuando está registrada en Google Cloud, algo que se hace una vez (mira el README). Regístrala con estos dos datos, tal cual:',
-    'Backups, payday and money': 'Copias, día de pago y dinero', 'Google Drive backup': 'Copia en Google Drive',
+    'Backups and payday': 'Copias y día de pago', 'Google Drive backup': 'Copia en Google Drive',
     'Like a chat app: a copy of everything goes to your own Google Drive, in a Budgetwise folder, as often as you choose. Android also keeps the app in its own phone backup.':
       'Como en una app de chat: una copia de todo va a tu propio Google Drive, en una carpeta Budgetwise, tan seguido como elijas. Android también guarda la app en la copia del teléfono.',
     'Backup file': 'Archivo de copia',
@@ -189,9 +190,6 @@
     'Same day': 'El mismo día',
     "When payday falls on a weekend, it moves to the Friday before (or the Monday after). Changing it changes every month's weeks.":
       'Si el pago cae en fin de semana, se mueve al viernes anterior (o al lunes siguiente). Cambiarlo cambia las semanas de cada mes.',
-    'Money': 'Dinero', 'Currency': 'Moneda',
-    'Debt capacity is what is left of the salary after expenses, times this share: what a new loan could take each month.':
-      'La capacidad de endeudamiento es lo que queda del salario después de los gastos, por este porcentaje: lo que un crédito nuevo podría tomar cada mes.',
     'Your figures stay on this phone, and in your own Google Drive if you turn backups on. Budgetwise has no server.':
       'Tus cifras se quedan en este teléfono, y en tu propio Google Drive si activas las copias. Budgetwise no tiene servidor.',
     'Restore this backup?': '¿Restaurar esta copia?', 'From Google Drive': 'Desde Google Drive',
