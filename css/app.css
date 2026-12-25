@@ -5,12 +5,14 @@
  * saved, owed, left over). Motion (start-up, page changes, switches, rings, charts) lives in js/motion.js.
  */
 
-/* Futura 100: installed on the device, or the APK's own copy (fonts/futura100-*.woff2, added by the build from secrets;
-   a licensed face, so never in the repository); otherwise Jost, an open geometric face drawn after Futura */
-@font-face { font-family: 'Futura 100 Installed'; font-weight: 400; font-style: normal; font-display: block; src: local('Futura 100 Text Book'), local('Futura100-TextBook'), url('../fonts/futura100-text-400.woff2') format('woff2'); }
-@font-face { font-family: 'Futura 100 Installed'; font-weight: 500; font-style: normal; font-display: block; src: local('Futura 100 Text Medium'), local('Futura100-TextMedium'), url('../fonts/futura100-text-500.woff2') format('woff2'); }
-@font-face { font-family: 'Futura 100 Installed'; font-weight: 700; font-style: normal; font-display: block; src: local('Futura 100 Bold'), local('Futura100-Bold'), url('../fonts/futura100-700.woff2') format('woff2'); }
-@font-face { font-family: 'Futura 100 Figures'; font-weight: 500; font-style: normal; font-display: block; src: local('Futura 100 Medium'), local('Futura100-Medium'), url('../fonts/futura100-figures-500.woff2') format('woff2'); }
+/* Futura 100: installed on the device, or the APK's own copy (fonts/futura100-*.woff2, unlocked by the build; a
+   licensed face, so never readable in the repository); otherwise Jost, an open geometric face drawn after Futura. Every
+   size here was set in Jost, and Futura 100 draws larger at the same size (capitals 7.7% taller, words up to 10% wider),
+   so its faces are scaled to Jost's capital height: the sizes, rows and chart keep their proportions in either face */
+@font-face { font-family: 'Futura 100 Installed'; font-weight: 400; font-style: normal; font-display: block; size-adjust: 92.8%; src: local('Futura 100 Text Book'), local('Futura100-TextBook'), url('../fonts/futura100-text-400.woff2') format('woff2'); }
+@font-face { font-family: 'Futura 100 Installed'; font-weight: 500; font-style: normal; font-display: block; size-adjust: 92.8%; src: local('Futura 100 Text Medium'), local('Futura100-TextMedium'), url('../fonts/futura100-text-500.woff2') format('woff2'); }
+@font-face { font-family: 'Futura 100 Installed'; font-weight: 700; font-style: normal; font-display: block; size-adjust: 92.8%; src: local('Futura 100 Bold'), local('Futura100-Bold'), url('../fonts/futura100-700.woff2') format('woff2'); }
+@font-face { font-family: 'Futura 100 Figures'; font-weight: 500; font-style: normal; font-display: block; size-adjust: 92.8%; src: local('Futura 100 Medium'), local('Futura100-Medium'), url('../fonts/futura100-figures-500.woff2') format('woff2'); }
 @font-face { font-family: 'Jost'; font-weight: 400; font-style: normal; font-display: swap; src: url('../fonts/jost-latin-400-normal.woff2') format('woff2'); }
 @font-face { font-family: 'Jost'; font-weight: 500; font-style: normal; font-display: swap; src: url('../fonts/jost-latin-500-normal.woff2') format('woff2'); }
 @font-face { font-family: 'Jost'; font-weight: 700; font-style: normal; font-display: swap; src: url('../fonts/jost-latin-700-normal.woff2') format('woff2'); }
@@ -336,8 +338,8 @@ button.st-explain:focus-visible { outline: 1.5px solid var(--accent); outline-of
 
 /* under the year's columns, the chosen month: its name, how much of its income is assigned and what is left over */
 .ymonth { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--edge); }
-.ysay { font: 400 12px/1.3 var(--font); color: var(--soft); text-align: right; }
-.ysay .fig { font-size: 14px; }
+.ysay { font: 400 13px/1.3 var(--font); color: var(--soft); text-align: right; }
+.ysay .fig { font-size: 15px; }
 /* a group of the planner, as a section of Balance: each line's detail under its name, past its square */
 .plan-panel .row .detail { padding-left: 18px; }
 .bal-sum .seccap { margin-top: 16px; padding: 0; }
@@ -460,7 +462,7 @@ button.yweeks { all: unset; box-sizing: border-box; padding: 15px 0 15px 12px; m
 .ypct { position: absolute; left: -10px; right: -10px; text-align: center; font: 700 10px/1 var(--font); color: var(--ink); pointer-events: none; }
 .ypct.short { color: var(--short); }
 .ymonths { margin-left: 34px; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 5px; text-align: center;
-  font: 400 9px/1 var(--font); letter-spacing: 0.02em; text-transform: uppercase; color: var(--label); }
+  font: 400 10px/1 var(--font); letter-spacing: 0.02em; text-transform: uppercase; color: var(--label); }
 .ymonths span { display: flex; flex-direction: column; align-items: center; gap: 4px; white-space: nowrap; }
 .ymonths span::before { content: ''; display: block; width: 1px; height: 5px; background: var(--ring); }
 .ymonths .on { color: var(--ink); font-weight: 700; }
