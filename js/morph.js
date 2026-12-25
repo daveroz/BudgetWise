@@ -1,6 +1,6 @@
 /*
  * Patches a live element to match new markup instead of replacing it, so what's on screen moves rather than
- * jumps: a segmented pill slides to its new place (its --at changes on the same element), a field being typed in
+ * jumps: a switch or strip keeps its buttons (their aria-pressed changes on the same elements), a field being typed in
  * keeps its caret, the faces keep their canvases ([data-keep] children are left alone). Children are matched in
  * order, or by data-key where given.
  */

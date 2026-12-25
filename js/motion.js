@@ -1,7 +1,7 @@
 /*
  * The planner's motion, after the car's lights: bars lighting up and columns growing, lines drawing themselves,
  * figures counting up, pages rising from the bottom, a light opening along the top and gliding along the tab bar, a
- * glint through a switch, a light running once round a round button; and beside the lights, a screen putting itself
+ * light sweeping through the word chosen in a switch or strip, a light running once round a round button; and beside the lights, a screen putting itself
  * together one piece at a time (see "a screen assembling itself"). All of it with the Web Animations API, so the page's redraws (js/morph.js rewrites
  * attributes) never cut an animation short, and every animation ends where the page already is: nothing is left
  * applied afterwards. With "reduce motion" on, nothing moves and numbers show straight away.
@@ -131,10 +131,10 @@
   }
 
   // ---------------------------------------------------------------- controls
-  /** A glint running through a switch's lit frame. */
-  function glint(frame) {
-    const g = frame && (frame.querySelector('.glint') || frame);
-    play(g, [{ transform: 'translateX(0)', opacity: 1 }, { transform: 'translateX(320%)', opacity: 0 }], { duration: 760 });
+  /** A light sweeping once through a chosen word (lit in the accent by css/app.css) as it lifts into place. */
+  function sweep(els, delay, duration) {
+    many(els).forEach((el) => play(el, [{ backgroundPosition: '100% 0', transform: 'translateY(4px)' }, { backgroundPosition: '0% 0', transform: 'none' }],
+      { duration: duration || 720, easing: LAND, delay: delay || 0 }));
   }
   /** A round button dips, and a light runs once round its ring. */
   function ring(btn) {
@@ -187,7 +187,7 @@
    * The second language, beside the lights: a screen puts itself together top to bottom, one piece at a time. A title
    * wipes in behind a soft edge, brightening as it goes; small type lights up before its figure; a big figure comes into
    * focus as it counts; the rows, tiles and cells of a list arrive one after another; a filled button grows out from its
-   * centre and a lit frame opens from its middle; a soft clay light spreads from the main cards' top corners as they
+   * centre; a soft clay light spreads from the main cards' top corners as they
    * land, and stays there. These move other elements than the lights do (or a card's ::before), so neither cuts the
    * other short, and like them they end where the page already is.
    */
@@ -226,6 +226,6 @@
       { duration: duration || 760, easing: LAND, delay: (delay || 0) + i * 120, pseudoElement: '::before' }));
   }
 
-  root.Motion = { at, hold, chart, countUp, pageIn, rise, navigate, glint, ring, roll, ignite, fill, grow, draw, pop, still, SETTLED,
+  root.Motion = { at, hold, chart, countUp, pageIn, rise, navigate, sweep, ring, roll, ignite, fill, grow, draw, pop, still, SETTLED,
     wipe, light, focus, cascade, spread, bloom };
 })(typeof window !== 'undefined' ? window : globalThis);
