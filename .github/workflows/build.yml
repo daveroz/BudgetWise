@@ -70,6 +70,26 @@ jobs:
             echo "SIGNED_WITH_FIXED_KEY=true"
           } >> "$GITHUB_ENV"
 
+      # Futura 100 is a licensed face, so it is never in the repository: four secrets hold the Latin cuts the app uses, as
+      # base64 woff2 (FUTURA100_TEXT_400, FUTURA100_TEXT_500, FUTURA100_700, FUTURA100_FIGURES_500), and the build writes
+      # them into fonts/ for the APK. Without them the app shows Jost, as the web app does.
+      - name: Futura 100
+        env:
+          TEXT_400: ${{ secrets.FUTURA100_TEXT_400 }}
+          TEXT_500: ${{ secrets.FUTURA100_TEXT_500 }}
+          BOLD_700: ${{ secrets.FUTURA100_700 }}
+          FIGURES_500: ${{ secrets.FUTURA100_FIGURES_500 }}
+        run: |
+          put() {
+            if [ -z "$2" ]; then echo "::warning::The $3 secret isn't set, so this APK shows Jost there instead of Futura 100."; return; fi
+            printf '%s' "$2" | tr -d '[:space:]' | base64 -d > "fonts/$1"
+            echo "fonts/$1: $(wc -c < "fonts/$1") bytes"
+          }
+          put futura100-text-400.woff2 "$TEXT_400" FUTURA100_TEXT_400
+          put futura100-text-500.woff2 "$TEXT_500" FUTURA100_TEXT_500
+          put futura100-700.woff2 "$BOLD_700" FUTURA100_700
+          put futura100-figures-500.woff2 "$FIGURES_500" FUTURA100_FIGURES_500
+
       - name: Assemble release APK
         working-directory: android
         run: |

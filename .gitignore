@@ -6,7 +6,10 @@ android/local.properties
 *.apk
 *.aab
 
-# never in the repository: signing keys, and your own figures (backups and the workbook they came from)
+# never in the repository: Futura 100 (a licensed font, added to the APK at build time from secrets), signing keys,
+# and your own figures (backups and the workbook they came from)
+fonts/futura100-*
+*.otf
 *.keystore
 *.jks
 *.xlsx
