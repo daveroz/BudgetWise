@@ -233,9 +233,10 @@
         </div>${rows}${add}</div>`;
   }
 
-  // The year as budget capacity: each column is its month's whole income, up to the line, filled from the bottom by
-  // expenses, savings and debt. The empty, dashed part is what is left over; a hatched part above the line is what the
-  // month plans past its income.
+  // The year as budget capacity, after a car's velocity bar: each column is its month's whole income, up to the line,
+  // filled from the bottom by expenses, savings and debt, each part graded from its colour at the top to dark at the
+  // bottom. The dark track left under the line is what is left over; above the line lies a red zone, and what reaches
+  // into it (what the month plans past its income) is darkened.
   const LINE = 80; // the income line, in % of the columns' height; above it is room for a month that goes past it
   function usage(x) {
     const out = x.expense + x.saving + x.debt, left = x.income - out;
@@ -254,12 +255,13 @@
       parts.unshift(`<i ${attrs(under ? `calc(${v.toFixed(2)}% - 2px)` : `${v.toFixed(2)}%`)}></i>`);
       under = true;
     };
-    for (const k of ['expense', 'saving', 'debt']) part(h(x[k]), (ht) => `style="height:${ht};background:var(--${k})"`);
-    if (used < 1) part((1 - used) * LINE, (ht) => `class="free" style="height:${ht}"`);
+    for (const k of ['expense', 'saving', 'debt']) part(h(x[k]), (ht) => `class="y-${k}" style="height:${ht}"`);
     if (!(x.income > 0) && out > 0) parts.push('<i class="over all" style="bottom:0;height:100%"></i>');
     else if (used > 1.0005) parts.push(`<i class="over" style="bottom:${LINE}%;height:${(Math.min(used - 1, (100 - LINE) / LINE) * LINE).toFixed(2)}%"></i>`);
-    const top = Math.min(Math.max(isFinite(used) ? used : 0, 1) * LINE, 100);
-    const tag = on ? `<b class="ypct${used > 1.0005 ? ' short' : ''}" style="bottom:min(calc(${top.toFixed(2)}% + 4px), calc(100% - 12px))">${x.income > 0 ? pct(used) : '–'}</b>` : '';
+    // the chosen month's share sits just over its bars; one that would sit on the line goes just above it
+    const top = !(x.income > 0) ? (out > 0 ? 100 : 0) : Math.min(used, 100 / LINE) * LINE;
+    const nearLine = top > LINE - 13 && top < LINE - 1.5;
+    const tag = on ? `<b class="ypct${used > 1.0005 ? ' short' : ''}" style="bottom:${nearLine ? `calc(${LINE}% + 3px)` : `calc(${top.toFixed(2)}% + 6px)`}">${x.income > 0 ? pct(used) : '–'}</b>` : '';
     return `<button class="ycol${on ? ' on' : ''}" data-act="month" data-m="${i}" data-key="ycol-${i}" aria-label="${esc(monthName(i, 'long'))}: ${esc(usage(x))}" aria-pressed="${on}"><span class="ystack">${parts.join('')}</span>${tag}</button>`;
   }
   function yearChart(c, m) {
@@ -268,14 +270,17 @@
     const mo = c.months[m], short = mo.surplus < 0, out = mo.expense + mo.saving + mo.debt;
     const fig = `<b class="fig${short ? ' short' : ''}" data-n="${Math.round(Math.abs(mo.surplus))}">${money(Math.abs(mo.surplus))}</b>`;
     const said = mo.income > 0 ? T(short ? '{p} assigned · {v} short' : '{p} assigned · {v} left over', { p: pct(out / mo.income), v: fig }) : esc(usage(mo));
-    const key = [['expense', T('Expenses')], ['saving', T('Savings')], ['debt', T('Debt')]].map(([k, name]) => `<span><i style="background:var(--${k})"></i>${name}</span>`).join('')
+    const key = [['expense', T('Expenses')], ['saving', T('Savings')], ['debt', T('Debt')]].map(([k, name]) => `<span><i class="y-${k}"></i>${name}</span>`).join('')
       + `<span><i class="free"></i>${T('Left over')}</span>`;
+    // the axis: a tick every 10% of the income, longer at 0, 50% and 100%, red past the line
+    const ticks = Array.from({ length: 13 }, (_, k) => `<i class="ytick${k % 5 ? '' : ' big'}${k > 10 ? ' red' : ''}" style="bottom:${(k / 10 * LINE).toFixed(1)}%"></i>`).join('');
     return `<section class="ychart" aria-label="${T('Budget capacity')} · ${c.year}">
         <div class="yhead"><span class="lbl b">${T('Budget capacity')} · ${c.year}</span>
           <button class="yweeks lbl" data-act="open" data-dlg="weeks" aria-label="${T('How the weeks are counted')}: ${I.n(mo.weeks, 'week')}">${I.n(mo.weeks, 'week')}${icon('info')}</button></div>
         <div class="ykey" aria-hidden="true">${key}</div>
         <div class="yplot">
-          <div class="yaxis" aria-hidden="true"><span style="bottom:${LINE}%">${pct(1)}</span><span style="bottom:${LINE / 2}%">${pct(0.5)}</span><span style="bottom:0">0</span></div>
+          <div class="yaxis" aria-hidden="true"><i class="yspine" style="height:${LINE}%"></i><i class="yspine red" style="bottom:${LINE}%"></i>${ticks}
+            <span class="red" style="bottom:${1.2 * LINE}%">120</span><span style="bottom:${LINE}%">${pct(1)}</span><span style="bottom:${LINE / 2}%">${pct(0.5)}</span><span style="bottom:0">0</span></div>
           <div class="ycols" data-key="ycols"><i class="yline half" style="bottom:${LINE / 2}%" aria-hidden="true"></i><i class="yline" style="bottom:${LINE}%" aria-hidden="true"></i>${cols}</div>
         </div>
         <div class="ymonths" aria-hidden="true">${names}</div>

@@ -428,32 +428,53 @@ button.seccap:focus-visible, button.yweeks:focus-visible { outline: 1.5px solid 
 /* the year as budget capacity: each column is its month's whole income, so with all of it assigned every column reaches
    the line; the chosen month stands out, the others stay dimmed behind it */
 .ychart { margin-top: var(--gap); padding: 16px 14px 14px; background: var(--card); }
-.ykey { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px 14px; font: 400 11px/1.2 var(--font); color: var(--soft); }
-.ykey span { display: inline-flex; align-items: center; gap: 6px; }
-.ykey i { display: block; width: 8px; height: 8px; }
-.ykey i.free, .ystack i.free { box-sizing: border-box; border: 1px dashed var(--label); }
+/* each part graded from its colour at the top to dark at the bottom; the track below the line dark grey, the zone
+   above it red */
+.ychart { --zone: #D0645A; }
+.ychart .y-expense { background: linear-gradient(to top, #292D32, var(--expense)); }
+.ychart .y-saving { background: linear-gradient(to top, #37362F, var(--saving)); }
+.ychart .y-debt { background: linear-gradient(to top, #37281F, var(--debt)); }
+.ykey { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font: 500 10px/1 var(--font); letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--soft); }
+.ykey span { display: inline-flex; align-items: center; gap: 5px; }
+.ykey span + span::before { content: ''; display: block; width: 1px; height: 10px; margin-right: 3px; background: var(--ring); }
+.ykey i { display: block; width: 6px; height: 10px; }
+.ykey i.free { box-sizing: border-box; width: 10px; height: 6px; border: 1px solid var(--edge); background: linear-gradient(to top, #141414, #1E1E1E); }
 .yhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 /* the chosen month's weeks, in the chart's title; a taller touch area than it looks */
 button.yweeks { all: unset; box-sizing: border-box; padding: 15px 0 15px 12px; margin: -15px 0; cursor: pointer; white-space: nowrap;
   font: 500 12px/1.2 var(--font); letter-spacing: 0.08em; text-transform: uppercase; color: var(--label); }
-.yplot { position: relative; margin-top: 14px; padding-left: 32px; }
-.yaxis { position: absolute; left: 0; top: 0; bottom: 0; width: 27px; font: 400 10px/1 var(--font); color: var(--label); text-align: right; }
-.yaxis span { position: absolute; right: 0; transform: translateY(50%); }
-.ycols { position: relative; height: 150px; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 5px; align-items: end; }
-.yline { position: absolute; left: -3px; right: -3px; height: 0; border-top: 1px solid var(--label); pointer-events: none; }
-.yline.half { left: 0; right: 0; border-top-color: var(--div); }
-.ycol { all: unset; position: relative; height: 100%; cursor: pointer; opacity: 0.42; transition: opacity 0.2s; }
-.ycol.on { opacity: 1; }
+.yplot { position: relative; margin-top: 22px; padding-left: 34px; }
+.yaxis { position: absolute; left: 0; top: 0; bottom: 0; width: 30px; font: 400 10px/1 var(--font); color: var(--label); text-align: right; }
+.yaxis span { position: absolute; right: 9px; transform: translateY(50%); white-space: nowrap; }
+.yaxis span.red { color: var(--zone); }
+.yaxis i { position: absolute; right: 0; display: block; }
+.yaxis .yspine { bottom: 0; width: 1px; background: var(--tick); }
+.yaxis .yspine.red { top: 0; background: var(--zone); }
+.yaxis .ytick { width: 3px; height: 1px; background: var(--tick); }
+.yaxis .ytick.big { width: 6px; }
+.yaxis .ytick.red { background: var(--zone); }
+.ycols { position: relative; height: 170px; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 5px; align-items: end; }
+.yline { position: absolute; z-index: 1; left: -3px; right: -3px; height: 0; border-top: 1px solid var(--label); pointer-events: none; }
+.yline.half { left: 0; right: 0; border-top-color: rgb(255 255 255 / 0.07); }
+.ycol { all: unset; position: relative; height: 100%; cursor: pointer;
+  background: linear-gradient(to top, rgb(150 44 36 / 0.26), rgb(150 44 36 / 0.52)) top / 100% 20% no-repeat,
+    linear-gradient(to top, #141414, #1E1E1E) bottom / 100% 80% no-repeat; }
+.ycol .ystack { opacity: 0.45; transition: opacity 0.2s; }
+.ycol.on .ystack { opacity: 1; }
 .ycol:focus-visible { outline: 1.5px solid var(--accent); outline-offset: 3px; }
-.ystack { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; transform-origin: 50% 100%; }
+.ystack { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; overflow: hidden; transform-origin: 50% 100%; }
 .ystack i { display: block; flex: none; width: 100%; }
-.ystack i.over { position: absolute; left: 0; right: 0; background: repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.6) 0 2px, transparent 2px 5px); }
-.ystack i.over.all { background-color: var(--short); }
+.ystack i.over { position: absolute; left: 0; right: 0; background: rgb(0 0 0 / 0.5); }
+.ystack i.over.all { background: var(--short); }
 .ypct { position: absolute; left: -10px; right: -10px; text-align: center; font: 700 10px/1 var(--font); color: var(--ink); pointer-events: none; }
 .ypct.short { color: var(--short); }
-.ymonths { margin-top: 8px; margin-left: 32px; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 5px; text-align: center;
-  font: 500 9px/1 var(--font); letter-spacing: 0; text-transform: uppercase; color: var(--label); }
+.ymonths { margin-left: 34px; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 5px; text-align: center;
+  font: 400 10px/1 var(--font); letter-spacing: 0.02em; text-transform: uppercase; color: var(--label); }
+.ymonths span { display: flex; flex-direction: column; align-items: center; gap: 4px; white-space: nowrap; }
+.ymonths span::before { content: ''; display: block; width: 1px; height: 5px; background: var(--ring); }
 .ymonths .on { color: var(--ink); font-weight: 700; }
+.ymonths .on::before { background: var(--ink); }
 
 /* a section of the planner: its name, its total for the month and its share of income */
 .sec-head .sec-sum { display: flex; align-items: baseline; gap: 8px; font: 500 15px/1 var(--fig); color: var(--ink); white-space: nowrap; }
