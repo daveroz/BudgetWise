@@ -70,32 +70,32 @@ jobs:
             echo "SIGNED_WITH_FIXED_KEY=true"
           } >> "$GITHUB_ENV"
 
-      # Futura 100 is a licensed face, so it is never in the repository: four secrets hold the Latin cuts the app uses, as
-      # base64 woff2 (FUTURA100_TEXT_400, FUTURA100_TEXT_500, FUTURA100_700, FUTURA100_FIGURES_500), and the build writes
-      # them into fonts/ for the APK. Without them the app shows Jost, as the web app does.
+      # Futura 100 is a licensed face, so it is never readable in the repository: .github/futura100.tar.enc holds its four
+      # Latin cuts (Text Book, Text Medium, Bold, Medium for figures) locked with AES-256, and one secret, FUTURA100_KEY,
+      # unlocks them into fonts/ for the APK. Without it the app shows Jost, as the web app does.
       - name: Futura 100
         env:
-          TEXT_400: ${{ secrets.FUTURA100_TEXT_400 }}
-          TEXT_500: ${{ secrets.FUTURA100_TEXT_500 }}
-          BOLD_700: ${{ secrets.FUTURA100_700 }}
-          FIGURES_500: ${{ secrets.FUTURA100_FIGURES_500 }}
+          KEY: ${{ secrets.FUTURA100_KEY }}
         run: |
-          put() {
-            if [ -z "$2" ]; then echo "::warning::The $3 secret isn't set, so this APK shows Jost there instead of Futura 100."; return; fi
-            printf '%s' "$2" | tr -d '[:space:]' | base64 -d > "fonts/$1" 2>/dev/null || true
-            # a woff2 file states its own length in its header: a value pasted only in part leaves a file shorter than
-            # that, which no phone could read, so it is left out (the app shows Jost there) and the build says so
-            if python3 -c 'import struct, sys; d = open(sys.argv[1], "rb").read(); sys.exit(not (d[:4] == b"wOF2" and struct.unpack(">I", d[8:12])[0] == len(d)))' "fonts/$1"; then
-              echo "fonts/$1: $(wc -c < "fonts/$1") bytes, whole"
+          if [ -z "$KEY" ]; then
+            echo "::warning::The FUTURA100_KEY secret isn't set, so this APK shows Jost instead of Futura 100."
+            exit 0
+          fi
+          export KEY="$(printf '%s' "$KEY" | tr -d '[:space:]')"
+          files="futura100-text-400.woff2 futura100-text-500.woff2 futura100-700.woff2 futura100-figures-500.woff2"
+          if ! openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:KEY -in .github/futura100.tar.enc -out "$RUNNER_TEMP/futura100.tar" 2>/dev/null \
+            || ! tar -x -C fonts -f "$RUNNER_TEMP/futura100.tar" $files 2>/dev/null; then
+            echo "::warning::FUTURA100_KEY doesn't unlock .github/futura100.tar.enc (pasted only in part, or another key), so this APK shows Jost."
+            rm -f $(printf 'fonts/%s ' $files); exit 0
+          fi
+          # a woff2 file states its own length in its header: one that is shorter than that is left out (Jost shows there)
+          for f in $files; do
+            if python3 -c 'import struct, sys; d = open(sys.argv[1], "rb").read(); sys.exit(not (d[:4] == b"wOF2" and struct.unpack(">I", d[8:12])[0] == len(d)))' "fonts/$f"; then
+              echo "fonts/$f: $(wc -c < "fonts/$f") bytes, whole"
             else
-              echo "::warning::The $3 secret holds only part of its font ($(wc -c < "fonts/$1") bytes), so this APK shows Jost there. Paste the whole value again."
-              rm -f "fonts/$1"
+              echo "::warning::fonts/$f didn't come out whole, so this APK shows Jost there."; rm -f "fonts/$f"
             fi
-          }
-          put futura100-text-400.woff2 "$TEXT_400" FUTURA100_TEXT_400
-          put futura100-text-500.woff2 "$TEXT_500" FUTURA100_TEXT_500
-          put futura100-700.woff2 "$BOLD_700" FUTURA100_700
-          put futura100-figures-500.woff2 "$FIGURES_500" FUTURA100_FIGURES_500
+          done
 
       - name: Assemble release APK
         working-directory: android

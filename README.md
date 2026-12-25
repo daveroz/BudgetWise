@@ -115,12 +115,10 @@ the tests, signs the APK and, on `main`, publishes it to the *latest* release. O
 Without it, builds are signed with a throwaway key: they install, but not over a signed one, and Google Drive won't
 know them.
 
-Four more secrets carry Futura 100, the app's typeface: a licensed font, so it is never in the repository. Each holds
-one Latin cut as base64 woff2, and the build writes it into the APK: **FUTURA100_TEXT_400** (Text Book),
-**FUTURA100_TEXT_500** (Text Medium), **FUTURA100_700** (Bold) and **FUTURA100_FIGURES_500** (Medium, for figures).
-Without them the APK shows Jost, as the web app does. Each cut holds only the characters the app writes (English,
-Spanish and its punctuation; the figures cut just digits and signs), which keeps each value under 20,000 characters, as
-some ways of copying cut longer text short; the build checks each font is whole and leaves out one that isn't.
+One more secret unlocks Futura 100, the app's typeface: a licensed font, so it is never readable in the repository.
+`.github/futura100.tar.enc` holds its four Latin cuts (Text Book, Text Medium, Bold, and Medium for figures) locked
+with AES-256, and **FUTURA100_KEY** (one short line) is the key the build uses to unlock them into the APK. The build
+checks each font comes out whole. Without the key the APK shows Jost, as the web app does.
 
 ## Working on it
 
@@ -135,5 +133,5 @@ python3 tools/app_icon.py month res android/app/src/main/res     # the app icon,
 - `android/`: the app around the page (a WebView serving the bundled files), with the Drive backups in
   `DriveBackup.java` and the schedule in `BackupJob.java`.
 - `vendor/nova/icons/icons.js`: Nova 2's line icons, from [Nova_Visuals](https://github.com/daveroz/Nova_Visuals).
-- Fonts: Futura 100 (TypeTogether, licensed: added to the APK from secrets, see above, never committed; `fonts/futura100-*` is
-  ignored); Jost (SIL Open Font License, `fonts/JOST-OFL.txt`) where Futura 100 is missing.
+- Fonts: Futura 100 (TypeTogether, licensed: in the repository only locked, unlocked into the APK by its key, see above;
+  `fonts/futura100-*` is ignored); Jost (SIL Open Font License, `fonts/JOST-OFL.txt`) where Futura 100 is missing.
