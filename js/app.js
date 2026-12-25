@@ -1005,6 +1005,7 @@
     renderPill();
     renderDialog();
     placeFrames();
+    rollChanged();
   }
   function renderTabs() {
     const late = backupLate(backupState());
@@ -1014,7 +1015,10 @@
   function renderPill() {
     let html = '';
     if (!ui.dialog && ui.tab === 'spending' && S.spending.tracked.length) html = `<button class="pill float-pill" data-act="new-entry">${T('Add expense')} ${icon('plus', { w: 2 })}</button>`;
+    const had = $('#pill-slot .pill');
     morph($('#pill-slot'), html);
+    // it grows out from its centre as it appears (with the page, or as a dialog over it closes)
+    if (html && !had) MO.spread($('#pill-slot .pill'), 260, 480);
   }
   function renderDialog() {
     const layer = $('#layer');
@@ -1040,6 +1044,10 @@
       box.scrollTop = 0;
       MO.pageIn(box, 0);
       countIn(box, 120, 720, null, true);
+      MO.wipe($('#dlg-title', layer), 40, 520);
+      const parts = $$('#dlg-body > *', layer);
+      MO.cascade(parts, 90, Math.min(50, 300 / Math.max(1, parts.length)), 380);
+      MO.spread($('#dlg-body .actions .btn.lit', layer), 320, 420, 0);
       const first = c.focus && $(c.focus, layer);
       requestAnimationFrame(() => (first || box).focus({ preventScroll: true }));
     }
@@ -1054,6 +1062,7 @@
   function arrive(tab) {
     const page = $('#page-' + tab);
     countIn(page, 300, MO.SETTLED);
+    assemble(page);
     if (tab === 'planner') { growColumns(page); MO.fill($$('.plan-panel .bal-split', page), 380, 0, together(380, 0)); }
     if (tab === 'spending') {
       const tracks = $$('.free-run i, .track span', page), step = Math.min(40, 360 / Math.max(1, tracks.length));
@@ -1100,6 +1109,13 @@
     MO.fill(fills, 160, step, (i) => end - 160 - i * step);
     countIn(panel, 100, end);
     whenSeen($('.sal', panel), (now) => salaryIn(panel, now ? 160 : 0, now ? end : end - 160));
+    // beside them, the section puts itself together: its label lights up, its figure comes into focus, its rows in view
+    // arrive one after another and a light blooms over it
+    MO.light($$('.bal-sum .lbl', panel).filter(inView), 40);
+    MO.focus($$('.bal-fig', panel).filter(inView), 100, 480);
+    const rows = $$('.row', panel).filter(inView), rstep = Math.min(50, 300 / Math.max(1, rows.length - 1));
+    MO.cascade(rows, 140, rstep, 380);
+    MO.bloom(panel, 60, 820);
   }
   /*
    * The amounts that matter count up from nothing as a page, a section or a dialog comes in (`data-n`, see num): those
@@ -1134,6 +1150,45 @@
   function growColumns(page) {
     MO.grow($$('.ystack', page), 300, 30, (i) => MO.SETTLED - 300 - i * 30);
     MO.rise($$('.ypct', page), MO.SETTLED - 560);
+  }
+  /** The bottom of what can be seen: the tab bar's top. */
+  const floorY = () => { const bar = $('#tabbar'), r = bar && bar.getBoundingClientRect(); return r && r.height > 0 ? r.top : window.innerHeight; };
+  function inView(el) { const r = el.getBoundingClientRect(); return r.height > 0 && r.top < floorY() && r.bottom > 0; }
+  /*
+   * A page putting itself together beside the lights (js/motion.js, "a screen assembling itself"): its title wipes in,
+   * its small type lights up, the strips' cells and the chart's key and months arrive one after another (the months with
+   * their columns), the lit frames open from their middles, the figures in view come into focus as they count, the rows
+   * and tiles in view arrive one after another and a clay light blooms over the main card. Done by SETTLED.
+   */
+  function assemble(page) {
+    if (!page) return;
+    MO.wipe($('.head .title', page), 60, 640);
+    MO.light($$('.head .kicker, .head .sub', page).filter(inView), 140, 90);
+    const chips = $$('.strip .chip', page).filter(inView);
+    MO.cascade(chips, 120, Math.min(40, 280 / Math.max(1, chips.length)), 380);
+    $$('.strip-frame', page).filter(inView).forEach((f) => MO.spread(f, 440, 460, 0));
+    MO.light($$('.ychart .lbl, .free .lbl, .bal-sum .lbl, .sec-head .section', page).filter(inView), 200, 50);
+    MO.cascade($$('.ykey span', page).filter(inView), 240, 50, 360);
+    MO.cascade($$('.ymonths span', page).filter(inView), 300, 30, 380);
+    MO.focus($$('.free-fig, .bal-fig, .mfigs .fig, .tile-fig, .sec-sum', page).filter(inView), 300, 560);
+    const items = $$('.card .row, .tiles .tile', page).filter(inView), step = Math.min(55, 320 / Math.max(1, items.length - 1));
+    MO.cascade(items, 380, step, 420);
+    MO.bloom($('.ychart, button.free', page), 180, 960);
+  }
+  /*
+   * A figure that changes where it stands (a bill ticked, a switch moved, a dialog closed on a new amount) rolls from what
+   * it showed to what it shows. Not while a dialog is open: the page behind it waits, and rolls once it closes. A page
+   * or section coming in counts from nothing instead (countIn), which takes over from this.
+   */
+  const lastShown = new WeakMap();
+  function rollChanged() {
+    if (ui.dialog) return;
+    for (const el of $$('.page:not([hidden]) [data-n]')) {
+      const n = +el.dataset.n, was = lastShown.get(el);
+      lastShown.set(el, n);
+      if (was == null || was === n || !isFinite(n) || !isFinite(was)) continue;
+      MO.countUp(el, fmt, 0, 600, was);
+    }
   }
   function goTo(tab, from) {
     MO.pageIn($('#page-' + tab));
@@ -1261,7 +1316,11 @@
         if (m === shownMonth(p)) return;
         ui.month = m;
         render(); centreChips(true);
-        MO.at(tap, () => { countIn($('#page-planner'), 0, 700, '.mfigs [data-n], .plan-panel [data-n]'); MO.roll($('#page-planner .ypct')); });
+        MO.at(tap, () => {
+          countIn($('#page-planner'), 0, 700, '.mfigs [data-n], .plan-panel [data-n]'); MO.roll($('#page-planner .ypct'));
+          MO.wipe($('#page-planner .mfigs .lbl'), 0, 460);
+          MO.focus($$('#page-planner .mfigs .fig, #page-planner .plan-panel .bal-fig').filter(inView), 0, 460);
+        });
         return;
       }
       case 'period': ui.periodKey = el.dataset.keyPeriod === nowKey() ? null : el.dataset.keyPeriod; render(); centreChips(true); MO.at(tap, () => arrive('spending')); return;

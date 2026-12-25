@@ -1,7 +1,9 @@
 # Budgetwise
 
 A year's money, month by month, on the phone: the Finance Book workbook as an app, in Nova's look (black, steps of
-grey, one clay accent, the car's lights in its motion). English and Spanish, following the phone.
+grey, one clay accent, the car's lights in its motion, and beside them each screen putting itself together a piece at a
+time: titles wiping in, figures coming into focus as they count, rows arriving one after another, a clay light blooming
+over the main card, and figures that change rolling from the old amount to the new). English and Spanish, following the phone.
 
 The bars take their colours from five families of one palette, light to dark: sand for income (from sand, not the near-whites), navy for expenses
 and the money to spend from, olive for savings, rust (from cognac) for debt, taupe for funds. Each line, account or

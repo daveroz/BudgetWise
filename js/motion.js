@@ -1,7 +1,8 @@
 /*
  * The planner's motion, after the car's lights: bars lighting up and columns growing, lines drawing themselves,
  * figures counting up, pages rising from the bottom, a light opening along the top and gliding along the tab bar, a
- * glint through a switch, a light running once round a round button. All of it with the Web Animations API, so the page's redraws (js/morph.js rewrites
+ * glint through a switch, a light running once round a round button; and beside the lights, a screen putting itself
+ * together one piece at a time (see "a screen assembling itself"). All of it with the Web Animations API, so the page's redraws (js/morph.js rewrites
  * attributes) never cut an animation short, and every animation ends where the page already is: nothing is left
  * applied afterwards. With "reduce motion" on, nothing moves and numbers show straight away.
  */
@@ -53,16 +54,18 @@
   // ---------------------------------------------------------------- numbers that count up
   const counts = new Set();
   const FRAME = 17; // ms, one frame at 60 Hz
-  /** Counts an element's figure up from nothing; it reads its target from data-n each frame, so a redraw midway is fine. */
-  function countUp(el, format, delay, duration) {
+  /** Counts an element's figure up from nothing (or from `was`, the figure it showed before); it reads its target from
+   *  data-n each frame, so a redraw midway is fine. */
+  function countUp(el, format, delay, duration, was) {
     if (!el) return;
     for (const c of counts) if (c.el === el) counts.delete(c);
     if (still()) return;
+    const base = isFinite(was) ? +was : 0;
     // from the tap, or else from the first frame, as the animations beside it start
-    const c = { el, format, from: held ? null : zero, delay: delay || 0, t0: null, dur: duration || 1000 };
-    el.textContent = format(0);
+    const c = { el, format, base, from: held ? null : zero, delay: delay || 0, t0: null, dur: duration || 1000 };
+    el.textContent = format(base);
     // held, it counts once let go, unless a redraw has put the figure back meanwhile
-    if (held) held.push(() => { if (el.isConnected && el.textContent === format(0)) { counts.add(c); tick(); } });
+    if (held) held.push(() => { if (el.isConnected && el.textContent === format(base)) { counts.add(c); tick(); } });
     else { counts.add(c); tick(); }
   }
   let ticking = false;
@@ -79,7 +82,7 @@
         if (c.t0 == null) c.t0 = (c.from != null ? c.from : now) + c.delay;
         // the last figure is shown on the frame before the end, never on one after it
         const t = now + gap >= c.t0 + c.dur ? 1 : Math.max(0, (now - c.t0) / c.dur), k = land(t);
-        c.el.textContent = c.format(live * k);
+        c.el.textContent = c.format(c.base + (live - c.base) * k);
         if (t >= 1) counts.delete(c);
       }
       if (counts.size) requestAnimationFrame(frame); else ticking = false;
@@ -179,5 +182,51 @@
     Array.from(els).forEach((s, i) => play(s, [{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }], { duration: lasting(duration, i, 820), easing: LAND, delay: (delay || 0) + i * (step == null ? 30 : step) }));
   }
 
-  root.Motion = { at, hold, chart, countUp, pageIn, rise, navigate, glint, ring, roll, ignite, fill, grow, draw, pop, still, SETTLED };
+  // ---------------------------------------------------------------- a screen assembling itself
+  /*
+   * The second language, beside the lights: a screen puts itself together top to bottom, one piece at a time. A title
+   * wipes in behind a soft edge, brightening as it goes; small type lights up before its figure; a big figure comes into
+   * focus as it counts; the rows, tiles and cells of a list arrive one after another; a filled button grows out from its
+   * centre and a lit frame opens from its middle; a soft clay light blooms over the main card as it lands, and goes
+   * again. These move other elements than the lights do (or a card's ::before), so neither cuts the other short, and like
+   * them they end where the page already is.
+   */
+  const many = (x) => (!x ? [] : x.nodeType ? [x] : Array.from(x));
+  const SOFT = 'linear-gradient(90deg, #000 40%, rgb(0 0 0 / 0) 60%)';
+  const MASK = root.CSS && CSS.supports && CSS.supports('mask-image', SOFT) ? 'mask' : 'webkitMask';
+  /** A title wipes in from the left behind a soft edge, from dim to its own colour. */
+  function wipe(el, delay, duration) {
+    const at = (pos, o) => ({ [MASK + 'Image']: SOFT, [MASK + 'Size']: '250% 100%', [MASK + 'Position']: pos, [MASK + 'Repeat']: 'no-repeat', opacity: o });
+    many(el).forEach((t) => play(t, [at('100% 0', 0.3), at('0% 0', 1)], { duration: duration || 620, easing: LAND, delay: delay || 0 }));
+  }
+  /** Small type lights up one after another: from nothing, through dim, to its own colour. */
+  function light(els, delay, step) {
+    many(els).forEach((el, i) => play(el, [{ opacity: 0 }, { opacity: 0.4, offset: 0.4 }, { opacity: 1 }],
+      { duration: 380, easing: 'linear', delay: (delay || 0) + i * (step == null ? 60 : step) }));
+  }
+  /** A figure comes into focus: blurred and dim, then sharp. */
+  function focus(els, delay, duration) {
+    many(els).forEach((el) => play(el, [{ filter: 'blur(6px)', opacity: 0.25 }, { filter: 'blur(0px)', opacity: 1 }], { duration: duration || 520, easing: LAND, delay: delay || 0 }));
+  }
+  /** The pieces of a list arrive one after another, each rising a little as it fades in (`duration` as fill's). */
+  function cascade(els, delay, step, duration) {
+    many(els).forEach((el, i) => play(el, [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }],
+      { duration: lasting(duration, i, 420), easing: LAND, delay: (delay || 0) + i * (step == null ? 50 : step) }));
+  }
+  /** A button grows out from its centre: a dot first (a round button) or a hairline (`radius` given, a square one). */
+  function spread(el, delay, duration, radius) {
+    if (!el) return;
+    const round = radius == null, h = el.offsetHeight, r = round ? h / 2 : radius, side = round ? `calc(50% - ${h / 2}px)` : '50%';
+    play(el, [{ clipPath: `inset(0 ${side} 0 ${side} round ${r}px)`, opacity: 0 }, { opacity: 1, offset: 0.2 }, { clipPath: `inset(0 0 0 0 round ${r}px)`, opacity: 1 }],
+      { duration: duration || 480, easing: LAND, delay: delay || 0 });
+  }
+  /** A soft clay light blooms from a card's top corner as it lands, and goes again (its ::before, css/app.css). */
+  function bloom(el, delay, duration) {
+    if (!el) return;
+    play(el, [{ opacity: 0, transform: 'scale(0.6)' }, { opacity: 1, transform: 'scale(1)', offset: 0.45 }, { opacity: 0, transform: 'scale(1)' }],
+      { duration: duration || 960, easing: 'ease-in-out', delay: delay || 0, pseudoElement: '::before' });
+  }
+
+  root.Motion = { at, hold, chart, countUp, pageIn, rise, navigate, glint, ring, roll, ignite, fill, grow, draw, pop, still, SETTLED,
+    wipe, light, focus, cascade, spread, bloom };
 })(typeof window !== 'undefined' ? window : globalThis);
