@@ -63,7 +63,7 @@
   /** The switch, after the car's mode selector: options [{val, label}], the chosen one's cell lit (css/app.css). */
   function seg(options, current, attrs, cls) {
     const at = Math.max(0, options.findIndex((o) => String(o.val) === String(current)));
-    return `<div class="seg ${cls || ''}" style="--n:${options.length}" role="group">` +
+    return `<div class="seg ${cls || ''}" role="group">` +
       options.map((o, i) => `<button type="button" ${attrs} data-val="${esc(o.val)}" aria-pressed="${i === at}">${o.label}</button>`).join('') + '</div>';
   }
   const roundBtn = (attrs, ic, label, off) => `<button class="btn round" ${attrs} aria-label="${esc(label)}"${off ? ' disabled' : ''}>${icon(ic)}</button>`;
@@ -143,10 +143,9 @@
   const tabOrder = tabs.map((t) => t[0]);
 
   // ---------------------------------------------------------------- strips (years, months, pay periods)
-  const shade = (i, n) => { const v = (n < 2 ? 0x14 : Math.round(0x12 + ((0x23 - 0x12) * i) / (n - 1))).toString(16).padStart(2, '0'); return `#${v}${v}${v}`; };
-  /** Cells side by side, stepping from black to grey, the chosen one lit (css/app.css). */
+  /** Cells side by side on one ground, the chosen one lighter (css/app.css). */
   function strip(key, items, cls, label) {
-    const chips = items.map((x, i) => `<button class="chip${x.on ? ' on' : ''}" ${x.attrs} data-key="${esc(key)}-${esc(x.id)}" aria-pressed="${!!x.on}" style="background:${shade(i, items.length)}"><span class="chip-name">${x.label}</span>${x.now ? '<span class="now" aria-hidden="true"></span>' : ''}</button>`).join('');
+    const chips = items.map((x, i) => `<button class="chip${x.on ? ' on' : ''}" ${x.attrs} data-key="${esc(key)}-${esc(x.id)}" aria-pressed="${!!x.on}"><span class="chip-name">${x.label}</span>${x.now ? '<span class="now" aria-hidden="true"></span>' : ''}</button>`).join('');
     return `<nav class="strip ${cls || ''}" data-strip="${esc(key)}" data-key="strip-${esc(key)}" aria-label="${esc(label)}">${chips}</nav>`;
   }
   function centreChips(smooth) {

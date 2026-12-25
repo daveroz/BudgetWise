@@ -121,23 +121,13 @@ h1, h2, p { margin: 0; }
 @keyframes turn { to { transform: rotate(360deg); } }
 
 /* ------------------------------------------------------------------ the switch, after the car's mode selector */
-/* cells stepping from black to grey, no edges: the chosen cell lighter and its word in the accent; tap a word or swipe
-   across */
-.seg { --n: 2; position: relative; display: flex; height: 44px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-/* a strip's or a switch's cell carries its own light, under its word: on a new choice it fades out of the old cell as it
-   fades into the new one, so nothing slides across cells of other greys */
-.chip, .seg button { position: relative; isolation: isolate; }
-.chip::before, .seg button::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: rgb(255 255 255 / 0.06); opacity: 0; transition: opacity 360ms ease; }
-.chip.on::before, .seg button[aria-pressed='true']::before { opacity: 1; }
+/* every cell on one ground, no edges: only the chosen one lighter, its word in the accent at the same weight (the change
+   fades from the old cell to the new); tap a word or swipe across */
+.seg { position: relative; display: flex; height: 44px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .seg button { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 0 6px; border: 0;
-  background: #141414; color: var(--label); font: 500 12px/1.15 var(--font); letter-spacing: 0.1em; text-transform: uppercase;
-  transition: color 480ms ease; }
-.seg button:nth-of-type(2) { background: #1F1F1F; }
-.seg[style*='--n:3'] button:nth-of-type(1) { background: #121212; }
-.seg[style*='--n:3'] button:nth-of-type(2) { background: #1A1A1A; }
-.seg[style*='--n:3'] button:nth-of-type(3) { background: #232323; }
-.seg button[aria-pressed='true'] { color: var(--accent); font-weight: 700; }
+  background: #171717; color: var(--label); font: 500 12px/1.15 var(--font); letter-spacing: 0.1em; text-transform: uppercase;
+  transition: color 480ms ease, background-color 360ms ease; }
+.seg button[aria-pressed='true'] { color: var(--accent); background: #2C2C2C; }
 .seg button .icon { width: 16px; height: 16px; }
 .seg button:focus-visible { outline-offset: -3px; }
 .seg.sm { height: 42px; }
@@ -146,10 +136,11 @@ h1, h2, p { margin: 0; }
 .strip { position: relative; display: flex; height: 44px; margin-bottom: 16px;
   overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; }
 .strip::-webkit-scrollbar { display: none; }
-/* no edges, as on a switch: the chosen cell lighter and its word in the accent */
-.chip { position: relative; flex: 1 0 auto; min-width: max-content; height: 100%; padding: 0 16px; border: 0; color: var(--label);
-  font: 500 12px/1 var(--font); letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; transition: color 480ms ease; }
-.chip.on { color: var(--accent); font-weight: 700; }
+/* as on a switch: every cell on one ground, only the chosen one lighter, its word in the accent */
+.chip { position: relative; flex: 1 0 auto; min-width: max-content; height: 100%; padding: 0 16px; border: 0; background: #171717; color: var(--label);
+  font: 500 12px/1 var(--font); letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap;
+  transition: color 480ms ease, background-color 360ms ease; }
+.chip.on { color: var(--accent); background: #2C2C2C; }
 .chip-name { display: inline-block; vertical-align: middle; max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
 .chip:focus-visible { outline-offset: -3px; }
 
@@ -321,7 +312,7 @@ button.st-explain:focus-visible { outline: 1.5px solid var(--accent); outline-of
   background: linear-gradient(90deg, rgb(255 255 255 / 0), #FFFFFF 30%, var(--accent) 50%, #FFFFFF 70%, rgb(255 255 255 / 0)); }
 
 @media (prefers-reduced-motion: reduce) {
-  .seg button, .chip, .chip::before, .seg button::before, .lens, .bar span, .band-track span, .tabbar button { transition: none; }
+  .seg button, .chip, .lens, .bar span, .band-track span, .tabbar button { transition: none; }
   .pill.working .icon { animation: none; }
 }
 @media print {
