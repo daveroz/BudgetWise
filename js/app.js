@@ -1110,7 +1110,7 @@
     countIn(panel, 100, end);
     whenSeen($('.sal', panel), (now) => salaryIn(panel, now ? 160 : 0, now ? end : end - 160));
     // beside them, the section puts itself together: its label lights up, its figure comes into focus, its rows in view
-    // arrive one after another and a light blooms over it
+    // arrive one after another and its light spreads in again
     MO.light($$('.bal-sum .lbl', panel).filter(inView), 40);
     MO.focus($$('.bal-fig', panel).filter(inView), 100, 480);
     const rows = $$('.row', panel).filter(inView), rstep = Math.min(50, 300 / Math.max(1, rows.length - 1));
@@ -1158,7 +1158,7 @@
    * A page putting itself together beside the lights (js/motion.js, "a screen assembling itself"): its title wipes in,
    * its small type lights up, the strips' cells and the chart's key and months arrive one after another (the months with
    * their columns), the lit frames open from their middles, the figures in view come into focus as they count, the rows
-   * and tiles in view arrive one after another and a clay light blooms over the main card. Done by SETTLED.
+   * and tiles in view arrive one after another and the main cards' clay light spreads in. Done by SETTLED.
    */
   function assemble(page) {
     if (!page) return;
@@ -1173,7 +1173,7 @@
     MO.focus($$('.free-fig, .bal-fig, .mfigs .fig, .tile-fig, .sec-sum', page).filter(inView), 300, 560);
     const items = $$('.card .row, .tiles .tile', page).filter(inView), step = Math.min(55, 320 / Math.max(1, items.length - 1));
     MO.cascade(items, 380, step, 420);
-    MO.bloom($('.ychart, button.free', page), 180, 960);
+    MO.bloom($$('.ychart, button.free, .bal-panel', page).filter(inView), 180, 760);
   }
   /*
    * A figure that changes where it stands (a bill ticked, a switch moved, a dialog closed on a new amount) rolls from what
