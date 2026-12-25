@@ -60,11 +60,11 @@
     o = o || {};
     return `<span class="icon ${o.cls || ''}">${NovaIcons.svg(name, { weight: o.w, on: o.on })}</span>`;
   };
-  /** The switch, after the car's mode selector: options [{val, label}], the chosen word lit in the accent. */
+  /** The switch, after the car's mode selector: options [{val, label}], a light under the chosen one. */
   function seg(options, current, attrs, cls) {
     const at = Math.max(0, options.findIndex((o) => String(o.val) === String(current)));
-    return `<div class="seg ${cls || ''}" style="--n:${options.length}" role="group">` +
-      options.map((o, i) => `<button type="button" ${attrs} data-val="${esc(o.val)}" aria-pressed="${i === at}"><span class="seg-name">${o.label}</span></button>`).join('') + '</div>';
+    return `<div class="seg ${cls || ''}" style="--n:${options.length};--at:${at}" role="group"><span class="seg-pill" aria-hidden="true"></span>` +
+      options.map((o, i) => `<button type="button" ${attrs} data-val="${esc(o.val)}" aria-pressed="${i === at}">${o.label}</button>`).join('') + '</div>';
   }
   const roundBtn = (attrs, ic, label, off) => `<button class="btn round" ${attrs} aria-label="${esc(label)}"${off ? ' disabled' : ''}>${icon(ic)}</button>`;
   /** An amount to type: a number, or a sum (shown worked out under it). */
@@ -126,7 +126,7 @@
   }
 
   // ---------------------------------------------------------------- state
-  const ui = { tab: 'planner', month: null, dialog: null, scroll: {}, periodKey: null, sums: false, hideRestore: false, balTab: 'accounts', planGroup: 'expense', salId: null };
+  const ui = { tab: 'planner', month: null, dialog: null, scroll: {}, frames: {}, periodKey: null, sums: false, hideRestore: false, balTab: 'accounts', planGroup: 'expense', salId: null };
   const settings = () => S.settings;
   const plan = () => S.active;
   const today = () => new Date();
@@ -144,10 +144,26 @@
 
   // ---------------------------------------------------------------- strips (years, months, pay periods)
   const shade = (i, n) => { const v = (n < 2 ? 0x14 : Math.round(0x12 + ((0x23 - 0x12) * i) / (n - 1))).toString(16).padStart(2, '0'); return `#${v}${v}${v}`; };
-  /** Cells side by side, stepping from black to grey, the chosen one's word lit in the accent. */
+  /** Cells side by side, stepping from black to grey, a light under the chosen one (placed by placeFrames). */
   function strip(key, items, cls, label) {
+    const f = ui.frames[key];
     const chips = items.map((x, i) => `<button class="chip${x.on ? ' on' : ''}" ${x.attrs} data-key="${esc(key)}-${esc(x.id)}" aria-pressed="${!!x.on}" style="background:${shade(i, items.length)}"><span class="chip-name">${x.label}</span>${x.now ? '<span class="now" aria-hidden="true"></span>' : ''}</button>`).join('');
-    return `<nav class="strip ${cls || ''}" data-strip="${esc(key)}" data-key="strip-${esc(key)}" aria-label="${esc(label)}">${chips}</nav>`;
+    return `<nav class="strip ${cls || ''}" data-strip="${esc(key)}" data-key="strip-${esc(key)}" aria-label="${esc(label)}">${chips}<span class="strip-frame" data-key="frame-${esc(key)}" aria-hidden="true"${f ? ` style="transform:translateX(${f.x}px);width:${f.w}px"` : ''}></span></nav>`;
+  }
+  function placeFrames() {
+    for (const s of $$('.strip')) {
+      if (!s.offsetParent) continue;
+      const on = $('.chip.on', s), fr = $('.strip-frame', s), key = s.dataset.strip;
+      if (!on || !fr) continue;
+      const x = on.offsetLeft, w = on.offsetWidth;
+      ui.frames[key] = { x, w };
+      if (fr.style.width === w + 'px' && fr.style.transform === `translateX(${x}px)`) continue;
+      const first = !fr.style.width;
+      if (first) fr.classList.add('still');
+      fr.style.transform = `translateX(${x}px)`;
+      fr.style.width = w + 'px';
+      if (first) { void fr.offsetWidth; fr.classList.remove('still'); }
+    }
   }
   function centreChips(smooth) {
     for (const s of $$('.strip')) {
@@ -993,6 +1009,7 @@
     renderTabs();
     renderPill();
     renderDialog();
+    placeFrames();
     rollChanged();
   }
   function renderTabs() {
@@ -1145,7 +1162,7 @@
   /*
    * A page putting itself together beside the lights (js/motion.js, "a screen assembling itself"): its title wipes in,
    * its small type lights up, the strips' cells and the chart's key and months arrive one after another (the months with
-   * their columns), the strips' chosen words light up, the figures in view come into focus as they count, the rows
+   * their columns), the figures in view come into focus as they count, the rows
    * and tiles in view arrive one after another and the main cards' clay light spreads in. Done by SETTLED.
    */
   function assemble(page) {
@@ -1154,7 +1171,6 @@
     MO.light($$('.head .kicker, .head .sub', page).filter(inView), 140, 90);
     const chips = $$('.strip .chip', page).filter(inView);
     MO.cascade(chips, 120, Math.min(40, 280 / Math.max(1, chips.length)), 380);
-    MO.sweep($$('.strip .chip.on .chip-name', page).filter(inView), 440, 700);
     MO.light($$('.ychart .lbl, .free .lbl, .bal-sum .lbl, .sec-head .section', page).filter(inView), 200, 50);
     MO.cascade($$('.ykey span', page).filter(inView), 240, 50, 360);
     MO.cascade($$('.ymonths span', page).filter(inView), 300, 30, 380);
@@ -1264,7 +1280,7 @@
         ui.tab = to;
         render();
         window.scrollTo(0, ui.scroll[to] || 0);
-        centreChips(false);
+        centreChips(false); placeFrames();
         MO.at(tap, () => goTo(to, from));
         return;
       }
@@ -1581,25 +1597,18 @@
     feelTap(el, e);
     const round = e.target.closest('.btn.round');
     if (round && !round.disabled) MO.ring(round);
-    const box = el.closest('.seg, .strip');
-    const wasOn = el.getAttribute('aria-pressed') === 'true';
     act(el, e);
-    if (!wasOn) lightChoice(box, tappedAt(el, e));
   });
-  /** A light sweeps through a switch's or strip's newly chosen word, timed from the touch. */
-  function lightChoice(box, t) {
-    if (box && box.isConnected) MO.at(t, () => MO.sweep($('.chip.on .chip-name, button[aria-pressed="true"] .seg-name', box)));
-  }
 
   // a switch can be swiped across: the choice moves one place towards the swipe
   let swipe = null;
   document.addEventListener('pointerdown', (e) => {
     const sw = e.target.closest && e.target.closest('.seg');
-    swipe = sw && e.isPrimary ? { sw, x: e.clientX, y: e.clientY, t: e.timeStamp } : null;
+    swipe = sw && e.isPrimary ? { sw, x: e.clientX, y: e.clientY } : null;
   });
   document.addEventListener('pointerup', (e) => {
     if (!swipe) return;
-    const { sw, x, y, t } = swipe;
+    const { sw, x, y } = swipe;
     swipe = null;
     const dx = e.clientX - x;
     if (Math.abs(dx) < 24 || Math.abs(dx) < Math.abs(e.clientY - y)) return;
@@ -1610,7 +1619,6 @@
     if (!next || next === btns[at] || next.disabled || (ui.dialog && !sw.closest('.layer'))) return;
     feel('switch');
     act(next, e);
-    lightChoice(sw, t);
   });
   document.addEventListener('pointercancel', () => { swipe = null; });
 
@@ -1657,6 +1665,7 @@
     e.target.value = '';
     if (file) askRestore(await file.text(), 'file', file.name);
   });
+  window.addEventListener('resize', placeFrames);
   window.addEventListener('pagehide', () => S.saveNow());
   document.addEventListener('visibilitychange', () => { if (document.hidden) S.saveNow(); else render(); });
 
@@ -1668,6 +1677,7 @@
   }
   render();
   centreChips(false);
+  placeFrames();
   MO.pageIn($('#page-' + ui.tab));
   arrive(ui.tab);
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !A()) {

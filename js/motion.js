@@ -1,7 +1,7 @@
 /*
  * The planner's motion, after the car's lights: bars lighting up and columns growing, lines drawing themselves,
  * figures counting up, pages rising from the bottom, a light opening along the top and gliding along the tab bar, a
- * light sweeping through the word chosen in a switch or strip, a light running once round a round button; and beside the lights, a screen putting itself
+ * light running once round a round button; and beside the lights, a screen putting itself
  * together one piece at a time (see "a screen assembling itself"). All of it with the Web Animations API, so the page's redraws (js/morph.js rewrites
  * attributes) never cut an animation short, and every animation ends where the page already is: nothing is left
  * applied afterwards. With "reduce motion" on, nothing moves and numbers show straight away.
@@ -131,11 +131,6 @@
   }
 
   // ---------------------------------------------------------------- controls
-  /** A light sweeping once through a chosen word (lit in the accent by css/app.css) as it lifts into place. */
-  function sweep(els, delay, duration) {
-    many(els).forEach((el) => play(el, [{ backgroundPosition: '100% 0', transform: 'translateY(4px)' }, { backgroundPosition: '0% 0', transform: 'none' }],
-      { duration: duration || 720, easing: LAND, delay: delay || 0 }));
-  }
   /** A round button dips, and a light runs once round its ring. */
   function ring(btn) {
     if (!btn) return;
@@ -226,6 +221,6 @@
       { duration: duration || 760, easing: LAND, delay: (delay || 0) + i * 120, pseudoElement: '::before' }));
   }
 
-  root.Motion = { at, hold, chart, countUp, pageIn, rise, navigate, sweep, ring, roll, ignite, fill, grow, draw, pop, still, SETTLED,
+  root.Motion = { at, hold, chart, countUp, pageIn, rise, navigate, ring, roll, ignite, fill, grow, draw, pop, still, SETTLED,
     wipe, light, focus, cascade, spread, bloom };
 })(typeof window !== 'undefined' ? window : globalThis);
