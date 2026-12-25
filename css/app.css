@@ -71,7 +71,6 @@ h1, h2, p { margin: 0; }
 
 /* ------------------------------------------------------------------ text */
 .kicker, .lbl { font: 500 12px/1.2 var(--font); letter-spacing: 0.08em; text-transform: uppercase; color: var(--label); }
-.lbl.b { font-weight: 700; letter-spacing: 0.1em; }
 .title { font: 700 34px/1 var(--font); letter-spacing: 0.02em; text-transform: uppercase; color: var(--ink); }
 .sub { font: 400 14px/1.35 var(--font); color: var(--soft); margin-top: 10px; }
 .section { font: 700 13px/1 var(--font); letter-spacing: 0.1em; text-transform: uppercase; color: var(--soft); }

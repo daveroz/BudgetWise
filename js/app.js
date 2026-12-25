@@ -258,7 +258,7 @@
     // the axis: a tick every 10% of the income, longer at 0, 50% and 100%, red past the line
     const ticks = Array.from({ length: 13 }, (_, k) => `<i class="ytick${k % 5 ? '' : ' big'}${k > 10 ? ' red' : ''}" style="bottom:${(k / 10 * LINE).toFixed(1)}%"></i>`).join('');
     return `<section class="ychart" aria-label="${T('Budget capacity')} · ${c.year}">
-        <div class="yhead"><span class="lbl b">${T('Budget capacity')} · ${c.year}</span>
+        <div class="yhead"><span class="lbl">${T('Budget capacity')} · ${c.year}</span>
           <button class="yweeks lbl" data-act="open" data-dlg="weeks" aria-label="${T('How the weeks are counted')}: ${I.n(mo.weeks, 'week')}">${I.n(mo.weeks, 'week')}${icon('info')}</button></div>
         <div class="ykey" aria-hidden="true">${key}</div>
         <div class="yplot">
@@ -267,7 +267,7 @@
           <div class="ycols" data-key="ycols"><i class="yline half" style="bottom:${LINE / 2}%" aria-hidden="true"></i><i class="yline" style="bottom:${LINE}%" aria-hidden="true"></i>${cols}</div>
         </div>
         <div class="ymonths" aria-hidden="true">${names}</div>
-        <div class="ymonth mfigs"><span class="lbl b">${esc(monthName(m, 'long'))}</span><span class="ysay">${said}</span></div>
+        <div class="ymonth mfigs"><span class="lbl">${esc(monthName(m, 'long'))}</span><span class="ysay">${said}</span></div>
       </section>`;
   }
 
