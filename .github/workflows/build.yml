@@ -82,8 +82,15 @@ jobs:
         run: |
           put() {
             if [ -z "$2" ]; then echo "::warning::The $3 secret isn't set, so this APK shows Jost there instead of Futura 100."; return; fi
-            printf '%s' "$2" | tr -d '[:space:]' | base64 -d > "fonts/$1"
-            echo "fonts/$1: $(wc -c < "fonts/$1") bytes"
+            printf '%s' "$2" | tr -d '[:space:]' | base64 -d > "fonts/$1" 2>/dev/null || true
+            # a woff2 file states its own length in its header: a value pasted only in part leaves a file shorter than
+            # that, which no phone could read, so it is left out (the app shows Jost there) and the build says so
+            if python3 -c 'import struct, sys; d = open(sys.argv[1], "rb").read(); sys.exit(not (d[:4] == b"wOF2" and struct.unpack(">I", d[8:12])[0] == len(d)))' "fonts/$1"; then
+              echo "fonts/$1: $(wc -c < "fonts/$1") bytes, whole"
+            else
+              echo "::warning::The $3 secret holds only part of its font ($(wc -c < "fonts/$1") bytes), so this APK shows Jost there. Paste the whole value again."
+              rm -f "fonts/$1"
+            fi
           }
           put futura100-text-400.woff2 "$TEXT_400" FUTURA100_TEXT_400
           put futura100-text-500.woff2 "$TEXT_500" FUTURA100_TEXT_500

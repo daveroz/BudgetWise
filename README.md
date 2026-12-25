@@ -118,7 +118,9 @@ know them.
 Four more secrets carry Futura 100, the app's typeface: a licensed font, so it is never in the repository. Each holds
 one Latin cut as base64 woff2, and the build writes it into the APK: **FUTURA100_TEXT_400** (Text Book),
 **FUTURA100_TEXT_500** (Text Medium), **FUTURA100_700** (Bold) and **FUTURA100_FIGURES_500** (Medium, for figures).
-Without them the APK shows Jost, as the web app does.
+Without them the APK shows Jost, as the web app does. Each cut holds only the characters the app writes (English,
+Spanish and its punctuation; the figures cut just digits and signs), which keeps each value under 20,000 characters, as
+some ways of copying cut longer text short; the build checks each font is whole and leaves out one that isn't.
 
 ## Working on it
 
