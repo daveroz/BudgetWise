@@ -61,7 +61,7 @@ h1, h2, p { margin: 0; }
   background: linear-gradient(180deg, transparent, var(--bg) 40px); }
 /* the light that opens along the top when the page changes (js/motion.js) */
 .nav-sweep { position: fixed; left: 0; right: 0; top: 0; height: 1px; z-index: 8; opacity: 0; pointer-events: none;
-  background: linear-gradient(90deg, rgb(255 255 255 / 0), #FFFFFF 35%, var(--accent) 50%, #FFFFFF 65%, rgb(255 255 255 / 0)); }
+  background: linear-gradient(90deg, rgb(255 255 255 / 0), #FFFFFF 35%, #FFFFFF 65%, rgb(255 255 255 / 0)); }
 
 @media (min-width: 720px) {
   .shell, .tabbar, .page-shade, .page-fade, #pill-slot, .layer { zoom: 1.18; }
@@ -309,7 +309,7 @@ button.st-explain:focus-visible { outline: 1.5px solid var(--accent); outline-of
 .tabbar button .icon { width: 22px; height: 22px; }
 .tabbar button[aria-selected='true'] { color: var(--ink); font-weight: 700; }
 .tabbar .glide { position: absolute; top: -1px; left: 0; width: 25%; height: 2px; opacity: 0; pointer-events: none;
-  background: linear-gradient(90deg, rgb(255 255 255 / 0), #FFFFFF 30%, var(--accent) 50%, #FFFFFF 70%, rgb(255 255 255 / 0)); }
+  background: linear-gradient(90deg, rgb(255 255 255 / 0), #FFFFFF 30%, #FFFFFF 70%, rgb(255 255 255 / 0)); }
 
 @media (prefers-reduced-motion: reduce) {
   .seg button, .chip, .lens, .bar span, .band-track span, .tabbar button { transition: none; }
