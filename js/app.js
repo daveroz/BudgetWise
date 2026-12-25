@@ -1143,16 +1143,14 @@
   function inView(el) { const r = el.getBoundingClientRect(); return r.height > 0 && r.top < floorY() && r.bottom > 0; }
   /*
    * A page putting itself together beside the lights (js/motion.js, "a screen assembling itself"): its title wipes in,
-   * its small type lights up, the strips rise as one (all their cells at once; a strip just touched stays still, only its
-   * choice changing), the chart's key and months arrive one after another (the months with their columns), the figures in view come into focus as they count, the rows
+   * its small type lights up (the strips have no motion of their own: they rise with the page as the cards do), the
+   * chart's key and months arrive one after another (the months with their columns), the figures in view come into focus as they count, the rows
    * and tiles in view arrive one after another and the main cards' clay light spreads in. Done by SETTLED.
    */
   function assemble(page) {
     if (!page) return;
     MO.wipe($('.head .title', page), 60, 640);
     MO.light($$('.head .kicker, .head .sub', page).filter(inView), 140, 90);
-    const chips = $$('.strip', page).filter((s) => !(touch && s.contains(touch.el))).flatMap((s) => $$('.chip', s)).filter(inView);
-    MO.cascade(chips, 120, 0, 380);
     MO.light($$('.ychart .lbl, .free .lbl, .bal-sum .lbl, .sec-head .section', page).filter(inView), 200, 50);
     MO.cascade($$('.ykey span', page).filter(inView), 240, 50, 360);
     MO.cascade($$('.ymonths span', page).filter(inView), 300, 30, 380);
