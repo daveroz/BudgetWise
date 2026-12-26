@@ -1154,34 +1154,48 @@
     const page = $('#page-' + tab);
     countIn(page, 300, MO.SETTLED);
     assemble(page);
-    if (tab === 'planner') { growColumns(page); MO.fill($$('.plan-panel .bal-split', page), 380, 0, together(380, 0)); }
-    if (tab === 'spending') {
-      const tracks = $$('.free-run i, .track span', page), step = Math.min(40, 360 / Math.max(1, tracks.length));
-      MO.fill(tracks, 380, step, together(380, step));
-    }
+    if (tab === 'planner') growColumns(page);
+    lightBars(page, 380, MO.SETTLED);
     if (tab === 'balance') {
-      // the pay period so far and the open section's bars and columns, all landing together
-      const fills = $$('.free-run i, .bal-panel .bal-split, .bal-panel .track span', page), step = Math.min(40, 360 / Math.max(1, fills.length));
-      MO.fill(fills, 380, step, together(380, step));
       const panel = $('.bal-panel', page);
       whenSeen(panel && $('.sal', panel), (now) => salaryIn(panel, now ? 380 : 0, now ? MO.SETTLED : MO.SETTLED - 380));
     }
+  }
+  /*
+   * Every bar lights up from the left with a flash (js/motion.js ignite): a bar in parts part after part, the thin ones
+   * down the page one after another. Those in view land together at `end`; the rest wait until they are scrolled to.
+   */
+  function lightBars(root, delay, end) {
+    const big = $$('.bal-split.big', root), thin = $$('.free-run i, .track span, .bal-split:not(.big)', root), gap = Math.min(40, 360 / Math.max(1, thin.length));
+    const light = (box, els, wait, step) => whenSeen(box, (now) => (now ? MO.ignite(els, delay + wait, step, (i) => end - delay - wait - i * step) : MO.ignite(els, 0, step, (i) => 700 - i * step)));
+    for (const b of big) light(b, b.children, 0, Math.min(80, (end - delay) / 2 / Math.max(1, b.children.length)));
+    thin.forEach((s, i) => light(s.parentElement, [s], i * gap, 0));
   }
   /*
    * A chart that may be below the fold moves when it is seen: at once (`now`), if enough of it is in view, else held at
    * its first frame until a third of it has scrolled into view, and then without the wait it would have had after a tap.
    */
   const seen = new Map();
+  /** How far below its resting place an element still shows, in px: a page or a section coming in is still rising when
+   *  what is in view is decided (js/motion.js pageIn, rise). */
+  function lift(el) {
+    let y = 0;
+    for (let a = el; a && a !== document.body; a = a.parentElement) {
+      const tf = getComputedStyle(a).transform;
+      if (tf && tf !== 'none') y += new DOMMatrixReadOnly(tf).m42;
+    }
+    return y;
+  }
   function whenSeen(el, fn) {
     if (!el) return;
     if (seen.has(el)) { seen.get(el).disconnect(); seen.delete(el); }
-    const r = el.getBoundingClientRect(), shown = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0);
+    const r = el.getBoundingClientRect(), floor = floorY(), y = lift(el), shown = Math.min(r.bottom - y, floor) - Math.max(r.top - y, 0);
     if (!('IntersectionObserver' in window) || (r.height > 0 && shown >= Math.min(r.height * 0.3, 120))) { fn(true); return; }
     const go = MO.hold(() => fn(false));
     const io = new IntersectionObserver((es) => {
       if (!es.some((e) => e.isIntersecting && e.intersectionRatio >= 0.29)) return;
       io.disconnect(); seen.delete(el); go();
-    }, { threshold: 0.3 });
+    }, { threshold: 0.3, rootMargin: `0px 0px -${Math.max(0, Math.round(window.innerHeight - floor))}px 0px` });
     io.observe(el);
     seen.set(el, io);
   }
@@ -1191,13 +1205,13 @@
     MO.countUp($('.sal-head.on .bal-fig', panel), fmt, from, end - EARLY - from);
     MO.draw($('.sal svg', panel), delay, end);
   }
-  /** A section of Balance (or a group of the planner) opening under the strip: it rises in, its bars fill, its columns
-   *  grow and the salary chart draws itself in, done by 0.9 s. */
+  /** A section of Balance (or a group of the planner) opening under the strip: it rises in, its bars light up
+   *  and the salary chart draws itself in, done by 0.9 s. */
   function panelIn(panel) {
     if (!panel) return;
     MO.rise([panel], 0);
-    const end = 900, fills = $$('.bal-split, .track span', panel), step = Math.min(40, 240 / Math.max(1, fills.length));
-    MO.fill(fills, 160, step, (i) => end - 160 - i * step);
+    const end = 900;
+    lightBars(panel, 160, end);
     countIn(panel, 100, end);
     whenSeen($('.sal', panel), (now) => salaryIn(panel, now ? 160 : 0, now ? end : end - 160));
     // beside them, the section puts itself together: its label lights up, its figure comes into focus, its rows in view

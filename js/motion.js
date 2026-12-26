@@ -103,7 +103,7 @@
     if (!root) return;
     countUp(root.querySelector('.sum-fig .total'), format, CHART.count, SETTLED - CHART.count);
     ignite(root.querySelectorAll('.bar span'), CHART.bar, CHART.barStep, until(CHART.bar, CHART.barStep));
-    fill(root.querySelectorAll('.band-track span'), CHART.rows, CHART.rowStep, until(CHART.rows, CHART.rowStep));
+    ignite(root.querySelectorAll('.band-track span'), CHART.rows, CHART.rowStep, until(CHART.rows, CHART.rowStep));
   }
 
   // ---------------------------------------------------------------- pages
@@ -144,10 +144,12 @@
   // ---------------------------------------------------------------- charts
   // a duration in ms, or for each bar its own: (i) => ms
   const lasting = (duration, i, ms) => typeof duration === 'function' ? duration(i) : duration || ms;
-  /** Bars light up one after another, left to right, with a brief bright flash. */
+  /** The flash every chart starts with: it comes in bright, is whole a little past halfway, and settles to its own colours. */
+  const flash = (from, whole) => [{ ...from, filter: 'brightness(2.6)' }, { ...whole, filter: 'brightness(2.2)', offset: 0.55 }, { ...whole, filter: 'brightness(1)' }];
+  /** Bars light up one after another, left to right, with that flash. */
   function ignite(spans, delay, step, duration) {
-    Array.from(spans).forEach((s, i) => play(s, [{ transform: 'scaleX(0)', filter: 'brightness(2.6)' }, { transform: 'scaleX(1)', filter: 'brightness(2.2)', offset: 0.55 },
-      { transform: 'scaleX(1)', filter: 'brightness(1)' }], { duration: lasting(duration, i, 760), easing: LAND, delay: (delay || 0) + i * (step == null ? 110 : step) }));
+    Array.from(spans).forEach((s, i) => play(s, flash({ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }),
+      { duration: lasting(duration, i, 760), easing: LAND, delay: (delay || 0) + i * (step == null ? 110 : step) }));
   }
   /** Bars fill from the left. */
   function fill(spans, delay, step, duration) {
@@ -155,9 +157,9 @@
   }
 
   /*
-   * A line chart draws itself from the left: its marks (a `.sweep` group, whose box spans the part drawn) are uncovered
-   * left to right, and each dot on them (`data-at`, how far along the sweep it sits, 0 to 1) pops in as the line reaches
-   * it, the last one landing at `end`.
+   * A line chart draws itself from the left with the same flash: its marks (a `.sweep` group, whose box spans the part
+   * drawn) are uncovered left to right, bright, and settle to their own colours once the line is whole; each dot on them (`data-at`, how far along the sweep it sits, 0 to 1) pops in as the line reaches
+   * it.
    */
   const POP = 200;
   function pop(el, delay) {
@@ -166,15 +168,16 @@
   }
   function draw(svg, delay, end) {
     if (!svg) return;
-    const dur = Math.max(1, end - POP - delay);
-    play(svg.querySelector('.sweep'), [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: dur, easing: LAND, delay });
-    // LAND is close to 1 - (1 - t)², so the line is a fraction p along at t = 1 - √(1 - p)
-    svg.querySelectorAll('[data-at]').forEach((el) => pop(el, delay + dur * (1 - Math.sqrt(1 - Math.max(0, Math.min(1, +el.dataset.at))))));
+    const dur = Math.max(1, end - delay), WHOLE = 0.75;
+    play(svg.querySelector('.sweep'), [{ clipPath: 'inset(0 100% 0 0)', filter: 'brightness(2.6)' }, { clipPath: 'inset(0 0 0 0)', filter: 'brightness(2.2)', offset: WHOLE },
+      { clipPath: 'inset(0 0 0 0)', filter: 'brightness(1)' }], { duration: dur, easing: LAND, delay });
+    // LAND is close to 1 - (1 - t)², so the line is a fraction p along at t = 1 - √(1 - p WHOLE)
+    svg.querySelectorAll('[data-at]').forEach((el) => pop(el, delay + dur * (1 - Math.sqrt(1 - WHOLE * Math.max(0, Math.min(1, +el.dataset.at))))));
   }
 
-  /** Columns grow from the bottom. */
+  /** Columns grow from the bottom, with the same flash. */
   function grow(els, delay, step, duration) {
-    Array.from(els).forEach((s, i) => play(s, [{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }], { duration: lasting(duration, i, 820), easing: LAND, delay: (delay || 0) + i * (step == null ? 30 : step) }));
+    Array.from(els).forEach((s, i) => play(s, flash({ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }), { duration: lasting(duration, i, 820), easing: LAND, delay: (delay || 0) + i * (step == null ? 30 : step) }));
   }
 
   // ---------------------------------------------------------------- a screen assembling itself
