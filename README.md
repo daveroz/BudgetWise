@@ -7,8 +7,8 @@ figures that change rolling from the old amount to the new). English and Spanish
 
 **Colours, 60 / 30 / 10.** Muted and earthy, each taken from the owner's own palette. The ground is dark (60%): the page
 black, its cards and buttons a step or two up from it, in a warm black. Ecru is its opposite in lightness (30%, with the
-open section's money colour): the words and figures, the tab bar, and the card a page leads with (free to use on
-Spending, backups in Settings). Burnt sienna is the accent (10% at most): the chosen cell of a strip, **Add expense**;
+open section's money colour), for words and figures only: no card, bar or button is filled with it. The tab bar is the
+charts' black, and a switch's chosen cell a warm grey (`#4A463E`). Burnt sienna is the accent (10% at most): the chosen cell of a strip, the one filled button;
 its lighter step, clay, draws lines and words on black (how far the pay period has run, whatever runs short). It is
 never a kind of money.
 
