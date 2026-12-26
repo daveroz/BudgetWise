@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Budgetwise's icon (tools/app_icon.py budget): on black, a wallet in one light grey line, its snap a clay
-     coin. The monochrome layer is for themed icons (Android 13 and up). -->
+<!-- The app's icon, in Nova's app icon family (drawn by tools/app_icon.py budget): its mark in white over its light, and its
+     silhouette for themed icons. -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@mipmap/ic_launcher_background" />
     <foreground android:drawable="@mipmap/ic_launcher_foreground" />
