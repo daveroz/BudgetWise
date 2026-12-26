@@ -1,20 +1,22 @@
 # Budgetwise
 
 A year's money, month by month, on the phone: the Finance Book workbook as an app, in Nova's shapes and motion and
-its own colours (black, ecru and one rust accent; the car's lights in its motion, and beside them each screen putting itself together a piece at a
+its own colours (black, ecru, one burnt sienna accent and a muted colour for each kind of money; the car's lights in its motion, and beside them each screen putting itself together a piece at a
 time: titles wiping in, figures coming into focus as they count, rows arriving one after another, and
 figures that change rolling from the old amount to the new). English and Spanish, following the phone.
 
-**Colours, 60 / 30 / 10.** The ground is dark (60%): the page black, its cards and buttons a step or two up from it, in a warm black. Ecru is its opposite in
-lightness (30%): the words and figures, the tab bar, and the total each page leads with (a section's sum on the planner
-and on Balance, free to use on Spending, backups in Settings). Charts, the thin bars included, stay on the black. Burnt sienna is the accent (10%): the chosen cell of a strip, the page's own tab, **Add expense**, how
-far the pay period has run, and whatever runs short. It is never a kind of money.
+**Colours, 60 / 30 / 10.** Muted and earthy, each taken from the owner's own palette. The ground is dark (60%): the page
+black, its cards and buttons a step or two up from it, in a warm black. Ecru is its opposite in lightness (30%, with the
+open section's money colour): the words and figures, the tab bar, and the card a page leads with (free to use on
+Spending, backups in Settings). Burnt sienna is the accent (10% at most): the chosen cell of a strip, **Add expense**;
+its lighter step, clay, draws lines and words on black (how far the pay period has run, whatever runs short). It is
+never a kind of money.
 
-Only the charts have more colours, one family for each kind of money: sand for income, blues (the navy scale) for expenses
-and the money to spend from, olive for savings, chestnut for debt, taupe for funds. Each line, account or fund is a step of
-its family; with more of them than the family has colours, they take colours in between (`FAMILY` in `js/app.js`). All six
-scales, 100 to 900, are at the top of `css/app.css`; a number is the same lightness in every one, so families can be
-swapped step for step.
+Each kind of money has one family, in the charts and on its section's total: sand for income, navy for expenses and the
+money to spend from, olive for savings, chestnut for debt, taupe for funds. Each line, account or fund is a step of its
+family; with more of them than the family has colours, they take colours in between (`FAMILY` in `js/app.js`). Charts
+stay on the black. All six scales, 100 to 900, are at the top of `css/app.css`; a number is close to one lightness in
+every one, so families can be swapped step for step.
 
 **Install:** [Budgetwise.apk](https://github.com/daveroz/Budgetwise/releases/download/latest/Budgetwise.apk), the
 newest build, signed with the same key every time, so each one installs over the last.

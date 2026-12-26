@@ -94,18 +94,20 @@
   const groupOne = { income: 'income', expense: 'expense', saving: 'saving', debt: 'debt' };
   const groupAdd = { income: 'Add income', expense: 'Add expense', saving: 'Add saving', debt: 'Add debt' };
   /*
-   * The charts' colour families, light to dark (the scales in css/app.css, steps 300 to 600): a group's lines, an account
+   * The charts' colour families, light to dark (the scales in css/app.css, steps 300 to 600; sand from 200): a group's lines, an account
    * kind's accounts and the funds take their colours from one, a step of it each, never a colour faded. All of them show
    * on the cards' black (2.5:1 and up); the steps past them (700 to 900) would sink into it, and the near-whites (100 and
    * 200) belong to the words. Rust has no family here: it is the accent, so it never stands for a kind of money.
    */
   const FAMILY = {
-    sand: ['#D9B06B', '#C1933E', '#9C762F', '#785B25'], // income
-    navy: ['#98B9EE', '#6F9CE5', '#497CCF', '#2F5EAC'], // expenses, and the money to spend from
-    olive: ['#BBBD70', '#A0A146', '#818230', '#646422'], // savings
-    chestnut: ['#E9A2A1', '#DE7A7B', '#C2555A', '#9D3B41'], // debt
-    taupe: ['#D0ABBF', '#B98CA5', '#9C6C87', '#7B5169'], // funds, the long term
+    sand: ['#D6C3A5', '#B5A18A', '#8D7A61', '#6F5D44'], // income
+    navy: ['#AAB9CD', '#8E9DB2', '#718096', '#45566D'], // expenses, and the money to spend from
+    olive: ['#BCB8A0', '#AAA58C', '#89836B', '#625A49'], // savings
+    chestnut: ['#D4ACA8', '#BB8F8A', '#9E6F6B', '#795652'], // debt
+    taupe: ['#C5B4A7', '#B09B88', '#847773', '#685E5B'], // funds, the long term
   };
+  // each section of Balance: the family its total wears, as a group's total on the planner wears its own
+  const tabFamily = { accounts: 'navy', savings: 'olive', funds: 'taupe', salary: 'sand' };
   const groupFamily = { income: 'sand', expense: 'navy', saving: 'olive', debt: 'chestnut' };
   /**
    * n colours of a family, light to dark: its own colours, spread across it as far apart as they go; with more parts
@@ -203,7 +205,7 @@
     const n = gr.lines.filter(isTracked).length;
     const note = [I.n(gr.lines.length, 'line'), n ? T('{n} tracked on Spending', { n }) : ''].filter(Boolean).join(' · ');
     const share = g !== 'income' && mo.income > 0 ? ` · ${T('{p} of the income', { p: pct(total / mo.income) })}` : '';
-    return `<div class="card bal-panel plan-panel" role="region" aria-label="${esc(T(groupName[g]))}" data-key="plan-panel-${g}">
+    return `<div class="card bal-panel plan-panel tone-${groupFamily[g]}" role="region" aria-label="${esc(T(groupName[g]))}" data-key="plan-panel-${g}">
         <div class="bal-sum">
           <span class="lbl">${T(groupName[g])}${share}</span>
           <span class="bal-fig fig">${num(total)}</span>
@@ -424,7 +426,7 @@
         <span class="sub">${esc(longDate(today()))}</span></div>${backupBtn()}</div>
       ${freeCard(b, true)}
       ${sections}
-      <div class="card bal-panel" role="region" aria-label="${esc(T(name))}" data-key="bal-panel-${tab}">${panel}</div>`;
+      <div class="card bal-panel tone-${tabFamily[tab]}" role="region" aria-label="${esc(T(name))}" data-key="bal-panel-${tab}">${panel}</div>`;
   }
   /**
    * Accounts: what you have, in a bar with a part for each account it counts (to spend from, or saved), then each

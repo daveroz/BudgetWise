@@ -2,8 +2,8 @@
 <resources>
     <!-- As values/styles.xml; from Android 8.1 the phone's own bar can carry dark buttons, so it takes the tab bar's ecru -->
     <style name="AppTheme" parent="@android:style/Theme.DeviceDefault.NoActionBar">
-        <item name="android:colorAccent">#E9763A</item>
-        <item name="android:colorControlActivated">#E9763A</item>
+        <item name="android:colorAccent">#8B5333</item>
+        <item name="android:colorControlActivated">#8B5333</item>
         <item name="android:windowBackground">#000000</item>
         <item name="android:statusBarColor">#000000</item>
         <item name="android:navigationBarColor">#E9E0D0</item>
