@@ -543,45 +543,52 @@
     const { top, ticks } = niceScale(Math.max(1, ...dated.map((r) => r.amount)) * 1.1);
     const W = 314, H = 150, pl = 30, pr = 6;
     const X = (m) => pl + ((m - t0) / (t1 - t0)) * (W - pl - pr), Y = (v) => H - (Math.max(0, Math.min(top, v)) / top) * H;
-    // a smooth line through the salaries, never past one of them (monotone), level from the one paid now up to today and
-    // after the last: drawn solid up to today, dotted from it
-    const cut = Math.min(Math.max(tm, t0), t1), knots = [];
-    dated.forEach((r, i) => { if (!knots.length || ms[i] > knots[knots.length - 1][0]) knots.push([ms[i], r.amount]); else knots[knots.length - 1][1] = r.amount; });
-    const paid = knots.filter((k) => k[0] <= cut).pop();
-    if (paid && paid[0] < cut) knots.splice(knots.indexOf(paid) + 1, 0, [cut, paid[1]]);
-    const end = knots[knots.length - 1];
-    if (end[0] < t1) knots.push([t1, end[1]]);
-    const rise = knots.slice(1).map((k, i) => (k[1] - knots[i][1]) / (k[0] - knots[i][0]));
-    const lean = knots.map((k, i) => { const p = rise[i - 1], q = rise[i]; return p == null ? q : q == null ? p : p * q > 0 ? 2 * p * q / (p + q) : 0; });
-    const past = [], ahead = [];
-    for (let i = 0; i < rise.length; i++) {
-      const [m0, v0] = knots[i], [m1, v1] = knots[i + 1], d = m1 - m0, steps = v0 === v1 ? 1 : 24, to = m1 <= cut ? past : ahead;
-      if (!to.length) to.push([m0, v0]);
-      for (let k = 1; k <= steps; k++) {
-        const u = k / steps;
-        to.push([m0 + d * u, (2 * u ** 3 - 3 * u * u + 1) * v0 + (u ** 3 - 2 * u * u + u) * d * lean[i] + (3 * u * u - 2 * u ** 3) * v1 + (u ** 3 - u * u) * d * lean[i + 1]]);
-      }
-    }
-    const path = (pts) => pts.map(([m, v], k) => `${k ? 'L' : 'M'}${f(X(m))} ${f(Y(v))}`).join('');
+    // each salary level until the next begins: drawn solid up to today, dotted from it
+    const P = [];
+    dated.forEach((r, i) => { if (i) P.push([ms[i], dated[i - 1].amount]); P.push([ms[i], r.amount]); });
+    P.push([t1, dated[n - 1].amount]);
+    const cut = Math.min(Math.max(tm, t0), t1), past = [], ahead = [];
+    P.forEach((p, k) => {
+      if (p[0] <= cut) past.push(p);
+      if (k && P[k - 1][0] < cut && p[0] > cut) { past.push([cut, P[k - 1][1]]); ahead.push([cut, P[k - 1][1]]); }
+      if (p[0] >= cut) ahead.push(p);
+    });
+    // the steps' corners eased a little, less where a step is short
+    const EASE = 4;
+    const path = (pts) => {
+      const q = pts.map(([m, v]) => [X(m), Y(v)]).filter((p, k, all) => !k || Math.hypot(p[0] - all[k - 1][0], p[1] - all[k - 1][1]) > 0.01);
+      const go = (a, b, d) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); return `${f(a[0] + (b[0] - a[0]) * d / l)} ${f(a[1] + (b[1] - a[1]) * d / l)}`; };
+      return q.map((p, k) => {
+        if (!k) return `M${f(p[0])} ${f(p[1])}`;
+        if (k === q.length - 1) return `L${f(p[0])} ${f(p[1])}`;
+        const a = q[k - 1], b = q[k + 1], r = Math.min(EASE, Math.hypot(p[0] - a[0], p[1] - a[1]) / 2, Math.hypot(b[0] - p[0], b[1] - p[1]) / 2);
+        return `L${go(p, a, r)}Q${f(p[0])} ${f(p[1])} ${go(p, b, r)}`;
+      }).join('');
+    };
+    // each salary's dot: on its step, just past the eased corner
+    const dotX = dated.map((r, i) => X(ms[i]) + (i ? Math.min(EASE, (X(i < n - 1 ? ms[i + 1] : t1) - X(ms[i])) / 2) : 0));
     const out = [];
     ticks.forEach((v) => out.push(`<path class="grid" d="M${pl} ${f(Y(v))}H${W}"/><text x="${pl - 6}" y="${f(Y(v) + 3.5)}" text-anchor="end">${esc(compact(v))}</text>`));
     // drawn in from the left as the chart comes in (js/motion.js draw), each salary's dot popping in as the line reaches it
     const shown = past.length > 1, x0 = X(t0) - 3, x1 = X(t1) + 3, along = (x) => ((x - x0) / (x1 - x0)).toFixed(3);
-    // under the line, dark, with the light only where the salary picked is: one glow for each, only the picked one showing
+    // under the line, a soft light of its own colour that follows each step and fades below it
     const want = [ui.salId, b.currentSalary && b.currentSalary.id].map((id) => dated.findIndex((r) => r.id === id)).find((k) => k >= 0);
     const pick = want != null ? want : n - 1;
-    const under = shown ? `${path(past)}L${f(X(past[past.length - 1][0]))} ${H}L${f(X(t0))} ${H}Z` : '';
+    const under = shown ? `${path(past)}V${H}H${f(X(t0))}Z` : '';
     if (shown) {
-      out.push(`<defs><linearGradient id="sal-dark" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#2E251C"/><stop offset="1" stop-color="#1A1612"/></linearGradient>${dated.map((r, i) =>
-        `<radialGradient id="sal-g${i}" gradientUnits="userSpaceOnUse" cx="${f(X(ms[i]))}" cy="${f(Y(r.amount))}" r="78"><stop stop-color="#A96C49"/><stop offset="0.2" stop-color="#8B5333" stop-opacity="0.92"/><stop offset="0.48" stop-color="#6F5D44" stop-opacity="0.5"/><stop offset="0.76" stop-color="#6F5D44" stop-opacity="0.13"/><stop offset="1" stop-color="#6F5D44" stop-opacity="0"/></radialGradient>`).join('')}</defs>`);
+      out.push(`<defs><linearGradient id="sal-run" gradientUnits="userSpaceOnUse" x1="${f(X(t0))}" x2="${f(X(cut))}" y1="0" y2="0"><stop stop-color="#625241"/><stop offset="0.45" stop-color="#7E6C54"/><stop offset="1" stop-color="#B5A18A"/></linearGradient>
+        <linearGradient id="sal-soft" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#7E6C54" stop-opacity="0.42"/><stop offset="0.4" stop-color="#7E6C54" stop-opacity="0.17"/><stop offset="1" stop-color="#7E6C54" stop-opacity="0"/></linearGradient><clipPath id="sal-under"><path d="${under}"/></clipPath></defs>`);
     }
-    const glows = shown ? dated.map((r, i) => `<path class="sal-glow${i === pick ? ' on' : ''}" data-i="${i}" fill="url(#sal-g${i})" d="${under}"/>`).join('') : '';
+    const soft = shown ? `<g clip-path="url(#sal-under)">${dated.map((r, i) => {
+      const x = X(ms[i]), to = X(Math.min(cut, i < n - 1 ? ms[i + 1] : t1)), y = Y(r.amount);
+      return to > x && H - y > 0.5 ? `<rect x="${f(x)}" y="${f(y)}" width="${f(to - x)}" height="${f(Math.min(38, H - y))}" fill="url(#sal-soft)"/>` : '';
+    }).join('')}</g>` : '';
     out.push(`<g class="sweep"><rect class="box" x="${f(x0)}" y="-6" width="${f(x1 - x0)}" height="${H + 12}"/>`
-      + `${shown ? `<path class="area" d="${under}"/>${glows}<path class="run" d="${path(past)}"/>` : ''}`
+      + `${shown ? `${soft}<path class="run" d="${path(past)}"/>` : ''}`
       + `${ahead.length > 1 ? `<path class="ahead" d="${path(ahead)}"/>` : ''}</g>`);
     if (later.length) out.push(`<path class="mark" d="M${f(X(tm))} 0V${H}"/>`);
     out.push(`<path class="axis" d="M${pl} ${H}H${W}"/>`);
-    dated.forEach((r, i) => out.push(`<circle class="pt${r.est ? ' est' : ''}" data-at="${along(X(ms[i]))}" cx="${f(X(ms[i]))}" cy="${f(Y(r.amount))}" r="2.5"/>`));
+    dated.forEach((r, i) => out.push(`<circle class="pt${r.est ? ' est' : ''}" data-at="${along(dotX[i])}" cx="${f(dotX[i])}" cy="${f(Y(r.amount))}" r="2.5"/>`));
     if (later.length) out.push(`<text class="today halo" x="${f(X(tm) - 4)}" y="9" text-anchor="end">${esc(T('Today')).toLocaleUpperCase(loc())}</text>`);
     // the salary picked, to start with the one paid now: its dot made bigger, its year under the axis in white, and
     // the first and last years where it leaves them room and they are other years; one of these for each salary, only the picked one showing
@@ -592,7 +599,7 @@
       if (x - X(t0) >= near && yearOf(t0) !== yearOf(ms[i])) xs.push(`<text x="${f(X(t0))}" y="${H + 14}" text-anchor="start">${yearOf(t0)}</text>`);
       if (X(t1) - x >= near && yearOf(t1) !== yearOf(ms[i]) && yearOf(t1) !== yearOf(t0)) xs.push(`<text x="${f(X(t1))}" y="${H + 14}" text-anchor="end">${yearOf(t1)}</text>`);
       xs.push(`<text class="now" x="${f(x)}" y="${H + 14}" text-anchor="${anchor}">${yearOf(ms[i])}</text>`);
-      return `<g class="sal-sel${i === pick ? ' on' : ''}" data-i="${i}"><circle class="dot${r.est ? ' est' : ''}" data-at="${along(x)}" cx="${f(x)}" cy="${f(Y(r.amount))}" r="4.5"/>${xs.join('')}</g>`;
+      return `<g class="sal-sel${i === pick ? ' on' : ''}" data-i="${i}"><circle class="dot${r.est ? ' est' : ''}" data-at="${along(dotX[i])}" cx="${f(dotX[i])}" cy="${f(Y(r.amount))}" r="4.5"/>${xs.join('')}</g>`;
     }).join('');
     const said = dated.map((r) => salarySaid(b, r));
     const heads = dated.map((r, i) => `<button class="sal-head${i === pick ? ' on' : ''}" data-act="open" data-dlg="salary" data-id="${esc(r.id)}" data-i="${i}" data-key="sal-head-${esc(r.id)}">
@@ -626,7 +633,7 @@
     i = Math.max(0, Math.min(n - 1, i));
     if (+el.getAttribute('aria-valuenow') === i) return;
     const panel = el.closest('.bal-panel');
-    $$('.sal-sel, .sal-glow', panel).forEach((g) => g.classList.toggle('on', +g.dataset.i === i));
+    $$('.sal-sel', panel).forEach((g) => g.classList.toggle('on', +g.dataset.i === i));
     $$('.sal-head', panel).forEach((h) => h.classList.toggle('on', +h.dataset.i === i));
     el.setAttribute('aria-valuenow', i);
     el.setAttribute('aria-valuetext', JSON.parse(el.dataset.says)[i]);

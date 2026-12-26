@@ -412,11 +412,7 @@ button.tile.add .plus { width: 16px; height: 16px; }
 .line-chart text.halo { paint-order: stroke; stroke: var(--card); stroke-width: 4px; stroke-linejoin: round; }
 .line-chart .grid { stroke: var(--div); }
 .line-chart .axis { stroke: var(--tick); }
-/* under the salary's line the dark, and light only at the salary picked */
-.line-chart .area { fill: url(#sal-dark); }
-.line-chart .sal-glow { opacity: 0; transition: opacity 0.3s; }
-.line-chart .sal-glow.on { opacity: 1; }
-.line-chart .run { fill: none; stroke: var(--sand-400); stroke-width: 2; stroke-linejoin: round; }
+.line-chart .run { fill: none; stroke: url(#sal-run); stroke-width: 2; stroke-linejoin: round; }
 .line-chart .ahead { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 2 3; }
 .line-chart .mark { stroke: var(--ring); stroke-dasharray: 2 3; }
 .line-chart .dot { fill: var(--sand-400); stroke: var(--card); stroke-width: 2; }
