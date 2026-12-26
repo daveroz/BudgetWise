@@ -94,21 +94,21 @@
   const groupOne = { income: 'income', expense: 'expense', saving: 'saving', debt: 'debt' };
   const groupAdd = { income: 'Add income', expense: 'Add expense', saving: 'Add saving', debt: 'Add debt' };
   /*
-   * The palette's colour families, light to dark (the user's own palette): a group's lines, an account kind's accounts
-   * and the funds take their colours from one, a step of it each, never a colour faded. Only the steps that still show
-   * on the cards' grey (#111, about 1.5:1 and up) are kept: navy's Midnight and Ink, olive's Dark moss and taupe's Dark
-   * chocolate are left out. Nor the near-whites: income starts at Sand, not White, Cream or Ecru, and goes on to
-   * Oatmeal and Taupe (funds share Taupe, but they are on Balance, never beside income). Debt starts at Cognac, as Clay
-   * is the colour for short.
+   * The charts' colour families, light to dark (the scales in css/app.css, steps 300 to 600; sand from 200): a group's lines, an account
+   * kind's accounts and the funds take their colours from one, a step of it each, never a colour faded. All of them show
+   * on the cards' black (2.5:1 and up); the steps past them (700 to 900) would sink into it, and the near-whites (100 and
+   * 200) belong to the words. Rust has no family here: it is the accent, so it never stands for a kind of money.
    */
   const FAMILY = {
-    sand: ['#D6C3A5', '#B5A18A', '#847773'], // income
-    navy: ['#718096', '#45566D', '#263247'], // expenses, and the money to spend from
-    olive: ['#AAA58C', '#89836B', '#625A49', '#454638'], // savings
-    rust: ['#A96C49', '#91593B', '#8B5333', '#60402E'], // debt
-    taupe: ['#B09B88', '#847773', '#604541', '#463F3D'], // funds, the long term
+    sand: ['#D6C3A5', '#B5A18A', '#8D7A61', '#6F5D44'], // income
+    navy: ['#AAB9CD', '#8E9DB2', '#718096', '#45566D'], // expenses, and the money to spend from
+    olive: ['#BCB8A0', '#AAA58C', '#89836B', '#625A49'], // savings
+    chestnut: ['#CFAFAB', '#B9908C', '#9E6F6B', '#795652'], // debt
+    stone: ['#BCB7AC', '#A09B90', '#827D73', '#57534B'], // funds, the long term
   };
-  const groupFamily = { income: 'sand', expense: 'navy', saving: 'olive', debt: 'rust' };
+  // each section of Balance: the family its total wears, as a group's total on the planner wears its own
+  const tabFamily = { accounts: 'navy', savings: 'olive', funds: 'stone', salary: 'sand' };
+  const groupFamily = { income: 'sand', expense: 'navy', saving: 'olive', debt: 'chestnut' };
   /**
    * n colours of a family, light to dark: its own colours, spread across it as far apart as they go; with more parts
    * than it has colours, colours in between them, evenly.
@@ -205,19 +205,18 @@
     const n = gr.lines.filter(isTracked).length;
     const note = [I.n(gr.lines.length, 'line'), n ? T('{n} tracked on Spending', { n }) : ''].filter(Boolean).join(' · ');
     const share = g !== 'income' && mo.income > 0 ? ` · ${T('{p} of the income', { p: pct(total / mo.income) })}` : '';
-    return `<div class="card bal-panel plan-panel" role="region" aria-label="${esc(T(groupName[g]))}" data-key="plan-panel-${g}">
+    return `<div class="card bal-panel plan-panel tone-${groupFamily[g]}" role="region" aria-label="${esc(T(groupName[g]))}" data-key="plan-panel-${g}">
         <div class="bal-sum">
           <span class="lbl">${T(groupName[g])}${share}</span>
           <span class="bal-fig fig">${num(total)}</span>
           <span class="bal-note">${note}</span>
-          ${split(live.map((l, k) => ({ v: c.values[l.id][m], c: hues[k] })), 'big')}
           ${cap}
-        </div>${rows}${add}</div>`;
+        </div>${bar(split(live.map((l, k) => ({ v: c.values[l.id][m], c: hues[k] })), 'big'))}${rows}${add}</div>`;
   }
 
   // The year as budget capacity, after a car's velocity bar: each column is its month's whole income, up to the line,
   // filled from the bottom by expenses, savings and debt, each part graded from its colour at the top to dark at the
-  // bottom. The dark track left under the line is what is left over; above the line lies a red zone, and what reaches
+  // bottom. The dark track left under the line is what is left over; above the line lies a rust zone, and what reaches
   // into it (what the month plans past its income) is darkened.
   const LINE = 80; // the income line, in % of the columns' height; above it is room for a month that goes past it
   function usage(x) {
@@ -394,7 +393,7 @@
   /*
    * Balance: the free card, then four sections in a strip, as the pay periods are on Spending (accounts, savings,
    * funds, the salary); under it, the chosen section. One colour family for each kind of money: navy to spend from,
-   * olive set aside (as savings are on the Planner), taupe for the long term; each account or fund a step of it.
+   * olive set aside (as savings are on the Planner), stone for the long term; each account or fund a step of it.
    */
   const kindName = { spending: 'To spend from', savings: 'Savings account', credit: 'Owed on a card', investment: 'Investment, not counted' };
   const fundKind = { pension: 'Pension', severance: 'Severance', other: 'Fund' };
@@ -406,6 +405,8 @@
   const percentOf = (v, total) => (total > 0 ? Math.max(0, Math.min(100, (v / total) * 100)) : 0);
   const swatch = (c, ring) => `<i class="sw${ring ? ' ring' : ''}" style="background:${c}" aria-hidden="true"></i>`;
   /** A bar in parts, 2px apart, each as long as its share: [{ v, c }]; parts with nothing in them are left out. */
+  /** A section's bar, under its total: a chart, so on the card's black, over the rows whose squares are its key. */
+  const bar = (html) => `<div class="bal-bar">${html}</div>`;
   function split(parts, cls) {
     const live = parts.filter((p) => p.v > 0), total = live.reduce((s, p) => s + p.v, 0);
     if (!total) return `<span class="bal-split empty ${cls || ''}" aria-hidden="true"></span>`;
@@ -425,7 +426,7 @@
         <span class="sub">${esc(longDate(today()))}</span></div>${backupBtn()}</div>
       ${freeCard(b, true)}
       ${sections}
-      <div class="card bal-panel" role="region" aria-label="${esc(T(name))}" data-key="bal-panel-${tab}">${panel}</div>`;
+      <div class="card bal-panel tone-${tabFamily[tab]}" role="region" aria-label="${esc(T(name))}" data-key="bal-panel-${tab}">${panel}</div>`;
   }
   /**
    * Accounts: what you have, in a bar with a part for each account it counts (to spend from, or saved), then each
@@ -447,8 +448,7 @@
     return `<div class="bal-sum">
         <span class="lbl">${T('What you have')}</span>
         <span class="bal-fig fig${b.have < 0 ? ' short' : ''}">${num(b.have)}</span>
-        ${counted.length ? split(counted.map((a) => ({ v: a.amount, c: colour(a) })), 'big') : ''}
-      </div>${rows}${addRow('account', T('Add account'))}`;
+      </div>${counted.length ? bar(split(counted.map((a) => ({ v: a.amount, c: colour(a) })), 'big')) : ''}${rows}${addRow('account', T('Add account'))}`;
   }
 
   /** Savings: what is saved and how far along December's estimate it is, then each pot with its own bar. */
@@ -474,19 +474,18 @@
 
   /** Funds: what is in them, a bar with a part for each, then each fund. */
   function fundsPanel(b) {
-    const hues = shades('taupe', b.funds.length); // each fund a step of taupe, in the funds' order
+    const hues = shades('stone', b.funds.length); // each fund a step of stone, in the funds' order
     const rows = b.funds.map((f, i) => `<button class="row" data-act="open" data-dlg="fund" data-id="${esc(f.id)}" data-key="fund-${esc(f.id)}">
         <span class="words"><span class="name">${esc(f.name || T('Untitled'))}</span><span class="detail">${swatch(hues[i])}${T(fundKind[f.kind])}</span></span><span class="value${f.amount ? '' : ' zero'}">${num(f.amount)}</span></button>`).join('');
     return `<div class="bal-sum">
         <span class="lbl">${T('In funds')}</span>
         <span class="bal-fig fig">${num(b.fundsTotal)}</span>
-        ${b.funds.length ? split(b.funds.map((f, i) => ({ v: f.amount, c: hues[i] })), 'big') : ''}
-      </div>${rows}${addRow('fund', T('Add fund'))}`;
+      </div>${b.funds.length ? bar(split(b.funds.map((f, i) => ({ v: f.amount, c: hues[i] })), 'big')) : ''}${rows}${addRow('fund', T('Add fund'))}`;
   }
 
   /*
    * Salary: on top, the salary picked (the one paid now, to start with), then each
-   * salary over time as a line, shaded under, from the first one to today; past today, dotted in clay, a salary still to
+   * salary over time as a line, shaded under, from the first one to today; past today, dotted in rust, a salary still to
    * come or an estimate. Touch or drag along the chart (or use the
    * arrow keys) to pick another salary: the top shows it, as the year it began in; a tap there opens it. A salary with
    * no date has no place on the chart, so it is listed under it; with fewer than two dated, every salary is listed.
@@ -676,20 +675,20 @@
     const st = backupState(), row = tapRow, head = (state) => secHead(T('Backups'), state);
     const saveRow = row('export', T('Save a backup file'), '', ' data-key="bk-export"'), fileRow = row('import', T('Restore from a file'), '', ' data-key="bk-import"');
     if (!st) {
-      return `${head('')}<div class="card">${cardNote(T('Backups to Google Drive run in the Android app. Here, keep a backup file instead.'))}${saveRow}${fileRow}</div>`;
+      return `${head('')}<div class="card lead">${cardNote(T('Backups to Google Drive run in the Android app. Here, keep a backup file instead.'))}${saveRow}${fileRow}</div>`;
     }
     const off = st.busy ? ' disabled' : '';
     const setup = st.setupNeeded ? `<div class="pad"><p class="dlg-text" style="margin:0 0 8px">${T("Google lets the app into Drive only once it's registered in Google Cloud, a one-time setup (see the README). Register it with these two, exactly:")}</p>
           <div class="code-line">${esc(st.package || '')}</div><div class="code-line">SHA-1 ${esc(st.sha1 || '')}</div></div>` : '';
     if (!st.connected) {
       const say = st.busy ? T('Working…') : st.lastError ? T("Couldn't connect: {e}", { e: esc(st.lastError) }) : T('Connect it once, then backups run on their own.');
-      return `${head(T('Not connected'))}<div class="card">${cardNote(say, !st.busy && !!st.lastError,
+      return `${head(T('Not connected'))}<div class="card lead">${cardNote(say, !st.busy && !!st.lastError,
         `<button class="btn lit" data-act="backup-connect"${off}>${T('Connect Google Drive')}</button>`)}${setup}${saveRow}${fileRow}</div>`;
     }
     const often = FREQ.find(([v]) => v === st.frequency) || FREQ[0];
     const say = st.busy ? T('Working…') : st.lastError ? T('Last try failed: {e}', { e: esc(st.lastError) })
       : st.last ? T('{size} in your Google Drive', { size: kb(st.lastSize || 0) }) : T('Nothing backed up yet');
-    return `${head(st.last ? esc(upFirst(ago(st.last))) : T('None yet'))}<div class="card">${cardNote(say, !st.busy && !!st.lastError)}${setup}
+    return `${head(st.last ? esc(upFirst(ago(st.last))) : T('None yet'))}<div class="card lead">${cardNote(say, !st.busy && !!st.lastError)}${setup}
         ${row('open', T('Automatic backups'), T(often[1]), ' data-dlg="backup-auto" data-key="bk-auto"', st.wifiOnly ? T('Wi-Fi only') : T('Any network'))}
         ${saveRow}
         ${row('open', T('Restore'), '', off + ' data-dlg="restore-from" data-key="bk-restore"')}</div>

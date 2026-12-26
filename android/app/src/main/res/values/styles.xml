@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Nova's black room behind Budgetwise, from the first frame; the clay light for the cursor and handles -->
+    <!-- The app's black behind Budgetwise, from the first frame; its rust for the cursor and handles -->
     <style name="AppTheme" parent="@android:style/Theme.DeviceDefault.NoActionBar">
-        <item name="android:colorAccent">#C18B68</item>
-        <item name="android:colorControlActivated">#C18B68</item>
+        <item name="android:colorAccent">#8B5333</item>
+        <item name="android:colorControlActivated">#8B5333</item>
         <item name="android:windowBackground">#000000</item>
         <item name="android:statusBarColor">#000000</item>
         <item name="android:navigationBarColor">#000000</item>
