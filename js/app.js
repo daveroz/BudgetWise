@@ -208,14 +208,13 @@
           <span class="lbl">${T(groupName[g])}${share}</span>
           <span class="bal-fig fig">${num(total)}</span>
           <span class="bal-note">${note}</span>
-          ${split(live.map((l, k) => ({ v: c.values[l.id][m], c: hues[k] })), 'big')}
           ${cap}
-        </div>${rows}${add}</div>`;
+        </div>${bar(split(live.map((l, k) => ({ v: c.values[l.id][m], c: hues[k] })), 'big'))}${rows}${add}</div>`;
   }
 
   // The year as budget capacity, after a car's velocity bar: each column is its month's whole income, up to the line,
   // filled from the bottom by expenses, savings and debt, each part graded from its colour at the top to dark at the
-  // bottom. The dark track left under the line is what is left over; above the line lies a red zone, and what reaches
+  // bottom. The dark track left under the line is what is left over; above the line lies a rust zone, and what reaches
   // into it (what the month plans past its income) is darkened.
   const LINE = 80; // the income line, in % of the columns' height; above it is room for a month that goes past it
   function usage(x) {
@@ -404,6 +403,8 @@
   const percentOf = (v, total) => (total > 0 ? Math.max(0, Math.min(100, (v / total) * 100)) : 0);
   const swatch = (c, ring) => `<i class="sw${ring ? ' ring' : ''}" style="background:${c}" aria-hidden="true"></i>`;
   /** A bar in parts, 2px apart, each as long as its share: [{ v, c }]; parts with nothing in them are left out. */
+  /** A section's bar, under its total: a chart, so on the card's black, over the rows whose squares are its key. */
+  const bar = (html) => `<div class="bal-bar">${html}</div>`;
   function split(parts, cls) {
     const live = parts.filter((p) => p.v > 0), total = live.reduce((s, p) => s + p.v, 0);
     if (!total) return `<span class="bal-split empty ${cls || ''}" aria-hidden="true"></span>`;
@@ -445,8 +446,7 @@
     return `<div class="bal-sum">
         <span class="lbl">${T('What you have')}</span>
         <span class="bal-fig fig${b.have < 0 ? ' short' : ''}">${num(b.have)}</span>
-        ${counted.length ? split(counted.map((a) => ({ v: a.amount, c: colour(a) })), 'big') : ''}
-      </div>${rows}${addRow('account', T('Add account'))}`;
+      </div>${counted.length ? bar(split(counted.map((a) => ({ v: a.amount, c: colour(a) })), 'big')) : ''}${rows}${addRow('account', T('Add account'))}`;
   }
 
   /** Savings: what is saved and how far along December's estimate it is, then each pot with its own bar. */
@@ -478,8 +478,7 @@
     return `<div class="bal-sum">
         <span class="lbl">${T('In funds')}</span>
         <span class="bal-fig fig">${num(b.fundsTotal)}</span>
-        ${b.funds.length ? split(b.funds.map((f, i) => ({ v: f.amount, c: hues[i] })), 'big') : ''}
-      </div>${rows}${addRow('fund', T('Add fund'))}`;
+      </div>${b.funds.length ? bar(split(b.funds.map((f, i) => ({ v: f.amount, c: hues[i] })), 'big')) : ''}${rows}${addRow('fund', T('Add fund'))}`;
   }
 
   /*

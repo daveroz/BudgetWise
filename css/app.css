@@ -1,6 +1,6 @@
 /*
  * Budgetwise in Nova 2, the driver display, as the trip planner is drawn: square edges, round icon buttons, bold
- * uppercase titles. Its colours are its own, split 60 / 30 / 10: black for the ground, ecru for the words and the card a
+ * uppercase titles. Its colours are its own, split 60 / 30 / 10: black for the ground, ecru for the words and the total a
  * page leads with, rust for what is chosen or needs a look; and one colour for each kind of money in the charts (spent,
  * saved, owed). Motion (start-up, page changes, switches, rings, charts) lives in js/motion.js.
  */
@@ -21,8 +21,9 @@
   /*
    * 60 / 30 / 10. 60: the ground, a black page, its cards and buttons a step or two up from it: ecru let down into black, so
    * they stay warm and read as one black field.
-   * 30: ecru, the other end of the scale in lightness: the words and figures, the tab bar, and the one card a page leads with (.free,
-   * .ychart, .lead), which turns the whole set of names below over to dark on ecru. 10: rust: the chosen cell of a strip, the one filled button, what runs short. Rust is never a kind of money, so in a
+   * 30: ecru, the other end of the scale in lightness: the words and figures, the tab bar, and the
+   * total a page leads with, which turns the whole set of names below over to dark on ecru. The charts stay on black.
+   * 10: rust: the chosen cell of a strip, the one filled button, what runs short. Rust is never a kind of money, so in a
    * chart it always means "look here". Only the charts have more colours (js/app.js FAMILY, the same scales).
    */
   /* the scales, light to dark: one lightness for each number in every family, so any two families swap step for step */
@@ -110,10 +111,12 @@ h1, h2, p { margin: 0; }
 .head .kicker .icon { width: 12px; height: 12px; vertical-align: -1px; margin-left: 5px; color: var(--label); }
 
 /* ------------------------------------------------------------------ buttons */
-/* the card a page leads with, on ecru: the same names, turned over, so everything in it follows */
-.free, .ychart, .card.lead { --card: var(--ecru); --press: #DDD2BE; --ink: #12110F; --soft: #4A463E; --label: #5F5A50; --tick: #7B7569; --div: #D3C8B4;
-  --edge: #C6BAA4; --track: #CFC3AE; --ring: #A79C8A; --free: #F6F0E5;
-  --ground: #D9CEBA; --raised: #D9CEBA; --chosen: #CFC3AE; --on-light: var(--ecru); --accent: var(--rust-500); --short: var(--rust-600); color: var(--ink); }
+/* the total a page leads with, on ecru, one a page: a section's sum on the planner and on Balance, what is free on
+   Spending, the backups in Settings. The same names, turned over, so everything in it follows. Never a chart: those
+   stay on the card's black */
+#page-spending .free, .bal-sum, .sal-heads, .card.lead { --card: var(--ecru); --press: #DDD2BE; --ink: #12110F; --soft: #4A463E; --label: #5F5A50; --tick: #7B7569; --div: #D3C8B4;
+  --edge: #C6BAA4; --track: #CFC3AE; --ring: #A79C8A; --c-aside: var(--olive-600);
+  --ground: #D9CEBA; --raised: #D9CEBA; --chosen: #CFC3AE; --on-light: var(--ecru); --accent: var(--rust-500); --short: var(--rust-600); background: var(--card); color: var(--ink); }
 /* no frames: a button sits on the switch's ground, lighter while held; the one that does the thing is filled in ink.
    Round icon buttons are discs on the same ground; pressed, a light runs once round the edge (js/motion.js) */
 /* every button with words is a pill, the shape of the floating Add expense: its ends half its height round (22 at
@@ -450,17 +453,17 @@ button.seccap:focus-visible, button.yweeks:focus-visible { outline: 1.5px solid 
    the line; the chosen month stands out, the others stay dimmed behind it */
 .ychart { margin-top: var(--block); padding: 16px 14px 14px; background: var(--card); }
 /* each part graded down its own scale, from its colour at the top to two steps darker; the track below the line a
-   lighter ecru, the zone above it rust */
-.ychart { --zone: var(--rust-500); }
-.ychart .y-expense { background: linear-gradient(to top, var(--navy-800), var(--navy-600)); }
-.ychart .y-saving { background: linear-gradient(to top, var(--olive-600), var(--olive-400)); }
-.ychart .y-debt { background: linear-gradient(to top, var(--chestnut-700), var(--chestnut-600)); }
+   step up from the card, the zone above it rust */
+.ychart { --zone: var(--rust-400); --free: #1F1D1A; }
+.ychart .y-expense { background: linear-gradient(to top, var(--navy-700), var(--navy-400)); }
+.ychart .y-saving { background: linear-gradient(to top, var(--olive-700), var(--olive-400)); }
+.ychart .y-debt { background: linear-gradient(to top, var(--chestnut-700), var(--chestnut-500)); }
 .ykey { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font: 500 10px/1 var(--font); letter-spacing: 0.06em;
   text-transform: uppercase; color: var(--soft); }
 .ykey span { display: inline-flex; align-items: center; gap: 5px; }
 .ykey span + span::before { content: ''; display: block; width: 1px; height: 10px; margin-right: 3px; background: var(--ring); }
 .ykey i { display: block; width: 6px; height: 10px; }
-.ykey i.free { box-sizing: border-box; width: 10px; height: 6px; border: 1px solid var(--edge); background: var(--free); }
+.ykey i.free { box-sizing: border-box; width: 10px; height: 6px; border: 1px solid var(--ring); background: var(--free); }
 .yhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 /* the chosen month's weeks, in the chart's title; a taller touch area than it looks */
 button.yweeks { all: unset; box-sizing: border-box; padding: 15px 0 15px 12px; margin: -15px 0; cursor: pointer; white-space: nowrap;
@@ -475,9 +478,9 @@ button.yweeks { all: unset; box-sizing: border-box; padding: 15px 0 15px 12px; m
 .yaxis .ytick.red { background: var(--zone); }
 .ycols { position: relative; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; height: 170px; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 5px; align-items: end; }
 .yline { position: absolute; z-index: 1; left: -5px; right: -3px; height: 0; border-top: 1px solid var(--label); pointer-events: none; }
-.yline.half { left: 0; right: 0; border-top-color: rgb(18 17 15 / 0.12); }
+.yline.half { left: 0; right: 0; border-top-color: rgb(233 224 208 / 0.08); }
 .ycol { all: unset; position: relative; height: 100%; cursor: pointer;
-  background: linear-gradient(to top, rgb(197 89 24 / 0.16), rgb(197 89 24 / 0.36)) top / 100% 20% no-repeat,
+  background: linear-gradient(to top, rgb(233 118 58 / 0.1), rgb(233 118 58 / 0.26)) top / 100% 20% no-repeat,
     linear-gradient(var(--free), var(--free)) bottom / 100% 80% no-repeat; }
 .ycol .ystack { opacity: 0.45; transition: opacity 0.2s; }
 .ycol.on .ystack, .ycol:active .ystack { opacity: 1; transition-duration: 0s; }
@@ -485,7 +488,7 @@ button.yweeks { all: unset; box-sizing: border-box; padding: 15px 0 15px 12px; m
 .ycol:focus-visible { outline: 1.5px solid var(--accent); outline-offset: 3px; }
 .ystack { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; overflow: hidden; transform-origin: 50% 100%; }
 .ystack i { display: block; flex: none; width: 100%; }
-.ystack i.over { position: absolute; left: 0; right: 0; background: rgb(18 17 15 / 0.35); }
+.ystack i.over { position: absolute; left: 0; right: 0; background: rgb(0 0 0 / 0.45); }
 .ystack i.over.all { background: var(--short); }
 .ypct { position: absolute; left: -10px; right: -10px; text-align: center; font: 500 10px/1 var(--fig); color: var(--ink); pointer-events: none; }
 .ypct.short { color: var(--short); }
@@ -569,7 +572,8 @@ button.yweeks { all: unset; box-sizing: border-box; padding: 15px 0 15px 12px; m
 .bal-sum .lbl { display: block; }
 .bal-fig { display: block; margin-top: 10px; font-size: 30px; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bal-note { display: block; margin-top: 8px; font: 400 13px/1.4 var(--font); color: var(--soft); }
-.bal-split.big { margin-top: 16px; height: 6px; }
+.bal-split.big { height: 6px; }
+.bal-bar { padding: 16px; }
 .sw { display: inline-block; flex: none; width: 8px; height: 8px; margin-right: 7px; vertical-align: 0; }
 .sw.ring { background: none !important; box-shadow: inset 0 0 0 1.5px var(--tick); }
 .row .name .sw { margin-right: 10px; vertical-align: 1px; }
@@ -591,7 +595,7 @@ button.sal-head:focus-visible { outline: 1.5px solid var(--accent); outline-offs
 .sal-head .lbl { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .sal-head .go { flex: none; width: 16px; height: 16px; color: var(--soft); }
 /* the salary over time, as a line: touch or drag along it to pick a salary */
-.sal { position: relative; padding: 4px 16px 18px; }
+.sal { position: relative; padding: 20px 16px 18px; }
 .sal-chart { position: relative; }
 .sal-pick { position: absolute; inset: 0; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: pointer; outline: none; }
 .sal-pick:focus-visible { outline: 1.5px solid var(--accent); outline-offset: 6px; }

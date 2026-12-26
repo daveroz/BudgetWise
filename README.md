@@ -6,8 +6,8 @@ time: titles wiping in, figures coming into focus as they count, rows arriving o
 figures that change rolling from the old amount to the new). English and Spanish, following the phone.
 
 **Colours, 60 / 30 / 10.** The ground is dark (60%): the page black, its cards and buttons a step or two up from it, in a warm black. Ecru is its opposite in
-lightness (30%): the words and figures, the tab bar, and the one card a page leads with (free to use, the budget capacity chart,
-backups). Burnt sienna is the accent (10%): the chosen cell of a strip, the page's own tab, **Add expense**, how
+lightness (30%): the words and figures, the tab bar, and the total each page leads with (a section's sum on the planner
+and on Balance, free to use on Spending, backups in Settings). Charts, the thin bars included, stay on the black. Burnt sienna is the accent (10%): the chosen cell of a strip, the page's own tab, **Add expense**, how
 far the pay period has run, and whatever runs short. It is never a kind of money.
 
 Only the charts have more colours, one family for each kind of money: sand for income, blues (the navy scale) for expenses
