@@ -145,7 +145,7 @@
   // a duration in ms, or for each bar its own: (i) => ms
   const lasting = (duration, i, ms) => typeof duration === 'function' ? duration(i) : duration || ms;
   /** The flash every chart starts with: it comes in bright, is whole a little past halfway, and settles to its own colours. */
-  const flash = (from, whole) => [{ ...from, filter: 'brightness(2.6)' }, { ...whole, filter: 'brightness(2.2)', offset: 0.55 }, { ...whole, filter: 'brightness(1)' }];
+  const flash = (from, whole) => [{ ...from, filter: 'brightness(2.3)' }, { ...whole, filter: 'brightness(1.95)', offset: 0.55 }, { ...whole, filter: 'brightness(1)' }];
   /** Bars light up one after another, left to right, with that flash. */
   function ignite(spans, delay, step, duration) {
     Array.from(spans).forEach((s, i) => play(s, flash({ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }),
@@ -169,7 +169,7 @@
   function draw(svg, delay, end) {
     if (!svg) return;
     const dur = Math.max(1, end - delay), WHOLE = 0.75;
-    play(svg.querySelector('.sweep'), [{ clipPath: 'inset(0 100% 0 0)', filter: 'brightness(2.6)' }, { clipPath: 'inset(0 0 0 0)', filter: 'brightness(2.2)', offset: WHOLE },
+    play(svg.querySelector('.sweep'), [{ clipPath: 'inset(0 100% 0 0)', filter: 'brightness(2.3)' }, { clipPath: 'inset(0 0 0 0)', filter: 'brightness(1.95)', offset: WHOLE },
       { clipPath: 'inset(0 0 0 0)', filter: 'brightness(1)' }], { duration: dur, easing: LAND, delay });
     // LAND is close to 1 - (1 - t)², so the line is a fraction p along at t = 1 - √(1 - p WHOLE)
     svg.querySelectorAll('[data-at]').forEach((el) => pop(el, delay + dur * (1 - Math.sqrt(1 - WHOLE * Math.max(0, Math.min(1, +el.dataset.at))))));
