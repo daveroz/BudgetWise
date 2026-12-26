@@ -215,8 +215,8 @@
   }
 
   // The year as budget capacity, after a car's velocity bar: each column is its month's whole income, up to the line,
-  // filled from the bottom by expenses, savings and debt, each part graded from its colour at the top to dark at the
-  // bottom. The dark track left under the line is what is left over; above the line lies a rust zone, and what reaches
+  // filled from the bottom by expenses, savings and debt, in one light that belongs to the axis: lit at its foot,
+  // dark toward its value, the same in every month, with a line where it ends. The dark track left under the line is what is left over; above the line lies a rust zone, and what reaches
   // into it (what the month plans past its income) is darkened.
   const LINE = 80; // the income line, in % of the columns' height; above it is room for a month that goes past it
   function usage(x) {
@@ -230,13 +230,14 @@
     const h = (v) => (x.income > 0 ? Math.max(0, v) / x.income * LINE : 0);
     // drawn top to bottom; each part with another drawn under it gives 2px to the gap, so the stack still ends on the line
     const parts = [];
-    let under = false;
+    let under = false, at = 0;
     const part = (v, attrs) => {
       if (v <= 0.05) return;
-      parts.unshift(`<i ${attrs(under ? `calc(${v.toFixed(2)}% - 2px)` : `${v.toFixed(2)}%`)}></i>`);
+      parts.unshift(`<i ${attrs(under ? `calc(${v.toFixed(2)}% - 2px)` : `${v.toFixed(2)}%`)};--at:${at.toFixed(2)}"></i>`);
       under = true;
+      at += v;
     };
-    for (const k of ['expense', 'saving', 'debt']) part(h(x[k]), (ht) => `class="y-${k}" style="height:${ht}"`);
+    for (const k of ['expense', 'saving', 'debt']) part(h(x[k]), (ht) => `class="y-${k}" style="height:${ht}`);
     if (!(x.income > 0) && out > 0) parts.push('<i class="over all" style="bottom:0;height:100%"></i>');
     else if (used > 1.0005) parts.push(`<i class="over" style="bottom:${LINE}%;height:${(Math.min(used - 1, (100 - LINE) / LINE) * LINE).toFixed(2)}%"></i>`);
     // the chosen month's share sits just over its bars; one that would sit on the line goes just above it
@@ -256,7 +257,17 @@
     // the axis: a tick every 10% of the income, longer at 0, 50% and 100%, red past the line; no figures, so the bars
     // get the width and the chosen month's share is the one number on the plot
     const ticks = Array.from({ length: 13 }, (_, k) => `<i class="ytick${k % 5 ? '' : ' big'}${k > 10 ? ' red' : ''}" style="bottom:${(k / 10 * LINE).toFixed(1)}%"></i>`).join('');
-    return `<section class="ychart" aria-label="${T('Budget capacity')} · ${c.year}">
+    // how far up the plot each kind goes in the year, from the lowest it starts to the highest it ends: its light spans that
+    const span = { expense: [100, 0], saving: [100, 0], debt: [100, 0] };
+    c.months.forEach((x) => {
+      let at = 0;
+      for (const k of ['expense', 'saving', 'debt']) {
+        const v = x.income > 0 ? Math.max(0, x[k]) / x.income * LINE : 0;
+        if (v > 0.05) { span[k] = [Math.min(span[k][0], at), Math.max(span[k][1], Math.min(100, at + v))]; at += v; }
+      }
+    });
+    const light = Object.entries(span).map(([k, [lo, hi]]) => `--${k}-foot:${Math.min(lo, 99).toFixed(2)};--${k}-head:${Math.max(hi, Math.min(lo, 99) + 1).toFixed(2)}`).join(';');
+    return `<section class="ychart" style="${light}" aria-label="${T('Budget capacity')} · ${c.year}">
         <div class="yhead"><span class="lbl">${T('Budget capacity')} · ${c.year}</span>
           <button class="yweeks lbl" data-act="open" data-dlg="weeks" aria-label="${T('How the weeks are counted')}: ${I.n(mo.weeks, 'week')}">${I.n(mo.weeks, 'week')}${icon('info')}</button></div>
         <div class="ykey" aria-hidden="true">${key}</div>
@@ -407,10 +418,16 @@
   /** A bar in parts, 2px apart, each as long as its share: [{ v, c }]; parts with nothing in them are left out. */
   /** A section's bar, under its total: a chart, so on the card's black, over the rows whose squares are its key. */
   const bar = (html) => `<div class="bal-bar">${html}</div>`;
+  /** A part's own colour as light on it: its foot, its top and the line along it, the paler colours toned down the most. */
+  function lit(hex) {
+    const rgb = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)), pale = Math.max(...rgb) / 255;
+    const at = (k) => `rgb(${rgb.map((x) => Math.round(x * k)).join(' ')})`;
+    return `;--lit:${at(1.02 - 0.5 * pale)};--dark:${at(0.4 - 0.2 * pale)};--line:${at(1.2 - 0.45 * pale)}`;
+  }
   function split(parts, cls) {
     const live = parts.filter((p) => p.v > 0), total = live.reduce((s, p) => s + p.v, 0);
     if (!total) return `<span class="bal-split empty ${cls || ''}" aria-hidden="true"></span>`;
-    return `<span class="bal-split ${cls || ''}" aria-hidden="true">${live.map((p) => `<i style="flex:${(p.v / total).toFixed(4)} 1 0;background:${p.c}"></i>`).join('')}</span>`;
+    return `<span class="bal-split ${cls || ''}" aria-hidden="true">${live.map((p) => `<i style="flex:${(p.v / total).toFixed(4)} 1 0;--c:${p.c}${lit(p.c)}"></i>`).join('')}</span>`;
   }
   const addRow = (dlg, label) => `<button class="row add" data-act="add" data-what="${dlg}" data-key="add-${dlg}">${icon('plus', { cls: 'plus' })}<span class="words"><span class="name">${label}</span></span></button>`;
 
@@ -526,7 +543,7 @@
     const { top, ticks } = niceScale(Math.max(1, ...dated.map((r) => r.amount)) * 1.1);
     const W = 314, H = 150, pl = 30, pr = 6;
     const X = (m) => pl + ((m - t0) / (t1 - t0)) * (W - pl - pr), Y = (v) => H - (Math.max(0, Math.min(top, v)) / top) * H;
-    // each salary flat until the next begins: drawn solid up to today, dotted from it
+    // each salary level until the next begins: drawn solid up to today, dotted from it
     const P = [];
     dated.forEach((r, i) => { if (i) P.push([ms[i], dated[i - 1].amount]); P.push([ms[i], r.amount]); });
     P.push([t1, dated[n - 1].amount]);
@@ -536,24 +553,45 @@
       if (k && P[k - 1][0] < cut && p[0] > cut) { past.push([cut, P[k - 1][1]]); ahead.push([cut, P[k - 1][1]]); }
       if (p[0] >= cut) ahead.push(p);
     });
-    const path = (pts) => pts.map(([m, v], k) => `${k ? 'L' : 'M'}${f(X(m))} ${f(Y(v))}`).join('');
+    // the steps' corners eased a little, less where a step is short
+    const EASE = 4;
+    const path = (pts) => {
+      const q = pts.map(([m, v]) => [X(m), Y(v)]).filter((p, k, all) => !k || Math.hypot(p[0] - all[k - 1][0], p[1] - all[k - 1][1]) > 0.01);
+      const go = (a, b, d) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); return `${f(a[0] + (b[0] - a[0]) * d / l)} ${f(a[1] + (b[1] - a[1]) * d / l)}`; };
+      return q.map((p, k) => {
+        if (!k) return `M${f(p[0])} ${f(p[1])}`;
+        if (k === q.length - 1) return `L${f(p[0])} ${f(p[1])}`;
+        const a = q[k - 1], b = q[k + 1], r = Math.min(EASE, Math.hypot(p[0] - a[0], p[1] - a[1]) / 2, Math.hypot(b[0] - p[0], b[1] - p[1]) / 2);
+        return `L${go(p, a, r)}Q${f(p[0])} ${f(p[1])} ${go(p, b, r)}`;
+      }).join('');
+    };
+    // each salary's dot: on its step, just past the eased corner
+    const dotX = dated.map((r, i) => X(ms[i]) + (i ? Math.min(EASE, (X(i < n - 1 ? ms[i + 1] : t1) - X(ms[i])) / 2) : 0));
     const out = [];
     ticks.forEach((v) => out.push(`<path class="grid" d="M${pl} ${f(Y(v))}H${W}"/><text x="${pl - 6}" y="${f(Y(v) + 3.5)}" text-anchor="end">${esc(compact(v))}</text>`));
     // drawn in from the left as the chart comes in (js/motion.js draw), each salary's dot popping in as the line reaches it
     const shown = past.length > 1, x0 = X(t0) - 3, x1 = X(t1) + 3, along = (x) => ((x - x0) / (x1 - x0)).toFixed(3);
-    // under the line, the light that is on the section's total (tools/glow.py)
-    if (shown) out.push('<defs><pattern id="sal-glow" width="1" height="1" viewBox="0 0 2 1" preserveAspectRatio="none"><image href="assets/glow/salary.png" width="2" height="1" preserveAspectRatio="none"/></pattern></defs>');
+    // under the line, a soft light of its own colour that follows each step and fades below it
+    const want = [ui.salId, b.currentSalary && b.currentSalary.id].map((id) => dated.findIndex((r) => r.id === id)).find((k) => k >= 0);
+    const pick = want != null ? want : n - 1;
+    const under = shown ? `${path(past)}V${H}H${f(X(t0))}Z` : '';
+    if (shown) {
+      out.push(`<defs><linearGradient id="sal-run" gradientUnits="userSpaceOnUse" x1="${f(X(t0))}" x2="${f(X(cut))}" y1="0" y2="0"><stop stop-color="#625241"/><stop offset="0.45" stop-color="#7E6C54"/><stop offset="1" stop-color="#B5A18A"/></linearGradient>
+        <linearGradient id="sal-soft" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#7E6C54" stop-opacity="0.42"/><stop offset="0.4" stop-color="#7E6C54" stop-opacity="0.17"/><stop offset="1" stop-color="#7E6C54" stop-opacity="0"/></linearGradient><clipPath id="sal-under"><path d="${under}"/></clipPath></defs>`);
+    }
+    const soft = shown ? `<g clip-path="url(#sal-under)">${dated.map((r, i) => {
+      const x = X(ms[i]), to = X(Math.min(cut, i < n - 1 ? ms[i + 1] : t1)), y = Y(r.amount);
+      return to > x && H - y > 0.5 ? `<rect x="${f(x)}" y="${f(y)}" width="${f(to - x)}" height="${f(Math.min(38, H - y))}" fill="url(#sal-soft)"/>` : '';
+    }).join('')}</g>` : '';
     out.push(`<g class="sweep"><rect class="box" x="${f(x0)}" y="-6" width="${f(x1 - x0)}" height="${H + 12}"/>`
-      + `${shown ? `<path class="area" fill="url(#sal-glow)" d="${path(past)}L${f(X(past[past.length - 1][0]))} ${H}L${f(X(t0))} ${H}Z"/><path class="run" d="${path(past)}"/>` : ''}`
+      + `${shown ? `${soft}<path class="run" d="${path(past)}"/>` : ''}`
       + `${ahead.length > 1 ? `<path class="ahead" d="${path(ahead)}"/>` : ''}</g>`);
     if (later.length) out.push(`<path class="mark" d="M${f(X(tm))} 0V${H}"/>`);
     out.push(`<path class="axis" d="M${pl} ${H}H${W}"/>`);
-    dated.forEach((r, i) => out.push(`<circle class="pt${r.est ? ' est' : ''}" data-at="${along(X(ms[i]))}" cx="${f(X(ms[i]))}" cy="${f(Y(r.amount))}" r="2.5"/>`));
+    dated.forEach((r, i) => out.push(`<circle class="pt${r.est ? ' est' : ''}" data-at="${along(dotX[i])}" cx="${f(dotX[i])}" cy="${f(Y(r.amount))}" r="2.5"/>`));
     if (later.length) out.push(`<text class="today halo" x="${f(X(tm) - 4)}" y="9" text-anchor="end">${esc(T('Today')).toLocaleUpperCase(loc())}</text>`);
     // the salary picked, to start with the one paid now: its dot made bigger, its year under the axis in white, and
     // the first and last years where it leaves them room and they are other years; one of these for each salary, only the picked one showing
-    const want = [ui.salId, b.currentSalary && b.currentSalary.id].map((id) => dated.findIndex((r) => r.id === id)).find((k) => k >= 0);
-    const pick = want != null ? want : n - 1;
     const yearOf = (m) => Math.floor(m / 12), near = 34;
     const sel = dated.map((r, i) => {
       const x = X(ms[i]), anchor = x - X(t0) < 14 ? 'start' : X(t1) - x < 14 ? 'end' : 'middle';
@@ -561,7 +599,7 @@
       if (x - X(t0) >= near && yearOf(t0) !== yearOf(ms[i])) xs.push(`<text x="${f(X(t0))}" y="${H + 14}" text-anchor="start">${yearOf(t0)}</text>`);
       if (X(t1) - x >= near && yearOf(t1) !== yearOf(ms[i]) && yearOf(t1) !== yearOf(t0)) xs.push(`<text x="${f(X(t1))}" y="${H + 14}" text-anchor="end">${yearOf(t1)}</text>`);
       xs.push(`<text class="now" x="${f(x)}" y="${H + 14}" text-anchor="${anchor}">${yearOf(ms[i])}</text>`);
-      return `<g class="sal-sel${i === pick ? ' on' : ''}" data-i="${i}"><circle class="dot${r.est ? ' est' : ''}" data-at="${along(x)}" cx="${f(x)}" cy="${f(Y(r.amount))}" r="4.5"/>${xs.join('')}</g>`;
+      return `<g class="sal-sel${i === pick ? ' on' : ''}" data-i="${i}"><circle class="dot${r.est ? ' est' : ''}" data-at="${along(dotX[i])}" cx="${f(dotX[i])}" cy="${f(Y(r.amount))}" r="4.5"/>${xs.join('')}</g>`;
     }).join('');
     const said = dated.map((r) => salarySaid(b, r));
     const heads = dated.map((r, i) => `<button class="sal-head${i === pick ? ' on' : ''}" data-act="open" data-dlg="salary" data-id="${esc(r.id)}" data-i="${i}" data-key="sal-head-${esc(r.id)}">
