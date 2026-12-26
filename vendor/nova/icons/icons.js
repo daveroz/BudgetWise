@@ -71,6 +71,7 @@
     // ---- things to do
     plus: { d: ['M12 5v14M5 12h14'] },
     minus: { d: ['M5 12h14'] },
+    equal: { d: ['M5 9h14M5 15h14'] },
     close: { d: ['M6 6l12 12M18 6L6 18'] },
     check: { d: ['M5 12.5l4.5 4.5L19 7.5'] },
     chevron: { d: ['M9 6l6 6-6 6'] },

@@ -53,7 +53,7 @@
 
     // a line
     'Amount': 'Monto', 'Same as': 'Igual a', 'Name': 'Nombre', 'What it is': 'Qué es', 'Kind': 'Tipo', 'Each month': 'Cada mes',
-    'Numbers': 'Números', 'Sums': 'Sumas', 'Same every month': 'Igual todos los meses', 'All 12': 'Los 12',
+    'Sums': 'Sumas',
     'Each time': 'Cada vez', 'Times a week': 'Veces por semana', 'Once less': 'Una vez menos', 'Once more': 'Una vez más',
     'Round up': 'Redondear', 'As it comes': 'Tal cual', 'To the thousand': 'Al millar', 'Note': 'Nota',
     'Public transport and a car ride…': 'Transporte público y un carro…', 'The same as': 'Igual a', 'No': 'No',
@@ -96,8 +96,10 @@
     'Paid': 'Se paga', 'Every 2 months': 'Cada 2 meses', 'Every 3 months': 'Cada 3 meses', 'Paid in': 'Se paga en',
     'The planner keeps its amount every month. Between payments that amount is set aside on the Balance page; in the month it is paid, the months since the last payment come together to tick off once.':
       'El planeador guarda su valor cada mes. Entre pagos, ese valor queda apartado en la página de Balance; el mes en que se paga, los meses desde el último pago se juntan para marcarlos una sola vez.',
-    'Type a sum and only its total is kept: 1200000+350000 keeps 1,550,000. Switch to Sums for a keyboard with + and ×.':
-      'Escribe una suma y solo se guarda su total: 1200000+350000 guarda 1.550.000. Cambia a Sumas para un teclado con + y ×.',
+    'Type a sum and only its total is kept: 1200000+350000 keeps 1,550,000.':
+      'Escribe una suma y solo se guarda su total: 1200000+350000 guarda 1.550.000.',
+    'Put in, take away or add, in all 12': 'Poner, quitar o sumar, en los 12', 'Put it in every month': 'Ponerlo en cada mes',
+    '{v} in each month: {y} in {year}.': '{v} en cada mes: {y} en {year}.',
     "{m}'s budgets and bills count too.": 'Cuentan también los presupuestos y facturas de {m}.',
     "{m}'s unpaid bills count too.": 'Cuentan también las facturas sin pagar de {m}.',
     'Still to pay from {m}': 'Por pagar de {m}',
@@ -188,7 +190,7 @@
     'Like a chat app: a copy of everything goes to your own Google Drive, in a Budgetwise folder, as often as you choose. Android also keeps the app in its own phone backup.':
       'Como en una app de chat: una copia de todo va a tu propio Google Drive, en una carpeta Budgetwise, tan seguido como elijas. Android también guarda la app en la copia del teléfono.',
     'Backup file': 'Archivo de copia',
-    'Take away or add, in all 12': 'Quitar o sumar, en los 12', 'An amount': 'Un monto', 'Undo': 'Deshacer',
+    'An amount': 'Un monto', 'Undo': 'Deshacer',
     'Take it away from every month': 'Quitarlo de cada mes', 'Add it to every month': 'Sumarlo a cada mes',
     '{v} taken away from each month: {y} less in {year}.': '{v} menos en cada mes: {y} menos en {year}.',
     '{v} added to each month: {y} more in {year}.': '{v} más en cada mes: {y} más en {year}.',

@@ -776,12 +776,18 @@
         body += field(T('Kind'), seg(kinds, l.kind, `data-act="line-kind" data-id="${esc(l.id)}"`));
         if (l.kind === 'fixed') {
           const v = l.v || [];
-          body += `<div class="field"><span class="lbl">${T('Each month')}</span>${seg([{ val: 'n', label: T('Numbers') }, { val: 's', label: T('Sums') }], ui.sums ? 's' : 'n', 'data-act="sums"')}</div>
-            <div class="field-row"><div class="field">${moneyWell(`data-bind="line-all" data-id="${esc(l.id)}"`, d.all, null, T('Same every month'))}</div>
-              <button class="btn" data-act="line-fill" data-id="${esc(l.id)}">${T('All 12')}</button></div>
-            ${byRow(T('Take away or add, in all 12'), 'line-by', `data-id="${esc(l.id)}"`, d, T('Take it away from every month'), T('Add it to every month'))}
-            <div class="mgrid" style="margin-top:12px">${Array.from({ length: 12 }, (_, i) => `<div class="mcell"><span class="lbl"><span>${esc(monthName(i))}</span><span>${I.n(c.weeks[i], 'wk')}</span></span>${moneyWell(`data-bind="line-v" data-id="${esc(l.id)}" data-m="${i}"`, v[i])}</div>`).join('')}</div>
-            <p class="dnote">${T('Type a sum and only its total is kept: 1200000+350000 keeps 1,550,000. Switch to Sums for a keyboard with + and ×.')}</p>`;
+          const on = `data-id="${esc(l.id)}"`, none = d.by == null, off = !(d.by > 0);
+          // one amount for all twelve: = puts it in each month, − and + take it away or add it; the months below, three across
+          body += `<div class="field-head"><span class="lbl">${T('Each month')}</span>
+              <button type="button" class="btn" data-act="sums" data-val="${ui.sums ? 'n' : 's'}" aria-pressed="${!!ui.sums}"><span class="ops">+×</span>${T('Sums')}</button></div>
+            <div class="field" style="margin-top:8px"><span class="lbl">${T('Put in, take away or add, in all 12')}</span><div class="field-row">
+              <div class="field" style="margin-top:0">${moneyWell(`data-bind="line-by" ${on}`, d.by, null, T('Amount'))}</div>
+              ${roundBtn(`data-act="line-fill" ${on}`, 'equal', T('Put it in every month'), none)}
+              ${roundBtn(`data-act="line-by" ${on} data-d="-1"`, 'minus', T('Take it away from every month'), off)}
+              ${roundBtn(`data-act="line-by" ${on} data-d="1"`, 'plus', T('Add it to every month'), off)}</div></div>
+            ${d.byDone ? `<div class="by-done" data-key="by-done"><p>${d.byDone.text}</p><button class="btn" data-act="line-by-undo" ${on}>${T('Undo')}</button></div>` : ''}
+            <div class="mgrid">${Array.from({ length: 12 }, (_, i) => `<label class="well money mcell"><span class="mname">${esc(monthName(i))} <span>· ${I.n(c.weeks[i], 'wk')}</span></span><input inputmode="${ui.sums ? 'text' : 'decimal'}" autocomplete="off" data-money data-bind="line-v" ${on} data-m="${i}" value="${esc(shown(v[i]))}" placeholder="0" aria-label="${esc(monthName(i, 'long'))}"></label>`).join('')}</div>
+            <p class="dnote">${T('Type a sum and only its total is kept: 1200000+350000 keeps 1,550,000.')}</p>`;
         } else if (l.kind === 'weekly') {
           const w = c.weeks[m], val = c.values[l.id][m];
           body += field(T('Each time'), moneyWell(`data-bind="line-price" data-id="${esc(l.id)}"`, l.price));
@@ -1395,9 +1401,12 @@
       }
       case 'sums': ui.sums = el.dataset.val === 's'; render(); return;
       case 'line-fill': {
-        const l = findLine(id), v = d.all;
+        const l = findLine(id), v = d.by;
         if (v == null) return;
-        l.v = new Array(12).fill(v); delete l.f; d.all = null; d.byDone = null; changed(); return;
+        const before = Array.from({ length: 12 }, (_, i) => (l.v || [])[i] || 0);
+        l.v = new Array(12).fill(v); delete l.f;
+        d.byDone = { before, text: T('{v} in each month: {y} in {year}.', { v: money(v), y: money(v * 12), year: p.year }) };
+        d.by = null; changed(); return;
       }
       // an amount taken away from every month of the line, or added to it; a month with less than that stops at 0
       case 'line-by': {
@@ -1572,7 +1581,6 @@
     switch (k) {
       case 'line-name': { const l = findLine(id), old = l.name; l.name = raw; if (old.trim()) S.renamed(old, raw.trim()); break; }
       case 'line-note': findLine(id).note = raw; break;
-      case 'line-all': d.all = v; render(); return;
       case 'line-by': case 'rec-by': d.by = v; render(); return;
       // a sum keeps only its total; one still being typed waits until it adds up
       case 'line-v': {
