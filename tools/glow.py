@@ -1,7 +1,7 @@
-"""The light on a section's total and under the salary chart's line: one sweep, the same shape for every kind of money;
+"""The light on a section's total: one sweep, the same shape for every kind of money;
 only its colours change. They are read from css/app.css, so run this again after changing a scale there.
 
-    python3 tools/glow.py            writes assets/glow/<family>.png and assets/glow/salary.png (needs numpy and Pillow)
+    python3 tools/glow.py            writes assets/glow/<family>.png (needs numpy and Pillow)
 
 A card's picture is as wide as the card and 220 px tall, pinned to the top (css/app.css), so a taller card only shows
 more of the same one. Its left, where the words are, stays near black."""
@@ -78,9 +78,6 @@ def main():
         rgb = rgb * (1 - k) + scale(low, [dark, (0.6, deep), (1, deep)]) * k
         k = (1 - (1 - np.clip(sweep, 0, 1)) ** 2.2)[..., None]
         save(f, rgb * (1 - k) + scale(sweep, [dark, (0.35, rise), (0.7, middle), (1, crest)]) * k)
-    u, v = grid(320, 160, 160)
-    t = 0.55 * np.clip(1 - v, 0, 1) ** 1.3 * (0.35 + 0.65 * u) + 0.65 * fold(u, v, 0.62, 0.09, 0.6, 0.25, -0.68, 0.10, 0.36) * ease(u, 0.2, 1)
-    save('salary', scale(t, [(0, '#12110F'), (0.4, 'sand-800'), (0.75, 'rust-600'), (1, 'rust-400')]))
 
 
 if __name__ == '__main__':

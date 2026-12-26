@@ -412,6 +412,10 @@ button.tile.add .plus { width: 16px; height: 16px; }
 .line-chart text.halo { paint-order: stroke; stroke: var(--card); stroke-width: 4px; stroke-linejoin: round; }
 .line-chart .grid { stroke: var(--div); }
 .line-chart .axis { stroke: var(--tick); }
+/* under the salary's line the dark, and light only at the salary picked */
+.line-chart .area { fill: url(#sal-dark); }
+.line-chart .sal-glow { opacity: 0; transition: opacity 0.3s; }
+.line-chart .sal-glow.on { opacity: 1; }
 .line-chart .run { fill: none; stroke: var(--sand-400); stroke-width: 2; stroke-linejoin: round; }
 .line-chart .ahead { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 2 3; }
 .line-chart .mark { stroke: var(--ring); stroke-dasharray: 2 3; }
@@ -461,19 +465,22 @@ button.seccap { all: unset; box-sizing: border-box; width: 100%; display: flex; 
 button.seccap:focus-visible, button.yweeks:focus-visible { outline: 1.5px solid var(--accent); outline-offset: 3px; }
 
 /* the year as budget capacity: each column is its month's whole income, so with all of it assigned every column reaches
-   the line; the chosen month stands out, the others stay dimmed behind it */
+   the line */
 .ychart { margin-top: var(--block); padding: 16px 14px 14px; background: var(--card); }
-/* each part graded down its own scale, from its colour at the top to four steps darker, the same light on every month; the track below the line a
-   step up from the card, the zone above it rust */
-.ychart { --zone: var(--rust-400); --free: #1F1D1A; }
-.ychart .y-expense { background: linear-gradient(to top, var(--navy-800), var(--navy-600) 55%, var(--navy-400)); }
-.ychart .y-saving { background: linear-gradient(to top, var(--olive-800), var(--olive-600) 55%, var(--olive-400)); }
-.ychart .y-debt { background: linear-gradient(to top, var(--chestnut-800), var(--chestnut-600) 55%, var(--chestnut-400)); }
+/* lit from the ground: each kind is brightest at its foot and dark toward its value, where a thin line of its own colour
+   marks it. The light belongs to the axis, not to the column: each kind has one gradient, from the lowest it starts in the
+   year (--foot) to the highest it reaches (--head), in % of the plot, and a part shows its own stretch of it (--at, how
+   high the part starts), so the same height is the same light in every month. The chosen month has no light of its own,
+   only its name and its share. The track below the line is a step up from the card, the zone above it rust */
+.ychart { --plot: 170px; --zone: var(--rust-400); --free: #1F1D1A; }
+.y-expense { --lit: #5D6E84, var(--navy-600) 15%, var(--navy-800) 78%, #1A212C; --key: var(--navy-500); --foot: var(--expense-foot); --head: var(--expense-head); }
+.y-saving { --lit: #7A7360, var(--olive-600) 15%, var(--olive-800) 78%, #26261F; --key: var(--olive-500); --foot: var(--saving-foot); --head: var(--saving-head); }
+.y-debt { --lit: #8E6965, var(--chestnut-600) 15%, var(--chestnut-800) 78%, #2B201E; --key: var(--chestnut-500); --foot: var(--debt-foot); --head: var(--debt-head); }
 .ykey { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font: 500 10px/1 var(--font); letter-spacing: 0.06em;
   text-transform: uppercase; color: var(--soft); }
 .ykey span { display: inline-flex; align-items: center; gap: 5px; }
 .ykey span + span::before { content: ''; display: block; width: 1px; height: 10px; margin-right: 3px; background: var(--ring); }
-.ykey i { display: block; width: 6px; height: 10px; }
+.ykey i { display: block; width: 6px; height: 10px; background: var(--key); }
 .ykey i.free { box-sizing: border-box; width: 10px; height: 6px; border: 1px solid var(--ring); background: var(--free); }
 .yhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 /* the chosen month's weeks, in the chart's title; a taller touch area than it looks */
@@ -487,19 +494,17 @@ button.yweeks { all: unset; box-sizing: border-box; padding: 15px 0 15px 12px; m
 .yaxis .ytick { width: 3px; height: 1px; background: var(--tick); }
 .yaxis .ytick.big { width: 6px; }
 .yaxis .ytick.red { background: var(--zone); }
-.ycols { position: relative; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; height: 170px; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 5px; align-items: end; }
+.ycols { position: relative; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; height: var(--plot); display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 5px; align-items: end; }
 .yline { position: absolute; z-index: 1; left: -5px; right: -3px; height: 0; border-top: 1px solid var(--label); pointer-events: none; }
 .yline.half { left: 0; right: 0; border-top-color: rgb(233 224 208 / 0.08); }
 .ycol { all: unset; position: relative; height: 100%; cursor: pointer;
   background: linear-gradient(to top, rgb(139 83 51 / 0.14), rgb(139 83 51 / 0.34)) top / 100% 20% no-repeat,
     linear-gradient(var(--free), var(--free)) bottom / 100% 80% no-repeat; }
-.ycol .ystack { opacity: 0.72; transition: opacity 0.2s; }
-.ycol.on .ystack, .ycol:active .ystack { opacity: 1; transition-duration: 0s; }
-.ycol.on .ystack { transition-duration: 0.2s; }
 .ycol:focus-visible { outline: 1.5px solid var(--accent); outline-offset: 3px; }
 .ystack { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; overflow: hidden; transform-origin: 50% 100%; }
-.ystack i { display: block; flex: none; width: 100%; }
-.ystack i.over { position: absolute; left: 0; right: 0; background: rgb(0 0 0 / 0.45); }
+.ystack i { display: block; flex: none; width: 100%; background: linear-gradient(var(--key), var(--key)) top / 100% 1.5px no-repeat,
+  linear-gradient(to top, var(--lit)) left 0 bottom calc((var(--foot) - var(--at)) * var(--plot) / 100) / 100% calc((var(--head) - var(--foot)) * var(--plot) / 100) no-repeat; }
+.ystack i.over { position: absolute; left: 0; right: 0; background: rgb(0 0 0 / 0.3); }
 .ystack i.over.all { background: var(--short); }
 .ypct { position: absolute; left: -10px; right: -10px; text-align: center; font: 500 10px/1 var(--fig); color: var(--ink); pointer-events: none; }
 .ypct.short { color: var(--short); }
@@ -574,7 +579,9 @@ button.yweeks { all: unset; box-sizing: border-box; padding: 15px 0 15px 12px; m
 
 /* bars in parts, 2px apart */
 .bal-split { display: flex; gap: 2px; height: 6px; transform-origin: 0 50%; }
-.bal-split i { display: block; min-width: 2px; height: 100%; }
+.bal-split i { display: block; min-width: 2px; height: 100%; background: var(--c); }
+/* lit from below as the year's columns are, dark toward its top, with a line of each part's colour along it */
+.bal-split.big i { background: linear-gradient(var(--line), var(--line)) top / 100% 1.5px no-repeat, linear-gradient(to top, var(--lit), var(--dark)); }
 .bal-split.empty { background: var(--edge); }
 
 /* the chosen section: what it comes to, then its rows */
@@ -583,7 +590,7 @@ button.yweeks { all: unset; box-sizing: border-box; padding: 15px 0 15px 12px; m
 .bal-sum .lbl { display: block; }
 .bal-fig { display: block; margin-top: 10px; font-size: 30px; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bal-note { display: block; margin-top: 8px; font: 400 13px/1.4 var(--font); color: var(--soft); }
-.bal-split.big { height: 14px; }
+.bal-split.big { height: 24px; }
 .bal-bar { padding: 16px; }
 .sw { display: inline-block; flex: none; width: 8px; height: 8px; margin-right: 7px; vertical-align: 0; }
 .sw.ring { background: none !important; box-shadow: inset 0 0 0 1.5px var(--tick); }
