@@ -475,12 +475,10 @@ button.yweeks { all: unset; box-sizing: border-box; padding: 15px 0 15px 12px; m
 .ymonths .on { color: var(--ink); font-weight: 700; }
 .ymonths .on::before { background: var(--ink); }
 
-/* a section's sum beside its title (what's left of the budgets, the bills to pay): the same size as the figures it adds
-   up, 16 px over rows */
+/* a section's sum beside its title (what's left of the budgets, the bills to pay): 16 px, the size of a row's figure, in
+   every section */
 .sec-head .sec-sum { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; gap: 4px 8px; min-width: 0;
   font: 500 16px/1 var(--fig); letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; }
-/* over tiles, the tiles' size */
-.sec-head .sec-sum.tiles { font-size: clamp(16px, 5.1vw, 20px); }
 /* where the words after the figure don't fit beside the title (Spanish on a narrow phone) they drop under it */
 .sec-head .sec-sum small { font: 500 12px/1 var(--font); letter-spacing: 0; color: var(--label); }
 .sec-head .section i { display: inline-block; width: 8px; height: 8px; margin-right: 8px; vertical-align: 0; }
