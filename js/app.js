@@ -103,7 +103,7 @@
     sand: ['#D6C3A5', '#B5A18A', '#8D7A61', '#6F5D44'], // income
     navy: ['#AAB9CD', '#8E9DB2', '#718096', '#45566D'], // expenses, and the money to spend from
     olive: ['#BCB8A0', '#AAA58C', '#89836B', '#625A49'], // savings
-    chestnut: ['#D4ACA8', '#BB8F8A', '#9E6F6B', '#795652'], // debt
+    chestnut: ['#CFAFAB', '#B9908C', '#9E6F6B', '#795652'], // debt
     taupe: ['#C5B4A7', '#B09B88', '#847773', '#685E5B'], // funds, the long term
   };
   // each section of Balance: the family its total wears, as a group's total on the planner wears its own
