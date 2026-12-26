@@ -593,13 +593,12 @@ button.sal-head:focus-visible { outline: 1.5px solid var(--accent); outline-offs
 .card .pad .seg + .seg, .card .pad .seg + .actions, .card .pad .actions { margin-top: 10px; }
 /* a card on Settings: its one figure at the head (when the last backup went, the next payday), any one button under it,
    then rows to tap; under the backups card, who is signed in, and Disconnect */
-.card-top { padding: 16px 16px 20px; }
-.card-top .lbl { display: block; }
-.card-fig { display: block; margin-top: 12px; font: 500 34px/1.05 var(--fig); letter-spacing: -0.02em; color: var(--ink); }
-.card-say { display: block; margin-top: 8px; font: 400 13px/1.4 var(--font); color: var(--soft); overflow-wrap: anywhere; }
-.card-say.warn { color: var(--short); }
-.card-top .actions { margin-top: 16px; }
-.card-top + .row::before, .card-top + .pad + .row::before { content: ''; position: absolute; top: 0; left: 16px; right: 16px; height: 1px; background: var(--div); }
+/* where a Settings card stands, beside its section's title; then a first line in the card, and its one button */
+.sec-head .sec-state { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 16px/1.2 var(--font); color: var(--soft); }
+.card-note { padding: 14px 16px 2px; }
+.card-note p { margin: 0; font: 400 13px/1.4 var(--font); color: var(--soft); overflow-wrap: anywhere; }
+.card-note p.warn { color: var(--short); }
+.card-note .actions { margin: 14px 0 10px; }
 .row .value.soft { color: var(--soft); }
 .row:disabled { opacity: 0.35; cursor: default; }
 .drive-who { display: flex; align-items: center; gap: 12px; padding: 12px 2px 0; }

@@ -663,31 +663,33 @@
    */
   /** A row to tap, in a card on Settings: its name, what it is set to, and a chevron. */
   const tapRow = (act, name, value, attrs, detail) => `<button class="row" data-act="${act}"${attrs || ''}><span class="words"><span class="name">${name}</span>${detail ? `<span class="detail">${detail}</span>` : ''}</span>${value ? `<span class="value soft">${value}</span>` : ''}${icon('chevron', { cls: 'chev' })}</button>`;
-  /** The head of a card on Settings: a label, the card's one figure, a line under it, and its one button, if any. */
-  const cardTop = (label, fig, say, warn, btn) => `<div class="card-top"><span class="lbl">${label}</span><span class="card-fig">${fig}</span>${say ? `<span class="card-say${warn ? ' warn' : ''}">${say}</span>` : ''}${btn ? `<div class="actions">${btn}</div>` : ''}</div>`;
+  /** A section's head on Settings: its title and, quietly on the right, where the card under it stands. */
+  const secHead = (title, state) => `<div class="sec-head"><h2 class="section">${title}</h2>${state ? `<span class="sec-state">${state}</span>` : ''}</div>`;
+  /** The first line in a card on Settings: what to know about it, and the card's one button, if any. */
+  const cardNote = (say, warn, btn) => `<div class="card-note">${say ? `<p${warn ? ' class="warn"' : ''}>${say}</p>` : ''}${btn ? `<div class="actions">${btn}</div>` : ''}</div>`;
   /**
-   * The backups card: when the last backup went is its figure (the round button at the head of the page backs up now);
-   * then three rows: automatic backups (how often and on which network, in one dialog), saving a backup file, and
+   * The backups section: when the last backup went beside its title (the round button at the head of the page backs up
+   * now); in the card, its size or what went wrong, then three rows: automatic backups (how often and on which network, in one dialog), saving a backup file, and
    * restoring one (from Drive or from a file). Until Drive is connected, Connect leads; in a browser, the file rows only.
    */
   function backupCard() {
-    const st = backupState(), row = tapRow, top = cardTop;
+    const st = backupState(), row = tapRow, head = (state) => secHead(T('Backups'), state);
     const saveRow = row('export', T('Save a backup file'), '', ' data-key="bk-export"'), fileRow = row('import', T('Restore from a file'), '', ' data-key="bk-import"');
     if (!st) {
-      return `<div class="card">${top(T('Google Drive'), T('Android only'), T('Backups to Google Drive run in the Android app. Here, keep a backup file instead.'))}${saveRow}${fileRow}</div>`;
+      return `${head('')}<div class="card">${cardNote(T('Backups to Google Drive run in the Android app. Here, keep a backup file instead.'))}${saveRow}${fileRow}</div>`;
     }
     const off = st.busy ? ' disabled' : '';
     const setup = st.setupNeeded ? `<div class="pad"><p class="dlg-text" style="margin:0 0 8px">${T("Google lets the app into Drive only once it's registered in Google Cloud, a one-time setup (see the README). Register it with these two, exactly:")}</p>
           <div class="code-line">${esc(st.package || '')}</div><div class="code-line">SHA-1 ${esc(st.sha1 || '')}</div></div>` : '';
     if (!st.connected) {
       const say = st.busy ? T('Working…') : st.lastError ? T("Couldn't connect: {e}", { e: esc(st.lastError) }) : T('Connect it once, then backups run on their own.');
-      return `<div class="card">${top(T('Google Drive'), T('Not connected'), say, !st.busy && !!st.lastError,
+      return `${head(T('Not connected'))}<div class="card">${cardNote(say, !st.busy && !!st.lastError,
         `<button class="btn lit" data-act="backup-connect"${off}>${T('Connect Google Drive')}</button>`)}${setup}${saveRow}${fileRow}</div>`;
     }
     const often = FREQ.find(([v]) => v === st.frequency) || FREQ[0];
     const say = st.busy ? T('Working…') : st.lastError ? T('Last try failed: {e}', { e: esc(st.lastError) })
       : st.last ? T('{size} in your Google Drive', { size: kb(st.lastSize || 0) }) : T('Nothing backed up yet');
-    return `<div class="card">${top(T('Last backup'), st.last ? esc(upFirst(ago(st.last))) : T('None yet'), say, !st.busy && !!st.lastError)}${setup}
+    return `${head(st.last ? esc(upFirst(ago(st.last))) : T('None yet'))}<div class="card">${cardNote(say, !st.busy && !!st.lastError)}${setup}
         ${row('open', T('Automatic backups'), T(often[1]), ' data-dlg="backup-auto" data-key="bk-auto"', st.wifiOnly ? T('Wi-Fi only') : T('Any network'))}
         ${saveRow}
         ${row('open', T('Restore'), '', off + ' data-dlg="restore-from" data-key="bk-restore"')}</div>
@@ -712,7 +714,7 @@
   /** The payday card on Settings: the next payday as its figure; the day of the month and the weekend rule as rows. */
   function paydayCard() {
     const s = settings(), nx = nextPayday(), shift = SHIFT.find(([v]) => v === (s.shift || 'before')) || SHIFT[0];
-    return `<div class="card">${cardTop(T('Next payday'), esc(upFirst(longDate(nx.date))), (nx.why ? nx.why + ' ' : '') + nx.away + '.')}
+    return `${secHead(T('Payday'), esc(upFirst(longDate(nx.date))))}<div class="card">${cardNote((nx.why ? nx.why + ' ' : '') + nx.away + '.')}
         ${tapRow('open', T('Day of the month'), s.payday, ' data-dlg="payday" data-key="pay-day"')}
         ${tapRow('open', T('On a weekend'), T(shift[1]), ' data-dlg="payday" data-key="pay-shift"')}</div>`;
   }
@@ -720,10 +722,8 @@
     const s = settings();
     return `
       <div class="head"><div class="head-text"><span class="kicker">${T('Settings')}</span><h1 class="title">${T('Settings')}</h1><span class="sub">${T('Backups and payday')}</span></div>${backupBtn()}</div>
-      <div class="sec-head"><h2 class="section">${T('Backups')}</h2></div>
       ${backupCard()}
       <p class="hint">${T('A copy of everything goes to a Budgetwise folder in your own Google Drive, as often as you choose. Restoring one replaces what is on this phone. Budgetwise has no server.')}</p>
-      <div class="sec-head"><h2 class="section">${T('Payday')}</h2></div>
       ${paydayCard()}
       <p class="hint">${T("Each month runs from one payday to the next, so changing it changes every month's weeks.")}</p>`;
   }
