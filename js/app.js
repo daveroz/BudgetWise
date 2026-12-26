@@ -543,16 +543,25 @@
     const { top, ticks } = niceScale(Math.max(1, ...dated.map((r) => r.amount)) * 1.1);
     const W = 314, H = 150, pl = 30, pr = 6;
     const X = (m) => pl + ((m - t0) / (t1 - t0)) * (W - pl - pr), Y = (v) => H - (Math.max(0, Math.min(top, v)) / top) * H;
-    // each salary flat until the next begins: drawn solid up to today, dotted from it
-    const P = [];
-    dated.forEach((r, i) => { if (i) P.push([ms[i], dated[i - 1].amount]); P.push([ms[i], r.amount]); });
-    P.push([t1, dated[n - 1].amount]);
-    const cut = Math.min(Math.max(tm, t0), t1), past = [], ahead = [];
-    P.forEach((p, k) => {
-      if (p[0] <= cut) past.push(p);
-      if (k && P[k - 1][0] < cut && p[0] > cut) { past.push([cut, P[k - 1][1]]); ahead.push([cut, P[k - 1][1]]); }
-      if (p[0] >= cut) ahead.push(p);
-    });
+    // a smooth line through the salaries, never past one of them (monotone), level from the one paid now up to today and
+    // after the last: drawn solid up to today, dotted from it
+    const cut = Math.min(Math.max(tm, t0), t1), knots = [];
+    dated.forEach((r, i) => { if (!knots.length || ms[i] > knots[knots.length - 1][0]) knots.push([ms[i], r.amount]); else knots[knots.length - 1][1] = r.amount; });
+    const paid = knots.filter((k) => k[0] <= cut).pop();
+    if (paid && paid[0] < cut) knots.splice(knots.indexOf(paid) + 1, 0, [cut, paid[1]]);
+    const end = knots[knots.length - 1];
+    if (end[0] < t1) knots.push([t1, end[1]]);
+    const rise = knots.slice(1).map((k, i) => (k[1] - knots[i][1]) / (k[0] - knots[i][0]));
+    const lean = knots.map((k, i) => { const p = rise[i - 1], q = rise[i]; return p == null ? q : q == null ? p : p * q > 0 ? 2 * p * q / (p + q) : 0; });
+    const past = [], ahead = [];
+    for (let i = 0; i < rise.length; i++) {
+      const [m0, v0] = knots[i], [m1, v1] = knots[i + 1], d = m1 - m0, steps = v0 === v1 ? 1 : 24, to = m1 <= cut ? past : ahead;
+      if (!to.length) to.push([m0, v0]);
+      for (let k = 1; k <= steps; k++) {
+        const u = k / steps;
+        to.push([m0 + d * u, (2 * u ** 3 - 3 * u * u + 1) * v0 + (u ** 3 - 2 * u * u + u) * d * lean[i] + (3 * u * u - 2 * u ** 3) * v1 + (u ** 3 - u * u) * d * lean[i + 1]]);
+      }
+    }
     const path = (pts) => pts.map(([m, v], k) => `${k ? 'L' : 'M'}${f(X(m))} ${f(Y(v))}`).join('');
     const out = [];
     ticks.forEach((v) => out.push(`<path class="grid" d="M${pl} ${f(Y(v))}H${W}"/><text x="${pl - 6}" y="${f(Y(v) + 3.5)}" text-anchor="end">${esc(compact(v))}</text>`));
