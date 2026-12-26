@@ -729,14 +729,14 @@
         } else if (l.kind === 'weekly') {
           const w = c.weeks[m], val = c.values[l.id][m];
           body += field(T('Each time'), moneyWell(`data-bind="line-price" data-id="${esc(l.id)}"`, l.price));
-          body += `<div class="field"><span class="lbl">${T('Times a week')}</span><div class="card stepper" style="background:var(--sunk);border:1px solid var(--edge)"><div class="words"><div class="name">${I.n(l.times, 'time')}</div></div>
+          body += `<div class="field"><span class="lbl">${T('Times a week')}</span><div class="card stepper inset"><div class="words"><div class="name">${I.n(l.times, 'time')}</div></div>
             <span class="count" data-of="times">${l.times}</span>${stepBtn('line-times', -1, 0, 14, T('Once less'), l.times <= 0)}${stepBtn('line-times', 1, 0, 14, T('Once more'), l.times >= 14)}</div></div>`;
           body += field(T('Round up'), seg([{ val: 'no', label: T('As it comes') }, { val: 'yes', label: T('To the thousand') }], l.round ? 'yes' : 'no', `data-act="line-round" data-id="${esc(l.id)}"`));
           body += `<div class="result"><span class="math">${esc(monthName(m, 'long'))}: ${l.times} × ${money(l.price)} × ${I.n(w, 'week')}${l.round ? T(', rounded up') : ''}</span><span class="fig">${num(val)}</span></div>`;
           body += field(T('Note'), textWell(`data-bind="line-note" data-id="${esc(l.id)}"`, l.note || '', T('Public transport and a car ride…')));
         } else {
           const others = p.lines.filter((x) => x.id !== l.id && x.kind !== 'link');
-          body += `<div class="field"><span class="lbl">${T('The same as')}</span><div class="card list" style="background:var(--sunk);border:1px solid var(--edge)">${others.map((x) =>
+          body += `<div class="field"><span class="lbl">${T('The same as')}</span><div class="card list inset">${others.map((x) =>
             `<button class="row" data-act="line-link" data-id="${esc(l.id)}" data-to="${esc(x.id)}"><span class="words"><span class="name">${esc(x.name)}</span><span class="detail">${T(groupName[x.group])}</span></span>${x.id === l.link ? icon('check', { cls: 'check', w: 2 }) : ''}</button>`).join('')}</div></div>`;
         }
         if (l.group === 'income') body += field(T('Salary'), seg([{ val: 'no', label: T('No') }, { val: 'yes', label: T('Counts as salary') }], l.salary ? 'yes' : 'no', `data-act="line-salary" data-id="${esc(l.id)}"`));
@@ -765,9 +765,9 @@
         const from = [{ id: '', name: T('The usual lines, empty') }].concat(S.plans.slice().reverse().map((x) => ({ id: x.id, name: T('A copy of {y}', { y: x.year }) })));
         return {
           title: T('New planner'), sub: T('One planner a year; add as many as you like'),
-          body: `<div class="card stepper" style="background:var(--sunk);border:1px solid var(--edge)"><div class="words"><div class="name">${T('Year')}</div><div class="detail">${taken ? T('There is a planner for this year already') : T('Its months start on payday')}</div></div>
+          body: `<div class="card stepper inset"><div class="words"><div class="name">${T('Year')}</div><div class="detail">${taken ? T('There is a planner for this year already') : T('Its months start on payday')}</div></div>
               <span class="count" data-of="year">${d.year}</span>${stepBtn('new-year', -1, 1990, 2200, T('A year earlier'))}${stepBtn('new-year', 1, 1990, 2200, T('A year later'))}</div>
-            <div class="field"><span class="lbl">${T('Start from')}</span><div class="card list" style="background:var(--sunk);border:1px solid var(--edge)">${from.map((x) =>
+            <div class="field"><span class="lbl">${T('Start from')}</span><div class="card list inset">${from.map((x) =>
               `<button class="row" data-act="new-from" data-id="${esc(x.id)}"><span class="words"><span class="name">${esc(x.name)}</span></span>${x.id === d.from ? icon('check', { cls: 'check', w: 2 }) : ''}</button>`).join('')}</div></div>
             <p class="dnote">${T('A copy keeps every line and amount; weekly lines follow the new year\'s weeks.')}</p>
             <div class="actions"><button class="btn" data-act="close">${T('Cancel')}</button><button class="btn lit" data-act="new-create"${taken ? ' disabled' : ''}>${T('Create')}</button></div>`,
@@ -778,7 +778,7 @@
         const c = M.computePlan(p, s);
         return {
           title: String(p.year), sub: T('{n} lines · left over {v} in the year', { n: p.lines.length, v: money(c.total.surplus) }),
-          body: `<div class="card stepper" style="background:var(--sunk);border:1px solid var(--edge)"><div class="words"><div class="name">${T('Year')}</div><div class="detail">${T('Move this planner to another year')}</div></div>
+          body: `<div class="card stepper inset"><div class="words"><div class="name">${T('Year')}</div><div class="detail">${T('Move this planner to another year')}</div></div>
               <span class="count" data-of="plan-year">${p.year}</span>${stepBtn('plan-year', -1, 1990, 2200, T('A year earlier'))}${stepBtn('plan-year', 1, 1990, 2200, T('A year later'))}</div>
             <div class="actions"><button class="btn" data-act="plan-copy">${icon('copy')}${T('Copy to {y}', { y: nextFreeYear(p.year) })}</button></div>
             <div class="actions">${roundBtn('data-act="plan-delete"', 'trash', T('Delete this planner'), S.plans.length < 2)}${closeBtn()}</div>`,
@@ -837,7 +837,7 @@
           body: `<div class="field-row"><div class="field"><span class="lbl">${T('Budget this period')}</span>${moneyWell(`data-bind="budget" data-name="${esc(e.name)}"`, e.own ? e.budget : null, null, shown(e.planned || 0))}</div>
               ${e.own ? `<button class="btn" data-act="budget-plan" data-name="${esc(e.name)}">${T('Plan\'s')}</button>` : ''}</div>
             <p class="dnote">${e.planned != null ? T('The planner has {v} for this month.', { v: money(e.planned) }) : T('This expense is not in the planner for this year.')}</p>
-            <div class="field"><span class="lbl">${T('Expenses')}</span><div class="card list" style="background:var(--sunk);border:1px solid var(--edge)">${rows || `<div class="row"><span class="words"><span class="detail">${T('Nothing spent yet')}</span></span></div>`}
+            <div class="field"><span class="lbl">${T('Expenses')}</span><div class="card list inset">${rows || `<div class="row"><span class="words"><span class="detail">${T('Nothing spent yet')}</span></span></div>`}
               <button class="row add" data-act="new-entry" data-name="${esc(e.name)}">${icon('plus', { cls: 'plus' })}<span class="words"><span class="name">${T('Add expense')}</span></span></button></div></div>
             <div class="actions"><button class="btn" data-act="untrack" data-name="${esc(e.name)}">${T('Stop tracking')}</button>${closeBtn()}</div>`,
         };
@@ -850,7 +850,7 @@
         return {
           title: d.isNew ? T('New expense') : T('Expense'), sub: esc(e.envelope),
           body: field(T('Amount'), moneyWell(`data-bind="entry-amount" data-id="${esc(e.id)}"`, e.amount || null, null)) +
-            field(T('For'), `<div class="card list" style="background:var(--sunk);border:1px solid var(--edge);max-height:220px;overflow-y:auto">${names.map((n) =>
+            field(T('For'), `<div class="card list inset" style="max-height:220px;overflow-y:auto">${names.map((n) =>
               `<button class="row" data-act="entry-env" data-id="${esc(e.id)}" data-name="${esc(n)}"><span class="words"><span class="name">${esc(n)}</span></span>${M.sameName(n, e.envelope) ? icon('check', { cls: 'check', w: 2 }) : ''}</button>`).join('')}</div>`) +
             field(T('What'), textWell(`data-bind="entry-note" data-id="${esc(e.id)}"`, e.note, T('Lunch, a taxi…'))) +
             field(T('Day'), `<input class="well text" type="date" data-bind="entry-date" data-id="${esc(e.id)}" value="${esc(e.date || '')}">`) +
@@ -864,7 +864,7 @@
         const lines = pl ? pl.lines.filter((l) => l.group === 'expense' && !S.spending.tracked.some((t) => M.sameName(t, l.name))) : [];
         return {
           title: T('Track an expense'), sub: T('Its budget comes from the {y} planner', { y: year }),
-          body: `<div class="card list" style="background:var(--sunk);border:1px solid var(--edge)">${lines.map((l) =>
+          body: `<div class="card list inset">${lines.map((l) =>
             `<button class="row" data-act="track" data-name="${esc(l.name)}"><span class="words"><span class="name">${esc(l.name)}</span></span>${icon('plus', { cls: 'chev' })}</button>`).join('') || `<div class="row"><span class="words"><span class="detail">${T('Every expense in the planner is tracked already.')}</span></span></div>`}</div>
             <div class="actions">${closeBtn()}</div>`,
         };
@@ -898,9 +898,9 @@
           body: field(T('Name'), textWell(`data-bind="pot-name" data-id="${esc(pot.id)}"`, pot.name, T('Mortgage, a trip…'))) +
             field(T('Saved'), moneyWell(`data-bind="pot-saved" data-id="${esc(pot.id)}"`, pot.saved)) +
             byRow(T('Take away or add'), 'rec-by', `data-what="pot" data-id="${esc(pot.id)}"`, d, T('Take it away'), T('Add it')) +
-            `<div class="field"><span class="lbl">${T('Fed by the planner line')}</span><div class="card list" style="background:var(--sunk);border:1px solid var(--edge)">${[{ name: '' }].concat(lines).map((l) =>
+            `<div class="field"><span class="lbl">${T('Fed by the planner line')}</span><div class="card list inset">${[{ name: '' }].concat(lines).map((l) =>
               `<button class="row" data-act="pot-line" data-id="${esc(pot.id)}" data-name="${esc(l.name)}"><span class="words"><span class="name">${l.name ? esc(l.name) : T('None')}</span></span>${M.sameName(l.name, pot.line) ? icon('check', { cls: 'check', w: 2 }) : ''}</button>`).join('')}</div></div>
-            <div class="field"><span class="lbl">${T('Also counts on')}</span><div class="card list" style="background:var(--sunk);border:1px solid var(--edge)">${extras}
+            <div class="field"><span class="lbl">${T('Also counts on')}</span><div class="card list inset">${extras}
               <button class="row add" data-act="open" data-dlg="extra" data-id="${esc(pot.id)}">${icon('plus', { cls: 'plus' })}<span class="words"><span class="name">${T('Add')}</span></span></button></div></div>
             <div class="result"><span class="math">${T('{saved} saved + {extras} + {toCome} still to come from the planner this year', { saved: money(pc.saved), extras: money(pc.extras.reduce((a, x) => a + x.value, 0)), toCome: money(pc.toCome) })}</span><span class="fig">${num(pc.estimate)}</span></div>
             <div class="actions">${roundBtn(`data-act="pot-delete" data-id="${esc(pot.id)}"`, 'trash', T('Delete this pot'))}${closeBtn()}</div>`,
@@ -915,7 +915,7 @@
           .concat([{ kind: 'salary', name: T('The latest salary'), detail: T('From the salary history') }, { kind: 'amount', name: T('An amount'), detail: T('Typed in') }]);
         return {
           title: T('Also counts on'), sub: T('Added to the pot\'s year-end estimate'),
-          body: `<div class="card list" style="background:var(--sunk);border:1px solid var(--edge)">${opts.map((o) =>
+          body: `<div class="card list inset">${opts.map((o) =>
             `<button class="row" data-act="extra-add" data-id="${esc(d.id)}" data-kind="${o.kind}" data-ref="${esc(o.ref || '')}"><span class="words"><span class="name">${esc(o.name)}</span><span class="detail">${o.detail}</span></span>${icon('plus', { cls: 'chev' })}</button>`).join('')}</div>
             <div class="actions">${closeBtn(T('Cancel'))}</div>`,
         };
