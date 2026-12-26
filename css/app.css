@@ -461,13 +461,13 @@ button.seccap { all: unset; box-sizing: border-box; width: 100%; display: flex; 
 button.seccap:focus-visible, button.yweeks:focus-visible { outline: 1.5px solid var(--accent); outline-offset: 3px; }
 
 /* the year as budget capacity: each column is its month's whole income, so with all of it assigned every column reaches
-   the line */
+   100%, where its ground turns from the track to rust: no line is drawn there, as it would run into the columns' own */
 .ychart { margin-top: var(--block); padding: 16px 14px 14px; background: var(--card); }
 /* lit from the ground: each kind is brightest at its foot and dark toward its value, where a thin line of its own colour
    marks it. The light belongs to the axis, not to the column: each kind has one gradient, from the lowest it starts in the
    year (--foot) to the highest it reaches (--head), in % of the plot, and a part shows its own stretch of it (--at, how
    high the part starts), so the same height is the same light in every month. The chosen month has no light of its own,
-   only its name and its share. The track below the line is a step up from the card, the zone above it rust */
+   only its name and its share. The track up to 100% is a step up from the card, the zone above it rust */
 .ychart { --plot: 170px; --zone: var(--rust-400); --free: #1F1D1A; }
 .y-expense { --lit: #5D6E84, var(--navy-600) 15%, var(--navy-800) 78%, #1A212C; --key: var(--navy-500); --foot: var(--expense-foot); --head: var(--expense-head); }
 .y-saving { --lit: #7A7360, var(--olive-600) 15%, var(--olive-800) 78%, #26261F; --key: var(--olive-500); --foot: var(--saving-foot); --head: var(--saving-head); }
@@ -491,8 +491,6 @@ button.yweeks { all: unset; box-sizing: border-box; padding: 15px 0 15px 12px; m
 .yaxis .ytick.big { width: 6px; }
 .yaxis .ytick.red { background: var(--zone); }
 .ycols { position: relative; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; height: var(--plot); display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 5px; align-items: end; }
-.yline { position: absolute; z-index: 1; left: -5px; right: -3px; height: 0; border-top: 1px solid var(--label); pointer-events: none; }
-.yline.half { left: 0; right: 0; border-top-color: rgb(233 224 208 / 0.08); }
 .ycol { all: unset; position: relative; height: 100%; cursor: pointer;
   background: linear-gradient(to top, rgb(139 83 51 / 0.14), rgb(139 83 51 / 0.34)) top / 100% 20% no-repeat,
     linear-gradient(var(--free), var(--free)) bottom / 100% 80% no-repeat; }
