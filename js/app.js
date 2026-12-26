@@ -780,7 +780,7 @@
           // one amount for all twelve: = puts it in each month, − and + take it away or add it; the months below, three across
           body += `<div class="field-head"><span class="lbl">${T('Each month')}</span>
               <button type="button" class="btn" data-act="sums" data-val="${ui.sums ? 'n' : 's'}" aria-pressed="${!!ui.sums}"><span class="ops">+×</span>${T('Sums')}</button></div>
-            <div class="field" style="margin-top:8px"><span class="lbl">${T('Put in, take away or add, in all 12')}</span><div class="field-row">
+            <div class="field" style="margin-top:12px"><span class="lbl">${T('Put in, take away or add, in all 12')}</span><div class="field-row">
               <div class="field" style="margin-top:0">${moneyWell(`data-bind="line-by" ${on}`, d.by, null, T('Amount'))}</div>
               ${roundBtn(`data-act="line-fill" ${on}`, 'equal', T('Put it in every month'), none)}
               ${roundBtn(`data-act="line-by" ${on} data-d="-1"`, 'minus', T('Take it away from every month'), off)}
