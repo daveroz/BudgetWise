@@ -138,7 +138,7 @@ checks each font comes out whole. Without the key the APK shows Jost, as the web
 ```sh
 python3 -m http.server 8080      # the web app at http://localhost:8080 (backups to a file; Drive is in the APK)
 npm test                         # the formulas and the translations
-python3 tools/app_icon.py month res android/app/src/main/res     # the app icon, from Nova's family
+python3 tools/app_icon.py budget res android/app/src/main/res     # the app icon, from Nova's family
 ```
 
 - `js/model.js`: the arithmetic; `js/store.js`: what is kept, and backups; `js/app.js`: the pages;

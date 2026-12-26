@@ -1,7 +1,7 @@
 """Nova's app icons: one family, drawn the way the driver display is drawn. On black, each app's one object in a
-single light grey line (#F2F2F2, 3.2 dp, square ends and square corners) and one part of it in the clay accent.
+single ecru line (#E9E0D0, 3.2 dp, square ends and square corners) and one part of it in burnt sienna (#8B5333).
 (A copy of Nova_Visuals' tools/app_icon.py, with Budgetwise's mark added.)
-Nothing else: no glass, no gradients, no glow, no second colour. (Until December 2026 a small bright point of light
+Nothing else: no glass, no gradients, no glow, no third colour. (Until December 2026 a small bright point of light
 sat on each mark, on a corner, a rim or a blip; it's gone, so the mark alone carries the icon.)
 
     python3 tools/app_icon.py <app> res <res-dir>             the adaptive icon's layers, the legacy icons and the
@@ -21,8 +21,8 @@ import sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-LINE = (0xF2, 0xF2, 0xF2)
-CLAY = (0xC1, 0x8B, 0x68)
+LINE = (0xE9, 0xE0, 0xD0)     # ecru
+SIENNA = (0x8B, 0x53, 0x33)   # burnt sienna
 BACK = (0x00, 0x00, 0x00)
 W = 3.2                    # the line, dp
 H = W / 2
@@ -95,40 +95,40 @@ def diamond(cx, cy, d):
     return [('poly', [(cx, cy - d), (cx + d, cy), (cx, cy + d), (cx - d, cy)])]
 
 
-# --- the family. Each: the line's shapes and the clay's.
+# --- the family. Each: the line's shapes and the sienna's.
 MARKS = {
-    # an upright travel case, its pull handle up and two square wheels; the clay line of the plan's total across it
+    # an upright travel case, its pull handle up and two square wheels; the sienna line of the plan's total across it
     'trip': dict(
         line=frame(40, 42, 68, 74) + line((48, 42), (48, 30), (60, 30), (60, 42))
         + [rect(42, 75.6, 47, 79.6), rect(61, 75.6, 66, 79.6)],
-        clay=[rect(46, 61, 62, 64.2)]),
-    # a weather radar: two range rings, the sweep in clay
+        sienna=[rect(46, 61, 62, 64.2)]),
+    # a weather radar: two range rings, the sweep in sienna
     'sab': dict(
         line=ring(54, 54, 23) + ring(54, 54, 11.5),
-        clay=spoke(54, 54, 23, -35)),
-    # a lab's flask, its lip at the mouth, with a lottery ball in clay inside: the draws, studied
+        sienna=spoke(54, 54, 23, -35)),
+    # a lab's flask, its lip at the mouth, with a lottery ball in sienna inside: the draws, studied
     # (until December 2026 a ball with a seven on it)
     'loto': dict(
         line=outline([(48, 30), (60, 30), (60, 46), (73.5, 75.5), (34.5, 75.5), (48, 46)]) + [rect(44, 28.4, 64, 31.6)],
-        clay=disc(54, 65, 7.5)),
-    # a rangefinder camera: body, lens, shutter button; the viewfinder lit in clay
+        sienna=disc(54, 65, 7.5)),
+    # a rangefinder camera: body, lens, shutter button; the viewfinder lit in sienna
     'fuji': dict(
         line=frame(31, 41, 77, 71) + ring(57, 57, 9.5) + line((63, 41), (63, 36), (71, 36), (71, 41)),
-        clay=[rect(35.5, 45.6, 45, 50.4)]),
-    # Worldly's widgets: three tiles, the fourth turned and in clay
+        sienna=[rect(35.5, 45.6, 45, 50.4)]),
+    # Worldly's widgets: three tiles, the fourth turned and in sienna
     'worldly': dict(
         line=frame(35.5, 35.5, 50.5, 50.5) + frame(35.5, 57.5, 50.5, 72.5) + frame(57.5, 57.5, 72.5, 72.5),
-        clay=diamond(65, 43, 9.2)),
-    # a wallet, its clasp pocket on the right, the snap a clay coin (until December 2026, as Monthwise: a calendar
+        sienna=diamond(65, 43, 9.2)),
+    # a wallet, its clasp pocket on the right, the snap a sienna coin (until December 2026, as Monthwise: a calendar
     # page, payday lit in clay). Centred by eye, not by its box: the body sits a dp left of the middle and the belt
     # sticks out 4 dp past it, so the wallet reads as centred
     'budget': dict(
         line=line((74, 46), (74, 37), (32, 37), (32, 73), (74, 73), (74, 64)) + frame(57, 46, 78, 64),
-        clay=disc(66, 55, 4.4)),
-    # a television on its stand, the chosen tile's line lit in clay
+        sienna=disc(66, 55, 4.4)),
+    # a television on its stand, the chosen tile's line lit in sienna
     'tv': dict(
         line=frame(32, 35, 76, 65) + line((54, 65), (54, 72)) + line((45, 72), (63, 72)),
-        clay=[rect(38, 56.4, 52, 59.6)]),
+        sienna=[rect(38, 56.4, 52, 59.6)]),
 }
 
 
@@ -171,7 +171,7 @@ def render(app, px, view=(0, 0, 108, 108), background=BACK, shape=None, mono=Fal
     if background is not None and not mono:
         rgb[:] = np.array(background, np.float32) / 255
         alpha[:] = 1
-    for colour, shapes in ((LINE, mark['line']), (CLAY, mark['clay'])):
+    for colour, shapes in ((LINE, mark['line']), (SIENNA, mark['sienna'])):
         c = down(_mask(shapes, n, view))
         col = np.array((255, 255, 255) if mono else colour, np.float32) / 255
         rgb = (col * c[..., None] + rgb * alpha[..., None] * (1 - c[..., None])) / np.maximum((c + alpha * (1 - c))[..., None], 1e-6)
@@ -195,7 +195,7 @@ def monochrome_xml(app):
     mark = MARKS[app]
     f = lambda v: f'{v:.2f}'.rstrip('0').rstrip('.')
     parts = []
-    for s in mark['line'] + mark['clay']:
+    for s in mark['line'] + mark['sienna']:
         if s[0] == 'rect':
             _, l, t, r, b = s
             parts.append(f'M{f(l)},{f(t)}H{f(r)}V{f(b)}H{f(l)}Z')
