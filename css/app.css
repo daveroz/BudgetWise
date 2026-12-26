@@ -411,7 +411,6 @@ button.free:focus-visible { outline: 1.5px solid var(--accent); outline-offset: 
 .ledger-row .fig { font-size: 16px; white-space: nowrap; }
 .ledger-row.total { border-top: 1px solid var(--edge); }
 .ledger-row.total .name { color: var(--ink); font-weight: 500; }
-.ledger-row.total .fig { font-size: 20px; } /* never smaller than the lines it adds up */
 .ledger-row .fig.short { color: var(--short); }
 
 /* a bill between payments: its share set aside, nothing to tick yet: its square dimmed */
@@ -476,10 +475,12 @@ button.yweeks { all: unset; box-sizing: border-box; padding: 15px 0 15px 12px; m
 .ymonths .on { color: var(--ink); font-weight: 700; }
 .ymonths .on::before { background: var(--ink); }
 
-/* a section's sum beside its title (what's left of the budgets, the bills to pay). A total is never smaller than any
-   figure it adds up: rows are 16 px and tiles at most 20, so it is 20 */
+/* a section's sum beside its title (what's left of the budgets, the bills to pay): the same size as the figures it adds
+   up, 16 px over rows */
 .sec-head .sec-sum { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; gap: 4px 8px; min-width: 0;
-  font: 500 20px/1 var(--fig); letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; }
+  font: 500 16px/1 var(--fig); letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; }
+/* over tiles, the tiles' size */
+.sec-head .sec-sum.tiles { font-size: clamp(16px, 5.1vw, 20px); }
 /* where the words after the figure don't fit beside the title (Spanish on a narrow phone) they drop under it */
 .sec-head .sec-sum small { font: 500 12px/1 var(--font); letter-spacing: 0; color: var(--label); }
 .sec-head .section i { display: inline-block; width: 8px; height: 8px; margin-right: 8px; vertical-align: 0; }
@@ -499,9 +500,9 @@ button.yweeks { all: unset; box-sizing: border-box; padding: 15px 0 15px 12px; m
 .tick .icon { width: 16px; height: 16px; }
 .row.paid .name, .row.paid .value { color: var(--label); text-decoration: line-through; text-decoration-color: var(--ring); }
 
-/* a total under a list: never smaller than the rows it adds up */
+/* a total under a list: the same size as the rows it adds up */
 .row.sum .name { font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; font-size: 12px; color: var(--soft); }
-.row.sum .value { font: 500 20px/1.2 var(--fig); }
+.row.sum .value { font: 500 16px/1.2 var(--fig); }
 
 /* the months of a line, two columns of wells */
 .mgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }

@@ -340,7 +340,7 @@
       </div>
       ${periods}
       ${free ? freeCard(bal, true) : ''}
-      <div class="sec-head"><h2 class="section">${T('Budgets')}</h2><span class="sec-sum">${num(sp.left)}<small>${T('left of {budget}', { budget: money(sp.budget) })}</small></span></div>
+      <div class="sec-head"><h2 class="section">${T('Budgets')}</h2><span class="sec-sum tiles">${num(sp.left)}<small>${T('left of {budget}', { budget: money(sp.budget) })}</small></span></div>
       <div class="tiles">${tiles}${add}</div>
       ${noPlan}
       <p class="hint">${T("A budget is the planner's amount for this month, unless you set your own for this period. Expenses you don't track are bills.")}</p>
