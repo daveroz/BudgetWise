@@ -120,13 +120,15 @@ h1, h2, p { margin: 0; }
 
 /* ------------------------------------------------------------------ buttons */
 /* a section's total wears the colour of its money (js/app.js tone), as its part of the chart does: navy to spend,
-   olive saved, chestnut owed, stone for funds, sand for what comes in, in words of ecru */
-.bal-sum, .sal-heads { --ink: var(--ecru); --short: var(--ecru); --edge: var(--track); --accent: var(--ecru); background: var(--card); color: var(--ink); }
-.tone-navy > :is(.bal-sum, .sal-heads) { --card: var(--navy-700); --press: var(--navy-800); --soft: var(--navy-200); --label: var(--navy-300); --track: var(--navy-600); }
-.tone-olive > :is(.bal-sum, .sal-heads) { --card: var(--olive-700); --press: var(--olive-800); --soft: var(--olive-200); --label: var(--olive-200); --track: var(--olive-600); }
-.tone-chestnut > :is(.bal-sum, .sal-heads) { --card: var(--chestnut-700); --press: var(--chestnut-800); --soft: var(--chestnut-200); --label: var(--chestnut-200); --track: var(--chestnut-600); }
-.tone-stone > :is(.bal-sum, .sal-heads) { --card: var(--stone-600); --press: var(--stone-700); --soft: var(--stone-200); --label: var(--stone-200); --track: var(--stone-500); }
-.tone-sand > :is(.bal-sum, .sal-heads) { --card: var(--sand-700); --press: var(--sand-800); --soft: var(--sand-200); --label: var(--sand-200); --track: var(--sand-600); }
+   olive saved, chestnut owed, stone for funds, sand for what comes in, in words of ecru. It is lit by one sweep from the
+   top right, the same shape for all (assets/glow, drawn by tools/glow.py); the words' side stays near black */
+.bal-sum, .sal-heads { --ink: var(--ecru); --short: var(--ecru); --edge: var(--track); --accent: var(--ecru); color: var(--ink);
+  background: var(--card) var(--glow) left top / max(100%, 349px) max(100%, 220px) no-repeat; }
+.tone-navy > :is(.bal-sum, .sal-heads) { --card: var(--navy-800); --glow: url('../assets/glow/navy.png'); --soft: var(--navy-200); --label: var(--navy-300); --track: var(--navy-600); }
+.tone-olive > :is(.bal-sum, .sal-heads) { --card: var(--olive-800); --glow: url('../assets/glow/olive.png'); --soft: var(--olive-200); --label: var(--olive-200); --track: var(--olive-600); }
+.tone-chestnut > :is(.bal-sum, .sal-heads) { --card: var(--chestnut-800); --glow: url('../assets/glow/chestnut.png'); --soft: var(--chestnut-200); --label: var(--chestnut-200); --track: var(--chestnut-600); }
+.tone-stone > :is(.bal-sum, .sal-heads) { --card: var(--stone-800); --glow: url('../assets/glow/stone.png'); --soft: var(--stone-200); --label: var(--stone-200); --track: var(--stone-500); }
+.tone-sand > :is(.bal-sum, .sal-heads) { --card: var(--sand-800); --glow: url('../assets/glow/sand.png'); --soft: var(--sand-200); --label: var(--sand-200); --track: var(--sand-600); }
 /* no frames: a button sits on the switch's ground, lighter while held; the one that does the thing is filled in burnt sienna.
    Round icon buttons are discs on the same ground; pressed, a light runs once round the edge (js/motion.js) */
 /* every button with words is a pill, the shape of the floating Add expense: its ends half its height round (22 at
@@ -410,7 +412,6 @@ button.tile.add .plus { width: 16px; height: 16px; }
 .line-chart text.halo { paint-order: stroke; stroke: var(--card); stroke-width: 4px; stroke-linejoin: round; }
 .line-chart .grid { stroke: var(--div); }
 .line-chart .axis { stroke: var(--tick); }
-.line-chart .area { fill: rgb(181 161 138 / 0.1); }
 .line-chart .run { fill: none; stroke: var(--sand-400); stroke-width: 2; stroke-linejoin: round; }
 .line-chart .ahead { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 2 3; }
 .line-chart .mark { stroke: var(--ring); stroke-dasharray: 2 3; }
@@ -462,12 +463,12 @@ button.seccap:focus-visible, button.yweeks:focus-visible { outline: 1.5px solid 
 /* the year as budget capacity: each column is its month's whole income, so with all of it assigned every column reaches
    the line; the chosen month stands out, the others stay dimmed behind it */
 .ychart { margin-top: var(--block); padding: 16px 14px 14px; background: var(--card); }
-/* each part graded down its own scale, from its colour at the top to two steps darker; the track below the line a
+/* each part graded down its own scale, from its colour at the top to four steps darker, the same light on every month; the track below the line a
    step up from the card, the zone above it rust */
 .ychart { --zone: var(--rust-400); --free: #1F1D1A; }
-.ychart .y-expense { background: linear-gradient(to top, var(--navy-700), var(--navy-500)); }
-.ychart .y-saving { background: linear-gradient(to top, var(--olive-700), var(--olive-400)); }
-.ychart .y-debt { background: linear-gradient(to top, var(--chestnut-700), var(--chestnut-500)); }
+.ychart .y-expense { background: linear-gradient(to top, var(--navy-800), var(--navy-600) 55%, var(--navy-400)); }
+.ychart .y-saving { background: linear-gradient(to top, var(--olive-800), var(--olive-600) 55%, var(--olive-400)); }
+.ychart .y-debt { background: linear-gradient(to top, var(--chestnut-800), var(--chestnut-600) 55%, var(--chestnut-400)); }
 .ykey { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font: 500 10px/1 var(--font); letter-spacing: 0.06em;
   text-transform: uppercase; color: var(--soft); }
 .ykey span { display: inline-flex; align-items: center; gap: 5px; }
@@ -492,7 +493,7 @@ button.yweeks { all: unset; box-sizing: border-box; padding: 15px 0 15px 12px; m
 .ycol { all: unset; position: relative; height: 100%; cursor: pointer;
   background: linear-gradient(to top, rgb(139 83 51 / 0.14), rgb(139 83 51 / 0.34)) top / 100% 20% no-repeat,
     linear-gradient(var(--free), var(--free)) bottom / 100% 80% no-repeat; }
-.ycol .ystack { opacity: 0.6; transition: opacity 0.2s; }
+.ycol .ystack { opacity: 0.72; transition: opacity 0.2s; }
 .ycol.on .ystack, .ycol:active .ystack { opacity: 1; transition-duration: 0s; }
 .ycol.on .ystack { transition-duration: 0.2s; }
 .ycol:focus-visible { outline: 1.5px solid var(--accent); outline-offset: 3px; }
@@ -582,17 +583,17 @@ button.yweeks { all: unset; box-sizing: border-box; padding: 15px 0 15px 12px; m
 .bal-sum .lbl { display: block; }
 .bal-fig { display: block; margin-top: 10px; font-size: 30px; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bal-note { display: block; margin-top: 8px; font: 400 13px/1.4 var(--font); color: var(--soft); }
-.bal-split.big { height: 6px; }
+.bal-split.big { height: 14px; }
 .bal-bar { padding: 16px; }
 .sw { display: inline-block; flex: none; width: 8px; height: 8px; margin-right: 7px; vertical-align: 0; }
 .sw.ring { background: none !important; box-shadow: inset 0 0 0 1.5px var(--tick); }
 .row .name .sw { margin-right: 10px; vertical-align: 1px; }
-.bal-prog { height: 6px; margin-top: 16px; background: var(--track); }
+.bal-prog { height: 10px; margin-top: 16px; background: var(--track); }
 .bal-prog span, .pot-track span { background: var(--c-aside); }
 .row.pot { padding-top: 14px; padding-bottom: 14px; }
 .row.pot .pot-top { display: flex; align-items: baseline; gap: 12px; }
 .row.pot .pot-top .name { flex: 1; min-width: 0; }
-.pot-track { height: 4px; margin-top: 10px; background: var(--track); }
+.pot-track { height: 8px; margin-top: 10px; background: var(--track); }
 .pot-foot { display: flex; justify-content: space-between; gap: 12px; margin-top: 7px; font: 400 12px/1.25 var(--font); color: var(--label); }
 
 /* the salary picked on the chart, on top of it: every salary's drawn in the same place and only the picked one seen,
@@ -600,10 +601,10 @@ button.yweeks { all: unset; box-sizing: border-box; padding: 15px 0 15px 12px; m
 .sal-heads { display: grid; }
 button.sal-head { all: unset; box-sizing: border-box; grid-area: 1 / 1; display: block; min-width: 0; padding: 16px; cursor: pointer; visibility: hidden; }
 button.sal-head.on { visibility: visible; }
-button.sal-head:active { background: var(--press); }
+button.sal-head:active { background: rgb(0 0 0 / 0.25); }
 button.sal-head:focus-visible { outline: 1.5px solid var(--accent); outline-offset: -2px; }
 .sal-head .lbl { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.sal-head .go { flex: none; width: 16px; height: 16px; color: var(--soft); }
+.sal-head .go { flex: none; width: 16px; height: 16px; color: var(--ink); }
 /* the salary over time, as a line: touch or drag along it to pick a salary */
 .sal { position: relative; padding: 20px 16px 18px; }
 .sal-chart { position: relative; }
