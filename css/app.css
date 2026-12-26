@@ -76,7 +76,8 @@ h1, h2, p { margin: 0; }
 .kicker, .lbl { font: 500 12px/1.2 var(--font); letter-spacing: 0.08em; text-transform: uppercase; color: var(--label); }
 .title { font: 700 34px/1 var(--font); letter-spacing: 0.02em; text-transform: uppercase; color: var(--ink); }
 .sub { font: 400 14px/1.35 var(--font); color: var(--soft); margin-top: 10px; }
-.section { font: 700 13px/1 var(--font); letter-spacing: 0.1em; text-transform: uppercase; color: var(--soft); }
+/* a section's title names a block, so it is medium, not bold: the page's title is the one bold heading */
+.section { font: 500 13px/1 var(--font); letter-spacing: 0.1em; text-transform: uppercase; color: var(--soft); }
 .hint { font: 400 13px/1.5 var(--font); color: var(--label); padding: 12px 2px 0; }
 .unit { font: 700 12px/1 var(--font); letter-spacing: 0.1em; text-transform: uppercase; color: var(--soft); }
 .fig { font-family: var(--fig); font-weight: 500; letter-spacing: -0.01em; line-height: 1; color: var(--ink); }
@@ -410,6 +411,7 @@ button.free:focus-visible { outline: 1.5px solid var(--accent); outline-offset: 
 .ledger-row .fig { font-size: 16px; white-space: nowrap; }
 .ledger-row.total { border-top: 1px solid var(--edge); }
 .ledger-row.total .name { color: var(--ink); font-weight: 500; }
+.ledger-row.total .fig { font-size: 20px; } /* never smaller than the lines it adds up */
 .ledger-row .fig.short { color: var(--short); }
 
 /* a bill between payments: its share set aside, nothing to tick yet: its square dimmed */
@@ -474,9 +476,12 @@ button.yweeks { all: unset; box-sizing: border-box; padding: 15px 0 15px 12px; m
 .ymonths .on { color: var(--ink); font-weight: 700; }
 .ymonths .on::before { background: var(--ink); }
 
-/* a section of the planner: its name, its total for the month and its share of income */
-.sec-head .sec-sum { display: flex; align-items: baseline; gap: 8px; font: 500 15px/1 var(--fig); color: var(--ink); white-space: nowrap; }
-.sec-head .sec-sum small { font: 500 12px/1 var(--font); color: var(--label); }
+/* a section's sum beside its title (what's left of the budgets, the bills to pay). A total is never smaller than any
+   figure it adds up: rows are 16 px and tiles at most 20, so it is 20 */
+.sec-head .sec-sum { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; gap: 4px 8px; min-width: 0;
+  font: 500 20px/1 var(--fig); letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; }
+/* where the words after the figure don't fit beside the title (Spanish on a narrow phone) they drop under it */
+.sec-head .sec-sum small { font: 500 12px/1 var(--font); letter-spacing: 0; color: var(--label); }
 .sec-head .section i { display: inline-block; width: 8px; height: 8px; margin-right: 8px; vertical-align: 0; }
 .row .value small { display: block; margin-top: 4px; font: 400 12px/1 var(--font); color: var(--label); text-align: right; }
 .row .name .tag { margin-left: 8px; vertical-align: 1px; }
@@ -494,9 +499,9 @@ button.yweeks { all: unset; box-sizing: border-box; padding: 15px 0 15px 12px; m
 .tick .icon { width: 16px; height: 16px; }
 .row.paid .name, .row.paid .value { color: var(--label); text-decoration: line-through; text-decoration-color: var(--ring); }
 
-/* a total under a list */
-.row.sum .name { font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; font-size: 12px; color: var(--soft); }
-.row.sum .value { font: 500 17px/1.2 var(--fig); }
+/* a total under a list: never smaller than the rows it adds up */
+.row.sum .name { font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; font-size: 12px; color: var(--soft); }
+.row.sum .value { font: 500 20px/1.2 var(--fig); }
 
 /* the months of a line, two columns of wells */
 .mgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
