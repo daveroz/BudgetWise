@@ -573,7 +573,7 @@ button.yweeks { all: unset; box-sizing: border-box; padding: 15px 0 15px 12px; m
 
 /* bars in parts, 2px apart */
 .bal-split { display: flex; gap: 2px; height: 6px; transform-origin: 0 50%; }
-.bal-split i { display: block; min-width: 2px; height: 100%; background: var(--c); }
+.bal-split i { display: block; min-width: 2px; height: 100%; background: var(--c); transform-origin: 0 50%; }
 /* lit from below as the year's columns are, dark toward its top, with a line of each part's colour along it */
 .bal-split.big i { background: linear-gradient(var(--line), var(--line)) top / 100% 1.5px no-repeat, linear-gradient(to top, var(--lit), var(--dark)); }
 .bal-split.empty { background: var(--edge); }
