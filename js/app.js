@@ -96,7 +96,7 @@
   /*
    * The charts' colour families, light to dark (the scales in css/app.css, steps 300 to 600): a group's lines, an account
    * kind's accounts and the funds take their colours from one, a step of it each, never a colour faded. All of them show
-   * on the cards' navy (2.5:1 and up); the steps past them (700 to 900) would sink into it, and the near-whites (100 and
+   * on the cards' black (2.5:1 and up); the steps past them (700 to 900) would sink into it, and the near-whites (100 and
    * 200) belong to the words. Rust has no family here: it is the accent, so it never stands for a kind of money.
    */
   const FAMILY = {
