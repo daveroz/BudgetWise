@@ -172,6 +172,14 @@
     'Connect Google Drive': 'Conectar Google Drive',
     "Google lets the app into Drive only once it's registered in Google Cloud, a one-time setup (see the README). Register it with these two, exactly:":
       'Google deja entrar a la app a Drive solo cuando está registrada en Google Cloud, algo que se hace una vez (mira el README). Regístrala con estos dos datos, tal cual:',
+    'Backups': 'Copias', 'Android only': 'Solo en Android', 'Save a backup file': 'Guardar un archivo de copia',
+    'Not connected': 'Sin conectar', 'Connect it once, then backups run on their own.': 'Conéctala una vez y las copias se hacen solas.',
+    'Last backup': 'Última copia', 'None yet': 'Ninguna aún', '{size} in your Google Drive': '{size} en tu Google Drive',
+    'Nothing backed up yet': 'Aún no se ha copiado nada', 'Back up': 'Copia automática', 'Network': 'Red',
+    'Restore from Google Drive': 'Restaurar de Google Drive', 'Signed in as {a}': 'Con la cuenta {a}',
+    'Signed in to Google Drive': 'Conectado a Google Drive',
+    'Off: it backs up only when you tap Back up now.': 'Nunca: solo copia cuando tocas Copiar ahora.',
+    "Wi-Fi only waits for Wi-Fi, so it won't use mobile data.": 'Solo Wi-Fi espera al Wi-Fi, así no usa datos móviles.',
     'Backups and payday': 'Copias y día de pago', 'Google Drive backup': 'Copia en Google Drive',
     'Like a chat app: a copy of everything goes to your own Google Drive, in a Budgetwise folder, as often as you choose. Android also keeps the app in its own phone backup.':
       'Como en una app de chat: una copia de todo va a tu propio Google Drive, en una carpeta Budgetwise, tan seguido como elijas. Android también guarda la app en la copia del teléfono.',

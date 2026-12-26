@@ -655,36 +655,49 @@
     if (st.lastError) return true;
     return !st.last || Date.now() - st.last > (DAYS[st.frequency] * 2 + 1) * 86400000;
   }
-  function renderSettings() {
-    const st = backupState(), s = settings();
-    let drive;
+  const upFirst = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+  /**
+   * The backups card on Settings: when the last backup went, as the card's one figure, with one Back up now under
+   * it; then rows, each a tap: how often and on which network (each opens its switch), a backup file saved or
+   * restored, Drive restored. Who is signed in, and Disconnect, sit quietly under the card. Until Drive is connected,
+   * Connect leads instead; in a browser, where Drive can't run, saving a backup file does.
+   */
+  function backupCard() {
+    const st = backupState();
+    const row = (act, name, value, attrs) => `<button class="row" data-act="${act}"${attrs || ''}><span class="words"><span class="name">${name}</span></span>${value ? `<span class="value soft">${value}</span>` : ''}${icon('chevron', { cls: 'chev' })}</button>`;
+    const top = (label, fig, say, warn, btn) => `<div class="drive-top"><span class="lbl">${label}</span><span class="drive-fig">${fig}</span>${say ? `<span class="drive-say${warn ? ' warn' : ''}">${say}</span>` : ''}<div class="actions">${btn}</div></div>`;
+    const saveRow = row('export', T('Save a backup file'), '', ' data-key="bk-export"'), fileRow = row('import', T('Restore from a file'), '', ' data-key="bk-import"');
     if (!st) {
-      drive = `<div class="status-row">${icon('lock', { cls: 'lead' })}<div class="words"><div class="name">${T('Google Drive')}</div><div class="detail">${T('Backups to Google Drive run in the Android app. Here, keep a backup file instead.')}</div></div></div>`;
-    } else {
-      const detail = st.busy ? T('Working…')
-        : !st.connected ? (st.lastError ? T("Couldn't connect: {e}", { e: esc(st.lastError) }) : T('Not connected. Connect it once, then backups run on their own.'))
-          : st.lastError ? `${T('Last try failed: {e}', { e: esc(st.lastError) })}`
-            : st.last ? T('Last backup {when} · {size}', { when: ago(st.last), size: kb(st.lastSize || 0) }) : T('No backup yet');
-      drive = `<div class="status-row">${icon(st.connected ? 'check' : 'download', { cls: 'lead' })}<div class="words"><div class="name">${st.connected && st.account ? esc(st.account) : T('Google Drive')}</div><div class="detail${st.lastError ? ' warn' : ''}">${detail}</div></div></div>
-        <div class="pad">
-          ${st.connected ? `${seg(FREQ.map(([v, l]) => ({ val: v, label: T(l) })), st.frequency, 'data-act="backup-freq"')}
-          ${seg([{ val: 'wifi', label: T('Wi-Fi only') }, { val: 'any', label: T('Any network') }], st.wifiOnly ? 'wifi' : 'any', 'data-act="backup-net"')}
-          <div class="actions"><button class="btn" data-act="backup-now"${st.busy ? ' disabled' : ''}>${icon('upload')}${T('Back up now')}</button><button class="btn" data-act="backup-restore"${st.busy ? ' disabled' : ''}>${icon('download')}${T('Restore')}</button></div>
-          <div class="actions"><button class="btn" data-act="backup-disconnect">${T('Disconnect')}</button></div>`
-          : `<div class="actions"><button class="btn lit" data-act="backup-connect"${st.busy ? ' disabled' : ''}>${T('Connect Google Drive')}</button></div>`}
-        </div>`;
-      if (st.setupNeeded) {
-        drive += `<div class="pad"><p class="dlg-text" style="margin:0 0 8px">${T("Google lets the app into Drive only once it's registered in Google Cloud, a one-time setup (see the README). Register it with these two, exactly:")}</p>
-          <div class="code-line">${esc(st.package || '')}</div><div class="code-line">SHA-1 ${esc(st.sha1 || '')}</div></div>`;
-      }
+      return `<div class="card">${top(T('Google Drive'), T('Android only'), T('Backups to Google Drive run in the Android app. Here, keep a backup file instead.'), false,
+        `<button class="btn lit" data-act="export">${icon('share')}${T('Save a backup')}</button>`)}${fileRow}</div>`;
     }
+    const off = st.busy ? ' disabled' : '';
+    const setup = st.setupNeeded ? `<div class="pad"><p class="dlg-text" style="margin:0 0 8px">${T("Google lets the app into Drive only once it's registered in Google Cloud, a one-time setup (see the README). Register it with these two, exactly:")}</p>
+          <div class="code-line">${esc(st.package || '')}</div><div class="code-line">SHA-1 ${esc(st.sha1 || '')}</div></div>` : '';
+    if (!st.connected) {
+      const say = st.busy ? T('Working…') : st.lastError ? T("Couldn't connect: {e}", { e: esc(st.lastError) }) : T('Connect it once, then backups run on their own.');
+      return `<div class="card">${top(T('Google Drive'), T('Not connected'), say, !st.busy && !!st.lastError,
+        `<button class="btn lit" data-act="backup-connect"${off}>${T('Connect Google Drive')}</button>`)}${setup}${saveRow}${fileRow}</div>`;
+    }
+    const often = FREQ.find(([v]) => v === st.frequency) || FREQ[0];
+    const say = st.busy ? T('Working…') : st.lastError ? T('Last try failed: {e}', { e: esc(st.lastError) })
+      : st.last ? T('{size} in your Google Drive', { size: kb(st.lastSize || 0) }) : T('Nothing backed up yet');
+    return `<div class="card">${top(T('Last backup'), st.last ? esc(upFirst(ago(st.last))) : T('None yet'), say, !st.busy && !!st.lastError,
+        `<button class="btn lit" data-act="backup-now"${off}>${icon('upload')}${T('Back up now')}</button>`)}${setup}
+        ${row('open', T('Back up'), T(often[1]), ' data-dlg="backup-often" data-key="bk-often"')}
+        ${row('open', T('Network'), st.wifiOnly ? T('Wi-Fi only') : T('Any network'), ' data-dlg="backup-network" data-key="bk-network"')}
+        ${saveRow}
+        ${row('backup-restore', T('Restore from Google Drive'), '', off + ' data-key="bk-restore"')}
+        ${fileRow}</div>
+      <div class="drive-who"><span>${st.account ? T('Signed in as {a}', { a: esc(st.account) }) : T('Signed in to Google Drive')}</span><button class="btn" data-act="backup-disconnect">${T('Disconnect')}</button></div>`;
+  }
+  function renderSettings() {
+    const s = settings();
     return `
       <div class="head"><div class="head-text"><span class="kicker">${T('Settings')}</span><h1 class="title">${T('Settings')}</h1><span class="sub">${T('Backups and payday')}</span></div>${backupBtn()}</div>
-      <div class="sec-head"><h2 class="section">${T('Google Drive backup')}</h2></div>
-      <div class="card">${drive}</div>
+      <div class="sec-head"><h2 class="section">${T('Backups')}</h2></div>
+      ${backupCard()}
       <p class="hint">${T('Like a chat app: a copy of everything goes to your own Google Drive, in a Budgetwise folder, as often as you choose. Android also keeps the app in its own phone backup.')}</p>
-      <div class="sec-head"><h2 class="section">${T('Backup file')}</h2></div>
-      <div class="card"><div class="pad" style="padding-top:16px"><div class="actions" style="margin-top:0"><button class="btn" data-act="export">${icon('share')}${T('Save a backup')}</button><button class="btn" data-act="import">${icon('download')}${T('Restore from a file')}</button></div></div></div>
       <p class="hint">${T('A backup holds every planner, budget, expense, account and salary. Restoring one replaces what is on this phone.')}</p>
       <div class="sec-head"><h2 class="section">${T('Payday')}</h2></div>
       <div class="card"><div class="stepper"><div class="words"><div class="name">${T('Day of the month')}</div><div class="detail">${T('The month runs from this day to the same day next month')}</div></div>
@@ -706,6 +719,15 @@
     switch (d.type) {
       case 'backup-failed':
         return { title: T("Couldn't back up"), sub: T('Google Drive'), body: `<p class="dlg-text">${esc(d.text)}</p><div class="actions"><button class="btn" data-act="quick-settings">${T('Backup settings')}</button>${closeBtn(T('OK'))}</div>` };
+      case 'backup-often': case 'backup-network': {
+        const st = backupState();
+        if (!st) return null;
+        const often = d.type === 'backup-often';
+        const sw = often ? seg(FREQ.map(([v, l]) => ({ val: v, label: T(l) })), st.frequency, 'data-act="backup-freq"')
+          : seg([{ val: 'wifi', label: T('Wi-Fi only') }, { val: 'any', label: T('Any network') }], st.wifiOnly ? 'wifi' : 'any', 'data-act="backup-net"');
+        const note = often ? T('Off: it backs up only when you tap Back up now.') : T("Wi-Fi only waits for Wi-Fi, so it won't use mobile data.");
+        return { title: often ? T('Back up') : T('Network'), sub: T('Google Drive'), body: `${sw}<p class="dnote">${note}</p><div class="actions">${closeBtn()}</div>` };
+      }
       case 'message':
         return { title: d.title, sub: d.sub || '', body: `<p class="dlg-text">${d.text}</p><div class="actions">${closeBtn(T('OK'))}</div>` };
       case 'confirm':

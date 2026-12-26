@@ -588,14 +588,22 @@ button.sal-head:focus-visible { outline: 1.5px solid var(--accent); outline-offs
 .dot-tab { position: absolute; top: 14px; margin-left: 16px; width: 6px; height: 6px; background: var(--accent); }
 .tabbar button { position: relative; }
 
-.status-row { display: flex; align-items: center; gap: 12px; padding: 14px 16px; }
-.status-row .lead { width: 22px; height: 22px; color: var(--soft); flex: none; }
-.status-row .words { flex: 1; min-width: 0; }
-.status-row .name { font: 400 16px/1.25 var(--font); color: var(--ink); }
-.status-row .detail { margin-top: 4px; font: 400 13px/1.4 var(--font); color: var(--soft); overflow-wrap: anywhere; }
-.status-row .detail.warn { color: var(--short); }
 .card .pad { padding: 0 16px 16px; }
 .card .pad .seg + .seg, .card .pad .seg + .actions, .card .pad .actions { margin-top: 10px; }
+/* the backups card on Settings: when the last backup went, as the card's one figure, one Back up now under it, then
+   rows to tap (how often, which network, a backup file, a restore); who is signed in, and Disconnect, under the card */
+.drive-top { padding: 16px 16px 20px; }
+.drive-top .lbl { display: block; }
+.drive-fig { display: block; margin-top: 12px; font: 500 34px/1.05 var(--fig); letter-spacing: -0.02em; color: var(--ink); }
+.drive-say { display: block; margin-top: 8px; font: 400 13px/1.4 var(--font); color: var(--soft); overflow-wrap: anywhere; }
+.drive-say.warn { color: var(--short); }
+.drive-top .actions { margin-top: 16px; }
+.drive-top + .row::before, .drive-top + .pad + .row::before { content: ''; position: absolute; top: 0; left: 16px; right: 16px; height: 1px; background: var(--div); }
+.row .value.soft { color: var(--soft); }
+.row:disabled { opacity: 0.35; cursor: default; }
+.drive-who { display: flex; align-items: center; gap: 12px; padding: 12px 2px 0; }
+.drive-who span { flex: 1; min-width: 0; font: 400 13px/1.4 var(--font); color: var(--label); overflow-wrap: anywhere; }
+.drive-who .btn { flex: none; }
 .code-line { font: 500 12px/1.5 ui-monospace, monospace; color: var(--soft); overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
 textarea.well { resize: vertical; min-height: 80px; }
 
