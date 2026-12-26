@@ -541,8 +541,10 @@
     ticks.forEach((v) => out.push(`<path class="grid" d="M${pl} ${f(Y(v))}H${W}"/><text x="${pl - 6}" y="${f(Y(v) + 3.5)}" text-anchor="end">${esc(compact(v))}</text>`));
     // drawn in from the left as the chart comes in (js/motion.js draw), each salary's dot popping in as the line reaches it
     const shown = past.length > 1, x0 = X(t0) - 3, x1 = X(t1) + 3, along = (x) => ((x - x0) / (x1 - x0)).toFixed(3);
+    // under the line, the light that is on the section's total (tools/glow.py)
+    if (shown) out.push('<defs><pattern id="sal-glow" width="1" height="1" viewBox="0 0 2 1" preserveAspectRatio="none"><image href="assets/glow/salary.png" width="2" height="1" preserveAspectRatio="none"/></pattern></defs>');
     out.push(`<g class="sweep"><rect class="box" x="${f(x0)}" y="-6" width="${f(x1 - x0)}" height="${H + 12}"/>`
-      + `${shown ? `<path class="area" d="${path(past)}L${f(X(past[past.length - 1][0]))} ${H}L${f(X(t0))} ${H}Z"/><path class="run" d="${path(past)}"/>` : ''}`
+      + `${shown ? `<path class="area" fill="url(#sal-glow)" d="${path(past)}L${f(X(past[past.length - 1][0]))} ${H}L${f(X(t0))} ${H}Z"/><path class="run" d="${path(past)}"/>` : ''}`
       + `${ahead.length > 1 ? `<path class="ahead" d="${path(ahead)}"/>` : ''}</g>`);
     if (later.length) out.push(`<path class="mark" d="M${f(X(tm))} 0V${H}"/>`);
     out.push(`<path class="axis" d="M${pl} ${H}H${W}"/>`);

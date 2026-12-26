@@ -12,6 +12,9 @@ charts' black, and a switch's chosen cell a warm grey (`#4A463E`). Burnt sienna 
 its lighter step, clay, draws lines and words on black (how far the pay period has run, whatever runs short). It is
 never a kind of money.
 
+A section's total is lit by one sweep of light from the top right, fading to near black behind the words: the same
+shape for every kind of money, only its colours change. `tools/glow.py` draws it from the scales (`assets/glow/`).
+
 Each kind of money has one family, in the charts and on its section's total: sand for income, navy for expenses and the
 money to spend from, olive for savings, chestnut for debt, stone for funds. Each line, account or fund is a step of its
 family; with more of them than the family has colours, they take colours in between (`FAMILY` in `js/app.js`). Charts
