@@ -98,8 +98,10 @@ h1, h2, p { margin: 0; }
 /* ------------------------------------------------------------------ buttons */
 /* no frames: a button sits on the switch's ground, lighter while held; the one that does the thing is filled in ink.
    Round icon buttons are discs on the same ground; pressed, a light runs once round the edge (js/motion.js) */
+/* every button with words is a pill, the shape of the floating Add expense: its ends half its height round (22 at
+   44). Only the shape: its ground, its ink and its type are its own. Switches, strips, tiles and boxes stay square */
 .btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; padding: 0 18px;
-  border: 0; border-radius: 0; background: var(--ground); color: var(--ink);
+  border: 0; border-radius: 22px; background: var(--ground); color: var(--ink);
   font: 700 12px/1 var(--font); letter-spacing: 0.1em; text-transform: uppercase; transition: background-color 360ms ease; }
 .btn:active { background: var(--chosen); transition: none; }
 .btn.lit { background: var(--ink); color: #000; }

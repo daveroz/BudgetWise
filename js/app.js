@@ -1031,7 +1031,7 @@
       MO.wipe($('#dlg-title', layer), 40, 520);
       const parts = $$('#dlg-body > *', layer);
       MO.cascade(parts, 90, Math.min(50, 300 / Math.max(1, parts.length)), 380);
-      MO.spread($('#dlg-body .actions .btn.lit', layer), 320, 420, 0);
+      MO.spread($('#dlg-body .actions .btn.lit', layer), 320, 420); // a pill: from a dot, as the floating one
       const first = c.focus && $(c.focus, layer);
       requestAnimationFrame(() => (first || box).focus({ preventScroll: true }));
     }
