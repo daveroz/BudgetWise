@@ -94,13 +94,13 @@
   const groupOne = { income: 'income', expense: 'expense', saving: 'saving', debt: 'debt' };
   const groupAdd = { income: 'Add income', expense: 'Add expense', saving: 'Add saving', debt: 'Add debt' };
   /*
-   * The charts' colour families, light to dark (the scales in css/app.css, steps 300 to 600; sand from 200): a group's lines, an account
+   * The charts' colour families, light to dark (the scales in css/app.css, steps 300 to 600; sand from 400, as its paler steps read as ecru): a group's lines, an account
    * kind's accounts and the funds take their colours from one, a step of it each, never a colour faded. All of them show
    * on the cards' black (2.5:1 and up); the steps past them (700 to 900) would sink into it, and the near-whites (100 and
    * 200) belong to the words. Rust has no family here: it is the accent, so it never stands for a kind of money.
    */
   const FAMILY = {
-    sand: ['#D6C3A5', '#B5A18A', '#8D7A61', '#6F5D44'], // income
+    sand: ['#B5A18A', '#8D7A61', '#6F5D44'], // income
     navy: ['#AAB9CD', '#8E9DB2', '#718096', '#45566D'], // expenses, and the money to spend from
     olive: ['#BCB8A0', '#AAA58C', '#89836B', '#625A49'], // savings
     chestnut: ['#CFAFAB', '#B9908C', '#9E6F6B', '#795652'], // debt
@@ -675,20 +675,20 @@
     const st = backupState(), row = tapRow, head = (state) => secHead(T('Backups'), state);
     const saveRow = row('export', T('Save a backup file'), '', ' data-key="bk-export"'), fileRow = row('import', T('Restore from a file'), '', ' data-key="bk-import"');
     if (!st) {
-      return `${head('')}<div class="card lead">${cardNote(T('Backups to Google Drive run in the Android app. Here, keep a backup file instead.'))}${saveRow}${fileRow}</div>`;
+      return `${head('')}<div class="card">${cardNote(T('Backups to Google Drive run in the Android app. Here, keep a backup file instead.'))}${saveRow}${fileRow}</div>`;
     }
     const off = st.busy ? ' disabled' : '';
     const setup = st.setupNeeded ? `<div class="pad"><p class="dlg-text" style="margin:0 0 8px">${T("Google lets the app into Drive only once it's registered in Google Cloud, a one-time setup (see the README). Register it with these two, exactly:")}</p>
           <div class="code-line">${esc(st.package || '')}</div><div class="code-line">SHA-1 ${esc(st.sha1 || '')}</div></div>` : '';
     if (!st.connected) {
       const say = st.busy ? T('Working…') : st.lastError ? T("Couldn't connect: {e}", { e: esc(st.lastError) }) : T('Connect it once, then backups run on their own.');
-      return `${head(T('Not connected'))}<div class="card lead">${cardNote(say, !st.busy && !!st.lastError,
+      return `${head(T('Not connected'))}<div class="card">${cardNote(say, !st.busy && !!st.lastError,
         `<button class="btn lit" data-act="backup-connect"${off}>${T('Connect Google Drive')}</button>`)}${setup}${saveRow}${fileRow}</div>`;
     }
     const often = FREQ.find(([v]) => v === st.frequency) || FREQ[0];
     const say = st.busy ? T('Working…') : st.lastError ? T('Last try failed: {e}', { e: esc(st.lastError) })
       : st.last ? T('{size} in your Google Drive', { size: kb(st.lastSize || 0) }) : T('Nothing backed up yet');
-    return `${head(st.last ? esc(upFirst(ago(st.last))) : T('None yet'))}<div class="card lead">${cardNote(say, !st.busy && !!st.lastError)}${setup}
+    return `${head(st.last ? esc(upFirst(ago(st.last))) : T('None yet'))}<div class="card">${cardNote(say, !st.busy && !!st.lastError)}${setup}
         ${row('open', T('Automatic backups'), T(often[1]), ' data-dlg="backup-auto" data-key="bk-auto"', st.wifiOnly ? T('Wi-Fi only') : T('Any network'))}
         ${saveRow}
         ${row('open', T('Restore'), '', off + ' data-dlg="restore-from" data-key="bk-restore"')}</div>

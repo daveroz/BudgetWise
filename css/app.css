@@ -21,8 +21,8 @@
   /*
    * 60 / 30 / 10. 60: the ground, a black page, its cards and buttons a step or two up from it: ecru let down into black, so
    * they stay warm and read as one black field.
-   * 30: ecru, the other end of the scale in lightness: the words and figures, the tab bar, the
-   * card a page leads with, and the one money colour of the open section's total. The charts stay on black.
+   * 30: ecru, the other end of the scale in lightness, for words and figures only, never a fill; and the one money
+   * colour of the open section's total. The tab bar and every other card are the charts' black.
    * 10: rust: the chosen cell of a strip, the one filled button, what runs short. Rust is never a kind of money, so in a
    * chart it always means "look here". Only money has more colours, in the charts and on its total (js/app.js FAMILY, the same scales).
    */
@@ -44,7 +44,7 @@
   --ecru: #E9E0D0;
   /* 60: the ground. No frames: what can be tapped sits a step up, a box to type in one more, what's chosen or held
      lighter still */
-  --bg: #000000; --card: #12110F; --ground: #1B1A17; --raised: #22201D; --well-on: #2B2925; --chosen: #36332D; --press: #1B1A17;
+  --bg: #000000; --card: #12110F; --ground: #1B1A17; --raised: #22201D; --well-on: #2B2925; --chosen: #36332D; --picked: #4A463E; --press: #1B1A17;
   --div: #2A2824; --edge: #3A3731; --track: #3A3731; --ring: #5C574E;
   /* 30: ecru, and the quieter steps of it for the smaller words */
   --ink: var(--ecru); --soft: #BDB6A9; --label: #9C958A; --tick: #7F796F;
@@ -89,7 +89,7 @@ h1, h2, p { margin: 0; }
   background: linear-gradient(180deg, transparent, var(--bg) 40px); }
 /* the light that opens along the top when the page changes (js/motion.js) */
 .nav-sweep { position: fixed; left: 0; right: 0; top: 0; height: 1px; z-index: 8; opacity: 0; pointer-events: none;
-  background: linear-gradient(90deg, rgb(233 224 208 / 0), var(--ecru) 35%, var(--ecru) 65%, rgb(233 224 208 / 0)); }
+  background: linear-gradient(90deg, rgb(193 139 104 / 0), var(--accent) 35%, var(--accent) 65%, rgb(193 139 104 / 0)); }
 
 @media (min-width: 720px) {
   .shell, .tabbar, .page-shade, .page-fade, #pill-slot, .layer { zoom: 1.18; }
@@ -119,20 +119,15 @@ h1, h2, p { margin: 0; }
 .head .kicker .icon { width: 12px; height: 12px; vertical-align: -1px; margin-left: 5px; color: var(--label); }
 
 /* ------------------------------------------------------------------ buttons */
-/* the card a page leads with, on ecru: what is free on Spending, the backups in Settings. The same names, turned over, so everything in it follows. Never a chart: those
-   stay on the card's black */
-#page-spending .free, .card.lead { --card: var(--ecru); --press: #DDD2BE; --ink: #12110F; --soft: #4A463E; --label: #5F5A50; --tick: #7B7569; --div: #D3C8B4;
-  --edge: #C6BAA4; --track: #CFC3AE; --ring: #A79C8A; --c-aside: var(--olive-600);
-  --ground: #D9CEBA; --raised: #D9CEBA; --chosen: #CFC3AE; --on-light: var(--ecru); --accent: var(--rust-600); --short: var(--rust-600); background: var(--card); color: var(--ink); }
 /* a section's total wears the colour of its money (js/app.js tone), as its part of the chart does: navy to spend,
-   olive saved, chestnut owed, stone for funds, in words of ecru; sand for what comes in, the one light one */
-.bal-sum, .sal-heads { --ink: var(--ecru); --short: var(--ecru); --edge: var(--track); --accent: var(--ecru); --c-aside: var(--ecru); background: var(--card); color: var(--ink); }
+   olive saved, chestnut owed, stone for funds, sand for what comes in, in words of ecru */
+.bal-sum, .sal-heads { --ink: var(--ecru); --short: var(--ecru); --edge: var(--track); --accent: var(--ecru); background: var(--card); color: var(--ink); }
 .tone-navy > :is(.bal-sum, .sal-heads) { --card: var(--navy-700); --press: var(--navy-800); --soft: var(--navy-200); --label: var(--navy-300); --track: var(--navy-600); }
 .tone-olive > :is(.bal-sum, .sal-heads) { --card: var(--olive-700); --press: var(--olive-800); --soft: var(--olive-200); --label: var(--olive-200); --track: var(--olive-600); }
 .tone-chestnut > :is(.bal-sum, .sal-heads) { --card: var(--chestnut-700); --press: var(--chestnut-800); --soft: var(--chestnut-200); --label: var(--chestnut-200); --track: var(--chestnut-600); }
 .tone-stone > :is(.bal-sum, .sal-heads) { --card: var(--stone-600); --press: var(--stone-700); --soft: var(--stone-200); --label: var(--stone-200); --track: var(--stone-500); }
-.tone-sand > :is(.bal-sum, .sal-heads) { --card: var(--sand-200); --press: var(--sand-300); --ink: #12110F; --soft: #3B352B; --label: var(--sand-700); --short: var(--rust-700); --accent: var(--rust-700); --track: var(--sand-400); }
-/* no frames: a button sits on the switch's ground, lighter while held; the one that does the thing is filled in ink.
+.tone-sand > :is(.bal-sum, .sal-heads) { --card: var(--sand-700); --press: var(--sand-800); --soft: var(--sand-200); --label: var(--sand-200); --track: var(--sand-600); }
+/* no frames: a button sits on the switch's ground, lighter while held; the one that does the thing is filled in burnt sienna.
    Round icon buttons are discs on the same ground; pressed, a light runs once round the edge (js/motion.js) */
 /* every button with words is a pill, the shape of the floating Add expense: its ends half its height round (22 at
    44). Only the shape: its ground, its ink and its type are its own. Switches, strips, tiles and boxes stay square */
@@ -140,12 +135,12 @@ h1, h2, p { margin: 0; }
   border: 0; border-radius: 22px; background: var(--ground); color: var(--ink);
   font: 700 12px/1 var(--font); letter-spacing: 0.1em; text-transform: uppercase; transition: background-color 360ms ease; }
 .btn:active { background: var(--chosen); transition: none; }
-.btn.lit { background: var(--ink); color: var(--on-light); }
-.btn.lit:active { background: var(--soft); }
+.btn.lit { background: var(--fill); color: var(--on-accent); }
+.btn.lit:active { background: var(--rust-700); }
 .btn .icon { width: 17px; height: 17px; }
 .btn.round { width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%; flex: none; }
 .btn.round::after { content: ''; position: absolute; inset: 0; border-radius: 50%; opacity: 0; pointer-events: none;
-  background: conic-gradient(rgb(233 224 208 / 0) 0deg, rgb(233 224 208 / 0.95) 50deg, var(--accent) 70deg, rgb(233 224 208 / 0) 110deg);
+  background: conic-gradient(rgb(193 139 104 / 0) 0deg, var(--accent) 60deg, rgb(193 139 104 / 0) 110deg);
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
           mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px)); }
 .btn.round .icon { width: 16px; height: 16px; }
@@ -167,13 +162,13 @@ h1, h2, p { margin: 0; }
 @keyframes turn { to { transform: rotate(360deg); } }
 
 /* ------------------------------------------------------------------ the switch, after the car's mode selector */
-/* every cell on one ground, no edges: only the chosen one lighter, in ecru, its word dark at the same weight (the change
+/* every cell on one ground, no edges: only the chosen one lighter, its word in ecru at the same weight (the change
    fades from the old cell to the new); tap a word or swipe across */
 .seg { position: relative; display: flex; height: 44px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .seg button { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 0 6px; border: 0;
   background: var(--ground); color: var(--label); font: 500 12px/1.15 var(--font); letter-spacing: 0.1em; text-transform: uppercase;
   transition: color 480ms ease, background-color 360ms ease; }
-.seg button[aria-pressed='true'] { color: var(--on-light); background: var(--ink); }
+.seg button[aria-pressed='true'] { color: var(--ink); background: var(--picked); }
 .seg button .icon { width: 16px; height: 16px; }
 .seg button:focus-visible { outline-offset: -3px; }
 
@@ -188,7 +183,7 @@ h1, h2, p { margin: 0; }
   font: 500 12px/1 var(--font); letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap;
   transition: color 480ms ease, background-color 360ms ease; }
 .chip.on { color: var(--on-accent); background: var(--fill); }
-.chip.on .now { background: var(--on-accent); }
+.chip.on .now { background: var(--rust-200); }
 .chip-name { display: inline-block; vertical-align: middle; max-width: 160px; overflow: hidden; text-overflow: ellipsis; padding: 0.3em 0; margin: -0.3em 0; }
 .chip:focus-visible { outline-offset: -3px; }
 
@@ -356,14 +351,14 @@ button.st-explain:focus-visible { outline: 1.5px solid var(--accent); outline-of
 
 /* ------------------------------------------------------------------ the tab bar: icons and names; a light glides between */
 .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; height: calc(var(--tabbar) + var(--inset-bottom)); padding: 0 max(0px, env(safe-area-inset-right)) var(--inset-bottom) max(0px, env(safe-area-inset-left));
-  background: var(--ecru); }
+  background: var(--card); }
 .tabbar-inner { position: relative; display: flex; width: 100%; max-width: 560px; height: var(--tabbar); margin: 0 auto; }
 .tabbar button { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border: 0; background: none;
-  color: #5F5A50; font: 500 10px/1 var(--font); letter-spacing: 0.1em; text-transform: uppercase; transition: color 420ms ease; }
+  color: var(--label); font: 500 10px/1 var(--font); letter-spacing: 0.1em; text-transform: uppercase; transition: color 420ms ease; }
 .tabbar button .icon { width: 22px; height: 22px; }
-.tabbar button[aria-selected='true'] { color: var(--rust-600); font-weight: 700; }
+.tabbar button[aria-selected='true'] { color: var(--accent); font-weight: 700; }
 .tabbar .glide { position: absolute; top: -1px; left: 0; width: 25%; height: 2px; opacity: 0; pointer-events: none;
-  background: linear-gradient(90deg, rgb(139 83 51 / 0), var(--fill) 30%, var(--fill) 70%, rgb(139 83 51 / 0)); }
+  background: linear-gradient(90deg, rgb(193 139 104 / 0), var(--accent) 30%, var(--accent) 70%, rgb(193 139 104 / 0)); }
 
 @media (prefers-reduced-motion: reduce) {
   .btn, .well, .tick, .band, .seg button, .chip, .bar span, .band-track span, .tabbar button { transition: none; }
@@ -415,13 +410,13 @@ button.tile.add .plus { width: 16px; height: 16px; }
 .line-chart text.halo { paint-order: stroke; stroke: var(--card); stroke-width: 4px; stroke-linejoin: round; }
 .line-chart .grid { stroke: var(--div); }
 .line-chart .axis { stroke: var(--tick); }
-.line-chart .area { fill: rgb(233 224 208 / 0.08); }
-.line-chart .run { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.line-chart .area { fill: rgb(181 161 138 / 0.1); }
+.line-chart .run { fill: none; stroke: var(--sand-400); stroke-width: 2; stroke-linejoin: round; }
 .line-chart .ahead { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 2 3; }
 .line-chart .mark { stroke: var(--ring); stroke-dasharray: 2 3; }
-.line-chart .dot { fill: var(--ink); stroke: var(--card); stroke-width: 2; }
+.line-chart .dot { fill: var(--sand-400); stroke: var(--card); stroke-width: 2; }
 .line-chart .dot.est { fill: var(--accent); }
-.line-chart .pt { fill: var(--soft); }
+.line-chart .pt { fill: var(--sand-500); }
 .line-chart .pt.est { fill: var(--card); stroke: var(--accent); stroke-width: 1.5; }
 /* what draws itself in (js/motion.js draw): the box that spans it, and the dots that pop from their own centres */
 .line-chart .box { fill: none; }
@@ -429,7 +424,7 @@ button.tile.add .plus { width: 16px; height: 16px; }
 .line-key { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 14px; font: 400 12px/1.2 var(--font); color: var(--soft); }
 .line-key span { display: inline-flex; align-items: center; gap: 7px; }
 .line-key i { display: block; flex: none; width: 16px; }
-.line-key .k-run { height: 2px; background: var(--ink); }
+.line-key .k-run { height: 2px; background: var(--sand-400); }
 .line-key .k-ahead { border-top: 1.5px dotted var(--accent); }
 
 /* free to use until payday, the main reading on Balance and Spending: the figure and a line on what it means */
@@ -512,7 +507,7 @@ button.yweeks { all: unset; box-sizing: border-box; padding: 15px 0 15px 12px; m
 .ymonths span { display: flex; flex-direction: column; align-items: center; gap: 4px; white-space: nowrap; }
 .ymonths span::before { content: ''; display: block; width: 1px; height: 5px; background: var(--ring); }
 .ymonths .on { color: var(--ink); font-weight: 700; }
-.ymonths .on::before { background: var(--ink); }
+.ymonths .on::before { background: var(--accent); }
 
 /* a section's sum beside its title (what's left of the budgets, the bills to pay): 16 px, the size of a row's figure, in
    every section */
@@ -525,15 +520,15 @@ button.yweeks { all: unset; box-sizing: border-box; padding: 15px 0 15px 12px; m
 .row .name .tag { margin-left: 8px; vertical-align: 1px; }
 .tag { display: inline-block; font: 500 9px/1 var(--font); letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 6px 2px; background: var(--chosen); color: var(--soft); }
 
-/* budgets: a thin track under each one, filling as it is spent; rust past the budget */
+/* budgets: a thin track under each one, filling in the expenses' navy as it is spent; rust past the budget */
 .track { margin-top: 8px; height: 3px; background: var(--edge); display: flex; }
-.track span { display: block; height: 100%; background: var(--soft); transform-origin: 0 50%; }
+.track span { display: block; height: 100%; background: var(--navy-400); transform-origin: 0 50%; }
 .track.over span { background: var(--short); }
 .row .value.over { color: var(--short); }
 
 /* bills to tick off as they are paid: an empty square on the chosen grey, filled when paid */
 .tick { flex: none; width: 22px; height: 22px; background: var(--chosen); display: grid; place-items: center; color: var(--on-light); transition: background-color 360ms ease; }
-.tick.on { background: var(--soft); }
+.tick.on { background: var(--ok); }
 .tick .icon { width: 16px; height: 16px; }
 .row.paid .name, .row.paid .value { color: var(--label); text-decoration: line-through; text-decoration-color: var(--ring); }
 
