@@ -108,6 +108,7 @@ const state = () => ({
   spending: {
     tracked: ['Bus', 'Lunch'],
     periods: {
+      '2026-10': { paid: { Rent: true, 'Pass spent': true } },
       '2026-11': {
         budgets: { Lunch: 300000 },
         entries: [
@@ -187,6 +188,44 @@ test("the next pay period counts in what is free while its pay has come early, u
   const later = M.computeBalance(st, new Date(2026, 11, 28));
   assert.strictEqual(later.spending.key, '2026-12');
   assert.strictEqual(later.next, null);
+});
+
+test("the last pay period's bills not yet ticked off still count, its budgets and its set-aside shares don't", () => {
+  const st = state(), day = new Date(2026, 11, 9); // November's period runs; October's is the one before
+  const all = M.computeBalance(st, day);
+  assert.strictEqual(all.prev, null);
+  assert.strictEqual(all.prevKey, '2026-10');
+  delete st.spending.periods['2026-10'].paid.Rent; // October's rent, paid after its period ended
+  const late = M.computeBalance(st, day);
+  assert.deepStrictEqual(late.prev.bills.map((x) => [x.name, x.amount]), [['Rent', 2000000]]);
+  assert.strictEqual(late.prev.unpaid, 2000000);
+  assert.strictEqual(late.free, all.free - 2000000);
+  assert.strictEqual(late.setAside, all.setAside + 2000000);
+  // and across the new year: on 9 January, December's period runs and November's is the one before
+  st.plans.push({ ...plan(), id: 'p27', year: 2027 });
+  st.spending.periods['2026-11'].paid['Pass spent'] = true;
+  assert.strictEqual(M.computeBalance(st, new Date(2027, 0, 9)).prev, null);
+  delete st.spending.periods['2026-11'].paid.Rent;
+  assert.strictEqual(M.computeBalance(st, new Date(2027, 0, 9)).prev.unpaid, 2000000);
+  // a bimonthly share set aside in the period before is part of this period's bill, so it counts once
+  const water = { id: 'w', group: 'expense', name: 'Water', kind: 'fixed', v: new Array(12).fill(100000), every: 2, due: 0 };
+  const ws = { settings: S, plans: [{ id: 'p', year: 2026, lines: [water] }], spending: { tracked: [], periods: {} }, balance: { accounts: [], pots: [], funds: [], salaries: [] } };
+  const nov = M.computeBalance(ws, new Date(2026, 11, 9));
+  assert.strictEqual(nov.prev, null); // October only set its share aside
+  assert.strictEqual(nov.needs, 200000); // November's bill: October's share and its own
+  // November's bill not ticked by December's period: still owed, beside December's share set aside for January
+  const dec = M.computeBalance(ws, new Date(2026, 11, 28));
+  assert.strictEqual(dec.prev.unpaid, 200000);
+  assert.strictEqual(dec.needs, 200000 + 100000);
+});
+
+test('a bill paid every 3 months holds every share since the last payment', () => {
+  const water = { id: 'w', group: 'expense', name: 'Water', kind: 'fixed', v: new Array(12).fill(100000), every: 3, due: 0 }; // paid Jan, Apr, Jul, Oct
+  const st = { settings: S, plans: [{ id: 'p', year: 2026, lines: [water] }], spending: { tracked: [], periods: {} }, balance: {} };
+  const bill = (key) => M.computeSpending(st, key).bills[0];
+  assert.deepStrictEqual([bill('2026-11').due, bill('2026-11').amount, bill('2026-11').months], [false, 100000, [10]]);
+  assert.deepStrictEqual([bill('2026-12').due, bill('2026-12').amount, bill('2026-12').months, bill('2026-12').next], [false, 200000, [10, 11], 0]);
+  assert.strictEqual(M.computeSpending(st, '2026-12').aside, 200000);
 });
 
 test('salaries in order, each estimate worked out from the one before', () => {

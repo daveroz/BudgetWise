@@ -99,6 +99,12 @@
     'Type a sum and only its total is kept: 1200000+350000 keeps 1,550,000. Switch to Sums for a keyboard with + and ×.':
       'Escribe una suma y solo se guarda su total: 1200000+350000 guarda 1.550.000. Cambia a Sumas para un teclado con + y ×.',
     "{m}'s budgets and bills count too.": 'Cuentan también los presupuestos y facturas de {m}.',
+    "{m}'s unpaid bills count too.": 'Cuentan también las facturas sin pagar de {m}.',
+    'Still to pay from {m}': 'Por pagar de {m}',
+    "{m}'s bills count until they're ticked off: pick {m} on Spending to tick them.":
+      'Las facturas de {m} cuentan hasta que las marques: elige {m} en Gastos para marcarlas.',
+    'Tick a bill once it is paid: until then it still counts in what is free to use.':
+      'Marca una factura cuando la pagues: hasta entonces sigue contando en lo libre para usar.',
     'Only {m}': 'Solo {m}', 'With {m}': 'Con {m}',
     "Paid early? Count {m}'s budgets and bills too, so the early pay doesn't show as free. On its payday, {d}, it goes back to one pay period.":
       '¿Te pagaron antes? Cuenta también los presupuestos y facturas de {m}, para que el pago adelantado no se vea como libre. En su día de pago, el {d}, vuelve a un solo periodo.',

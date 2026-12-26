@@ -300,15 +300,14 @@
 
   // ---------------------------------------------------------------- spending
   function periodChoices() {
-    const keys = new Set(Object.keys(S.spending.periods).filter((k) => (S.spending.periods[k].entries || []).length));
-    // the pay period running now, the two before it (for an expense written down late) and the next one (for a payday
-    // that comes early, as December's does: its budgets and bills to start on while this period's are still open)
+    // three pay periods: the one before this one (its bills still count until they are ticked off, and an expense may be
+    // written down late), the one running now, and the next one (for a payday that comes early, as December's does:
+    // its budgets and bills to start on while this period's are still open). Older ones stay in the data, unshown.
     const n = nowPeriod();
-    for (let i = -1; i < 3; i++) { const d = new Date(n.year, n.month - i, 1); keys.add(M.periodKey(d.getFullYear(), d.getMonth())); }
-    if (ui.periodKey) keys.add(ui.periodKey);
-    return Array.from(keys).sort().slice(-12);
+    return [1, 0, -1].map((i) => { const d = new Date(n.year, n.month - i, 1); return M.periodKey(d.getFullYear(), d.getMonth()); });
   }
   function renderSpending() {
+    if (ui.periodKey && !periodChoices().includes(ui.periodKey)) ui.periodKey = null; // a period that has since moved out of the three
     const key = ui.periodKey || nowKey(), sp = M.computeSpending(S.data, key), isNow = key === nowKey(), ahead = key > nowKey();
     const per = sp.period;
     // free to use: on the pay period running now, and on the next one while the switch counts it (its pay came early)
@@ -327,7 +326,7 @@
     const add = `<button class="tile add" data-act="open" data-dlg="track" data-key="env-add">${icon('plus', { cls: 'plus' })}<span>${T('Track another expense')}</span></button>`;
     // the period's other expenses, ticked off here once paid
     const bills = sp.bills.length ? `<div class="sec-head"><h2 class="section">${T('Bills to pay')}</h2><span class="sec-sum">${num(sp.unpaid)}</span></div>
-      <div class="card list">${billRows(sp)}</div><p class="hint">${T('Tick a bill once it is paid.')}</p>` : '';
+      <div class="card list">${billRows(sp)}</div><p class="hint">${key < nowKey() ? T('Tick a bill once it is paid: until then it still counts in what is free to use.') : T('Tick a bill once it is paid.')}</p>` : '';
     const noPlan = !sp.plan ? `<p class="hint">${T('There is no {y} planner yet, so budgets start at nothing. Add one on the Planner page.', { y: per.year })}</p>` : '';
     return `
       <div class="head">
@@ -366,7 +365,8 @@
   function freeCard(b, full) {
     const sp = b.spending, free = b.free, short = free < 0, per = sp.period;
     const say = `<span class="free-say">${short ? T('The budgets and bills still ahead need more than you have to spend.') : T('Yours to use once the budgets and bills still ahead are paid.')}</span>`;
-    const too = b.next ? `<span class="free-say">${T("{m}'s budgets and bills count too.", { m: esc(monthName(b.next.period.month, 'long')) })}</span>` : '';
+    const too = (b.prev ? `<span class="free-say">${T("{m}'s unpaid bills count too.", { m: esc(monthName(b.prev.period.month, 'long')) })}</span>` : '')
+      + (b.next ? `<span class="free-say">${T("{m}'s budgets and bills count too.", { m: esc(monthName(b.next.period.month, 'long')) })}</span>` : '');
     let body = `<span class="free-fig${short ? ' short' : ''}">${num(free)}</span>${say}${too}`;
     if (full) {
       const start = M.dayNo(per.start), next = M.dayNo(b.until), now = M.dayNo(b.today);
@@ -388,7 +388,7 @@
         <span class="tick${x.paid ? ' on' : ''}" aria-hidden="true">${x.paid ? icon('check', { w: 2 }) : ''}</span>
         <span class="words"><span class="name">${esc(x.name)}</span>${x.every > 1 ? `<span class="detail">${x.months.map((i) => esc(monthName(i))).join(' + ')}</span>` : ''}</span><span class="value">${num(x.amount)}</span></button>`
       : `<div class="row aside" data-key="bill-${esc(x.name)}"><span class="tick wait" aria-hidden="true"></span>
-        <span class="words"><span class="name">${esc(x.name)}</span><span class="detail">${T('Set aside for {month}', { month: esc(monthName(x.next, 'long')) })}</span></span><span class="value">${num(x.amount)}</span></div>`).join('');
+        <span class="words"><span class="name">${esc(x.name)}</span><span class="detail">${T('Set aside for {month}', { month: esc(monthName(x.next, 'long')) })}${x.months.length > 1 ? ' · ' + x.months.map((i) => esc(monthName(i))).join(' + ') : ''}</span></span><span class="value">${num(x.amount)}</span></div>`).join('');
   }
 
   // ---------------------------------------------------------------- balance
@@ -796,7 +796,7 @@
 
       case 'free': {
         const b = M.computeBalance(S.data, today()), sp = b.spending, nx = b.next;
-        const cur = monthName(sp.period.month, 'long'), after = monthName(M.keyPeriod(b.nextKey).month, 'long');
+        const cur = monthName(sp.period.month, 'long'), after = monthName(M.keyPeriod(b.nextKey).month, 'long'), before = monthName(M.keyPeriod(b.prevKey).month, 'long');
         const from = b.accounts.filter((a) => a.kind === 'spending').map((a) => esc(a.name)).concat(b.accounts.filter((a) => a.kind === 'credit' && a.amount).map((a) => '− ' + esc(a.name)));
         const row = (name, v, detail, cls) => `<div class="ledger-row${cls ? ' ' + cls : ''}"><span class="words"><span class="name">${name}</span>${detail ? `<span class="detail">${detail}</span>` : ''}</span><span class="fig${cls && v < 0 ? ' short' : ''}">${num(v)}</span></div>`;
         // what a pay period still needs, named by its month when two are counted
@@ -810,9 +810,11 @@
               ${row(T('In your accounts'), b.everyday, from.join(' · '))}
               ${row(T('Saved in the pots'), -b.potsSaved)}
               ${row(T('You have to spend'), b.spendable, '', 'total')}
+              ${b.prev ? row(T('Still to pay from {m}', { m: esc(before) }), -b.prev.unpaid, b.prev.bills.map((x) => esc(x.name)).join(' · ')) : ''}
               ${needs(sp, cur)}${nx ? needs(nx, after) : ''}
               ${row(T('Free to use'), b.free, '', 'total')}
             </div>
+            ${b.prev ? `<p class="dnote" style="padding-bottom:8px">${T("{m}'s bills count until they're ticked off: pick {m} on Spending to tick them.", { m: esc(before) })}</p>` : ''}
             <p class="dnote">${T('Savings accounts and investments stay out of it: what is in them is not for spending.')}</p><div class="actions">${closeBtn(T('OK'))}</div>`,
         };
       }

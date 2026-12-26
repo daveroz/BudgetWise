@@ -16,9 +16,9 @@
  *                 (income less the other three); and how much debt the salary could still carry: what is left of it
  *                 after expenses, times 35%.
  *   Spending      a pay period's budgets (the plan's amounts, or your own) less what has been spent from them.
- *   Balance       what you have (accounts less what you owe on cards), less what is set aside (savings and what is
- *                 still to spend or pay this period, and the next one's too when its pay came early), is what is
- *                 free; each savings pot's year-end estimate adds the savings the plan still has to come this year.
+ *   Balance       what you have (accounts less what you owe on cards), less what is set aside (savings; the last
+ *                 period's bills not yet ticked off; what is still to spend or pay this period, and the next one's too
+ *                 when its pay came early), is what is free; each savings pot's year-end estimate adds the savings the plan still has to come this year.
  */
 (function (root) {
   const GROUPS = ['income', 'expense', 'saving', 'debt'];
@@ -237,9 +237,9 @@
       return { name, budget, planned: plan_, own: typeof own === 'number', spent, left: budget - spent, entries: list,
         share: budget > 0 ? spent / budget : spent > 0 ? 1 : 0 };
     });
-    // A bill paid every few months (a bimonthly water bill): in the months between payments its monthly share is set
-    // aside for the next one, with nothing to tick; in the month it is paid, the months since the last payment come
-    // together as one bill to tick off. A month before January comes from the year before's planner, if there is one.
+    // A bill paid every few months (a bimonthly water bill): in the months between payments what has been set aside for
+    // the next one so far (each month's share since the last payment, this one's included) is held, with nothing to
+    // tick; in the month it is paid, the months since the last payment come together as one bill to tick off. A month before January comes from the year before's planner, if there is one.
     let before;
     const valueAt = (l, m) => {
       if (m >= 0) return c.values[l.id][m];
@@ -252,7 +252,12 @@
         const every = billEvery(l), here = c.values[l.id][p.month];
         if (every === 1) return { name: l.name, id: l.id, amount: here, paid: !!paid[l.name], due: true, every };
         const since = mod(p.month - billDue(l), every); // months since the last month it was paid in
-        if (since) return { name: l.name, id: l.id, amount: here, paid: false, due: false, every, next: mod(p.month + every - since, MONTHS) };
+        if (since) {
+          let held = 0;
+          for (let k = 0; k < since; k++) held += valueAt(l, p.month - k);
+          return { name: l.name, id: l.id, amount: held, paid: false, due: false, every, next: mod(p.month + every - since, MONTHS),
+            months: Array.from({ length: since }, (_, k) => mod(p.month - since + 1 + k, MONTHS)) };
+        }
         let amount = 0;
         for (let k = 0; k < every; k++) amount += valueAt(l, p.month - k);
         return { name: l.name, id: l.id, amount, paid: !!paid[l.name], due: true, every,
@@ -287,9 +292,10 @@
   const monthNo = (iso) => { const m = /^(\d{4})-(\d{2})/.exec(iso || ''); return m ? +m[1] * 12 + (+m[2] - 1) : null; };
 
   /*
-   * Where the money stands today: what you have, what is set aside (savings, and what is still to spend or pay in
-   * this pay period, and in the next one when you count it: its pay came early, so its budgets and bills are needs
-   * now; that holds until its payday, when it is the period running now), what is free; the funds; and each pot's estimate at the end of the year: what is in it, what it
+   * Where the money stands today: what you have, what is set aside (savings; the bills of the pay period before this
+   * one not yet ticked off, as a water bill paid after its month ends: they are still owed; what is still to spend or
+   * pay in this pay period, and in the next one when you count it: its pay came early, so its budgets and bills are
+   * needs now; that holds until its payday, when it is the period running now), what is free; the funds; and each pot's estimate at the end of the year: what is in it, what it
    * counts on (an account, a fund, the latest salary or an amount), and the plan's savings for it still to come this
    * year (the months whose payday is still ahead).
    */
@@ -300,6 +306,12 @@
     const spending = computeSpending(state, periodKey(cur.year, cur.month));
     const nextKey = periodKey(cur.month === 11 ? cur.year + 1 : cur.year, (cur.month + 1) % MONTHS);
     const next = state.spending.withNext === nextKey ? computeSpending(state, nextKey) : null;
+    // the period before: its budgets closed with it, but a bill of it not yet ticked off is still to pay (one set aside
+    // between payments is not: it is part of a later bill)
+    const prevKey = periodKey(cur.month === 0 ? cur.year - 1 : cur.year, (cur.month + MONTHS - 1) % MONTHS);
+    const late = computeSpending(state, prevKey).bills.filter((x) => x.due && !x.paid);
+    const prev = late.length ? { key: prevKey, period: period(keyPeriod(prevKey).year, keyPeriod(prevKey).month, s), bills: late,
+      unpaid: sum(late.map((x) => x.amount)) } : null;
     const accounts = b.accounts.map((a) => ({ ...a, amount: num(a.amount) }));
     const of = (kind) => sum(accounts.filter((a) => a.kind === kind).map((a) => a.amount));
     const have = of('spending') + of('savings') - of('credit');
@@ -330,13 +342,13 @@
     });
     const potsSaved = sum(pots.map((p) => p.saved));
     const saved = potsSaved + of('savings');
-    const needs = spending.left + spending.unpaid + (next ? next.left + next.unpaid : 0);
+    const needs = (prev ? prev.unpaid : 0) + spending.left + spending.unpaid + (next ? next.left + next.unpaid : 0);
     const setAside = saved + needs;
     // the same free, as it reads best: a savings account counts in what you have and in what is set aside, so it drops
     // out; what is left is the money in the everyday accounts, less the pots, less what the pay period still needs
     const everyday = of('spending') - of('credit');
     return {
-      today: now, period: spending.period, spending, next, nextKey, until: (next || spending).period.next, needs, accounts, have, owed: of('credit'), invested: of('investment'),
+      today: now, period: spending.period, spending, next, nextKey, prev, prevKey, until: (next || spending).period.next, needs, accounts, have, owed: of('credit'), invested: of('investment'),
       everyday, potsSaved, spendable: everyday - potsSaved,
       saved, setAside, free: have - setAside, pots, funds, fundsTotal: sum(funds.map((f) => f.amount)), salaries, latestSalary, currentSalary,
       planYear: plan ? year : null,
