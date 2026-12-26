@@ -198,10 +198,17 @@
     "Couldn't back up": 'No se pudo hacer la copia', 'Backup settings': 'Ajustes de copia', 'Save a backup': 'Guardar una copia', 'Restore from a file': 'Restaurar desde un archivo',
     'A backup holds every planner, budget, expense, account and salary. Restoring one replaces what is on this phone.':
       'Una copia guarda cada planeador, presupuesto, gasto, cuenta y salario. Restaurar una reemplaza lo que hay en este teléfono.',
+    'Next payday': 'Próximo pago', 'On a weekend': 'En fin de semana', 'If it falls on a weekend': 'Si cae en fin de semana',
+    'Friday': 'Viernes', 'Monday': 'Lunes', 'Tomorrow': 'Mañana', '{n} days away': 'Faltan {n} días', 'Next payday: {d}.': 'Próximo pago: {d}.',
+    "Day {n} falls on a {wd}, so you're paid the Friday before.": 'El día {n} cae en {wd}, así que te pagan el viernes anterior.',
+    "Day {n} falls on a {wd}, so you're paid the Monday after.": 'El día {n} cae en {wd}, así que te pagan el lunes siguiente.',
+    "Each month runs from one payday to the next, so changing it changes every month's weeks.": 'Cada mes va de un día de pago al siguiente, así que cambiarlo cambia las semanas de todos los meses.',
+    'A copy of everything goes to a Budgetwise folder in your own Google Drive, as often as you choose. Restoring one replaces what is on this phone. Budgetwise has no server.':
+      'Una copia de todo va a una carpeta Budgetwise en tu propio Google Drive, tan seguido como elijas. Restaurar una reemplaza lo que hay en este teléfono. Budgetwise no tiene servidor.',
     'Payday': 'Día de pago', 'Day of the month': 'Día del mes', 'The month runs from this day to the same day next month':
       'El mes va de este día al mismo día del mes siguiente',
     'A day earlier': 'Un día antes', 'A day later': 'Un día después', 'Friday before': 'Viernes antes', 'Monday after': 'Lunes después',
-    'Same day': 'El mismo día',
+    'Same day': 'Mismo día',
     "When payday falls on a weekend, it moves to the Friday before (or the Monday after). Changing it changes every month's weeks.":
       'Si el pago cae en fin de semana, se mueve al viernes anterior (o al lunes siguiente). Cambiarlo cambia las semanas de cada mes.',
     'Your figures stay on this phone, and in your own Google Drive if you turn backups on. Budgetwise has no server.':

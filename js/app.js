@@ -662,10 +662,12 @@
    * restored, Drive restored. Who is signed in, and Disconnect, sit quietly under the card. Until Drive is connected,
    * Connect leads instead; in a browser, where Drive can't run, saving a backup file does.
    */
+  /** A row to tap, in a card on Settings: its name, what it is set to, and a chevron. */
+  const tapRow = (act, name, value, attrs) => `<button class="row" data-act="${act}"${attrs || ''}><span class="words"><span class="name">${name}</span></span>${value ? `<span class="value soft">${value}</span>` : ''}${icon('chevron', { cls: 'chev' })}</button>`;
+  /** The head of a card on Settings: a label, the card's one figure, a line under it, and its one button, if any. */
+  const cardTop = (label, fig, say, warn, btn) => `<div class="card-top"><span class="lbl">${label}</span><span class="card-fig">${fig}</span>${say ? `<span class="card-say${warn ? ' warn' : ''}">${say}</span>` : ''}${btn ? `<div class="actions">${btn}</div>` : ''}</div>`;
   function backupCard() {
-    const st = backupState();
-    const row = (act, name, value, attrs) => `<button class="row" data-act="${act}"${attrs || ''}><span class="words"><span class="name">${name}</span></span>${value ? `<span class="value soft">${value}</span>` : ''}${icon('chevron', { cls: 'chev' })}</button>`;
-    const top = (label, fig, say, warn, btn) => `<div class="drive-top"><span class="lbl">${label}</span><span class="drive-fig">${fig}</span>${say ? `<span class="drive-say${warn ? ' warn' : ''}">${say}</span>` : ''}<div class="actions">${btn}</div></div>`;
+    const st = backupState(), row = tapRow, top = cardTop;
     const saveRow = row('export', T('Save a backup file'), '', ' data-key="bk-export"'), fileRow = row('import', T('Restore from a file'), '', ' data-key="bk-import"');
     if (!st) {
       return `<div class="card">${top(T('Google Drive'), T('Android only'), T('Backups to Google Drive run in the Android app. Here, keep a backup file instead.'), false,
@@ -691,20 +693,39 @@
         ${fileRow}</div>
       <div class="drive-who"><span>${st.account ? T('Signed in as {a}', { a: esc(st.account) }) : T('Signed in to Google Drive')}</span><button class="btn" data-act="backup-disconnect">${T('Disconnect')}</button></div>`;
   }
+  /**
+   * The next payday: the date (moved off a weekend as set), how far away it is, and, when it moved, why. From the pay
+   * period running today, so it is the date that period ends on.
+   */
+  function nextPayday() {
+    const s = settings(), now = today(), p = M.periodOf(now, s), date = M.period(p.year, p.month, s).next;
+    const first = new Date(p.year, p.month + 1, 1), last = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+    const set = new Date(first.getFullYear(), first.getMonth(), Math.min(Math.max(1, s.payday || 25), last));
+    const moved = M.dayNo(set) !== M.dayNo(date), away = M.dayNo(date) - M.dayNo(now);
+    const wd = esc(set.toLocaleDateString(loc(), { weekday: 'long' }));
+    const why = !moved ? '' : (s.shift || 'before') === 'after'
+      ? T("Day {n} falls on a {wd}, so you're paid the Monday after.", { n: set.getDate(), wd })
+      : T("Day {n} falls on a {wd}, so you're paid the Friday before.", { n: set.getDate(), wd });
+    return { date, moved, why, away: away <= 1 ? T('Tomorrow') : T('{n} days away', { n: away }) };
+  }
+  const SHIFT = [['before', 'Friday before', 'Friday'], ['after', 'Monday after', 'Monday'], ['none', 'Same day', 'Same day']];
+  /** The payday card on Settings: the next payday as its figure; the day of the month and the weekend rule as rows. */
+  function paydayCard() {
+    const s = settings(), nx = nextPayday(), shift = SHIFT.find(([v]) => v === (s.shift || 'before')) || SHIFT[0];
+    return `<div class="card">${cardTop(T('Next payday'), esc(upFirst(longDate(nx.date))), (nx.why ? nx.why + ' ' : '') + nx.away + '.')}
+        ${tapRow('open', T('Day of the month'), s.payday, ' data-dlg="payday" data-key="pay-day"')}
+        ${tapRow('open', T('On a weekend'), T(shift[1]), ' data-dlg="payday" data-key="pay-shift"')}</div>`;
+  }
   function renderSettings() {
     const s = settings();
     return `
       <div class="head"><div class="head-text"><span class="kicker">${T('Settings')}</span><h1 class="title">${T('Settings')}</h1><span class="sub">${T('Backups and payday')}</span></div>${backupBtn()}</div>
       <div class="sec-head"><h2 class="section">${T('Backups')}</h2></div>
       ${backupCard()}
-      <p class="hint">${T('Like a chat app: a copy of everything goes to your own Google Drive, in a Budgetwise folder, as often as you choose. Android also keeps the app in its own phone backup.')}</p>
-      <p class="hint">${T('A backup holds every planner, budget, expense, account and salary. Restoring one replaces what is on this phone.')}</p>
+      <p class="hint">${T('A copy of everything goes to a Budgetwise folder in your own Google Drive, as often as you choose. Restoring one replaces what is on this phone. Budgetwise has no server.')}</p>
       <div class="sec-head"><h2 class="section">${T('Payday')}</h2></div>
-      <div class="card"><div class="stepper"><div class="words"><div class="name">${T('Day of the month')}</div><div class="detail">${T('The month runs from this day to the same day next month')}</div></div>
-        <span class="count" data-of="payday">${s.payday}</span>${stepBtn('payday', -1, 1, 31, T('A day earlier'), s.payday <= 1)}${stepBtn('payday', 1, 1, 31, T('A day later'), s.payday >= 31)}</div>
-        <div class="pad">${seg([{ val: 'before', label: T('Friday before') }, { val: 'after', label: T('Monday after') }, { val: 'none', label: T('Same day') }], s.shift, 'data-act="shift"')}</div></div>
-      <p class="hint">${T('When payday falls on a weekend, it moves to the Friday before (or the Monday after). Changing it changes every month\'s weeks.')}</p>
-      <p class="hint">${T('Your figures stay on this phone, and in your own Google Drive if you turn backups on. Budgetwise has no server.')}</p>`;
+      ${paydayCard()}
+      <p class="hint">${T("Each month runs from one payday to the next, so changing it changes every month's weeks.")}</p>`;
   }
 
   // ---------------------------------------------------------------- dialogs
@@ -727,6 +748,14 @@
           : seg([{ val: 'wifi', label: T('Wi-Fi only') }, { val: 'any', label: T('Any network') }], st.wifiOnly ? 'wifi' : 'any', 'data-act="backup-net"');
         const note = often ? T('Off: it backs up only when you tap Back up now.') : T("Wi-Fi only waits for Wi-Fi, so it won't use mobile data.");
         return { title: often ? T('Back up') : T('Network'), sub: T('Google Drive'), body: `${sw}<p class="dnote">${note}</p><div class="actions">${closeBtn()}</div>` };
+      }
+      case 'payday': {
+        const nx = nextPayday(), cur = s.payday;
+        const days = Array.from({ length: 31 }, (_, i) => i + 1).map((n) => `<button type="button" data-act="payday-day" data-val="${n}" aria-pressed="${n === cur}">${n}</button>`).join('');
+        return { title: T('Payday'), sub: T('Day of the month'), body: `<div class="day-grid" role="group" aria-label="${T('Day of the month')}">${days}</div>
+          ${field(T('If it falls on a weekend'), seg(SHIFT.map(([v, , short]) => ({ val: v, label: T(short) })), s.shift || 'before', 'data-act="shift"'))}
+          <p class="dnote">${T('Next payday: {d}.', { d: esc(longDate(nx.date)) })}${nx.why ? ' ' + nx.why : ''}</p>
+          <div class="actions">${closeBtn()}</div>` };
       }
       case 'message':
         return { title: d.title, sub: d.sub || '', body: `<p class="dlg-text">${d.text}</p><div class="actions">${closeBtn(T('OK'))}</div>` };
@@ -1225,7 +1254,6 @@
   function stepKey(key, d, min, max) {
     const clamp = (v) => Math.max(min, Math.min(max, v));
     const dl = ui.dialog;
-    if (key === 'payday') { const n = clamp(settings().payday + d); if (n === settings().payday) return false; settings().payday = n; changed(); return true; }
     if (key === 'line-times') { const l = findLine(dl.id); const n = clamp(l.times + d); if (n === l.times) return false; l.times = n; changed(); return true; }
     if (key === 'new-year') { dl.year = clamp(dl.year + d); render(); return true; }
     if (key === 'plan-year') {
@@ -1482,6 +1510,7 @@
 
       // ---- settings
       case 'shift': settings().shift = el.dataset.val; changed(); return;
+      case 'payday-day': settings().payday = +el.dataset.val; changed(); return;
       case 'export': exportFile(); return;
       case 'import': pickFile(); return;
       case 'restore-go': {
