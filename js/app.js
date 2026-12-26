@@ -67,12 +67,12 @@
       options.map((o, i) => `<button type="button" ${attrs} data-val="${esc(o.val)}" aria-pressed="${i === at}">${o.label}</button>`).join('') + '</div>';
   }
   const roundBtn = (attrs, ic, label, off) => `<button class="btn round" ${attrs} aria-label="${esc(label)}"${off ? ' disabled' : ''}>${icon(ic)}</button>`;
-  /** An amount to type: a number, or a sum (shown worked out under it). */
+  /** An amount to type: a number, or a sum (shown worked out under it). No currency beside it: every amount is pesos. */
   function moneyWell(attrs, value, formula, placeholder) {
     const f = formula && M.isFormula(formula) ? formula : null;
     const v = f ? M.calc(f) : value;
     const kbd = ui.sums ? 'text' : 'decimal';
-    return `<label class="well money"><span class="code">${esc(S.settings.currency)}</span><input inputmode="${kbd}" autocomplete="off" data-money ${attrs} value="${esc(f || shown(value))}" placeholder="${esc(placeholder == null ? '0' : placeholder)}"${f && !isFinite(v) ? ' class="bad"' : ''}></label>` +
+    return `<label class="well money"><input inputmode="${kbd}" autocomplete="off" data-money ${attrs} value="${esc(f || shown(value))}" placeholder="${esc(placeholder == null ? '0' : placeholder)}"${f && !isFinite(v) ? ' class="bad"' : ''}></label>` +
       (f ? `<span class="calc${isFinite(v) ? '' : ' bad'}">${isFinite(v) ? `= ${money(v)} · ${esc(pretty(f))}` : T("That sum doesn't add up")}</span>` : '');
   }
   const textWell = (attrs, value, placeholder) => `<input class="well text" autocomplete="off" ${attrs} value="${esc(value)}" placeholder="${esc(placeholder || '')}">`;
