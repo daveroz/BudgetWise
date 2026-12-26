@@ -13,9 +13,9 @@ its lighter step, clay, draws lines and words on black (how far the pay period h
 never a kind of money.
 
 Each kind of money has one family, in the charts and on its section's total: sand for income, navy for expenses and the
-money to spend from, olive for savings, chestnut for debt, taupe for funds. Each line, account or fund is a step of its
+money to spend from, olive for savings, chestnut for debt, stone for funds. Each line, account or fund is a step of its
 family; with more of them than the family has colours, they take colours in between (`FAMILY` in `js/app.js`). Charts
-stay on the black. All six scales, 100 to 900, are at the top of `css/app.css`; a number is close to one lightness in
+stay on the black. All twelve scales, 100 to 900, are at the top of `css/app.css`; a number is close to one lightness in
 every one, so families can be swapped step for step.
 
 **Install:** [Budgetwise.apk](https://github.com/daveroz/Budgetwise/releases/download/latest/Budgetwise.apk), the

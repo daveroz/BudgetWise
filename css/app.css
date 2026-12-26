@@ -28,13 +28,19 @@
    */
   /* the scales, light to dark, muted and earthy: every colour of the
      palette they come from (its ivories, taupes, olives, rusts and navies) is one of the steps as it is, with steps
-     between them; a number is close to one lightness in every family, so any two swap step for step */
+     between them, and six more families (stone to plum) mixed to match; a number is close to one lightness in every family, so any two swap step for step */
   --navy-100: #E6ECF3; --navy-200: #CBD5E3; --navy-300: #AAB9CD; --navy-400: #8E9DB2; --navy-500: #718096; --navy-600: #45566D; --navy-700: #263247; --navy-800: #1D293B; --navy-900: #151C28;
   --rust-100: #F6E8DD; --rust-200: #ECCDB9; --rust-300: #DAAC90; --rust-400: #C18B68; --rust-500: #A96C49; --rust-600: #8B5333; --rust-700: #60402E; --rust-800: #3B251A; --rust-900: #25150E;
   --olive-100: #EDECDF; --olive-200: #D8D5BF; --olive-300: #BCB8A0; --olive-400: #AAA58C; --olive-500: #89836B; --olive-600: #625A49; --olive-700: #454638; --olive-800: #303126; --olive-900: #1A1A10;
   --sand-100: #F3EBDD; --sand-200: #D6C3A5; --sand-300: #C8B499; --sand-400: #B5A18A; --sand-500: #8D7A61; --sand-600: #6F5D44; --sand-700: #4E4130; --sand-800: #322A1E; --sand-900: #1F180F;
   --chestnut-100: #F4E8E6; --chestnut-200: #E4CFCC; --chestnut-300: #CFAFAB; --chestnut-400: #B9908C; --chestnut-500: #9E6F6B; --chestnut-600: #795652; --chestnut-700: #604541; --chestnut-800: #372625; --chestnut-900: #231614;
   --taupe-100: #F0EAE5; --taupe-200: #DDD2CA; --taupe-300: #C5B4A7; --taupe-400: #B09B88; --taupe-500: #847773; --taupe-600: #685E5B; --taupe-700: #463F3D; --taupe-800: #292321; --taupe-900: #1E1816;
+  --stone-100: #EFEBE2; --stone-200: #D8D4CA; --stone-300: #BCB7AC; --stone-400: #A09B90; --stone-500: #827D73; --stone-600: #57534B; --stone-700: #45423B; --stone-800: #2D2B26; --stone-900: #1B1916;
+  --ochre-100: #F1EBDB; --ochre-200: #DFD3B8; --ochre-300: #C7B68F; --ochre-400: #AF9967; --ochre-500: #937A44; --ochre-600: #745D2B; --ochre-700: #544018; --ochre-800: #36290E; --ochre-900: #211807;
+  --moss-100: #E7EDE6; --moss-200: #CDD8CB; --moss-300: #AEBCAA; --moss-400: #8FA28B; --moss-500: #6F846D; --moss-600: #536752; --moss-700: #394938; --moss-800: #242F24; --moss-900: #141C15;
+  --spruce-100: #E3EEED; --spruce-200: #C6D9D7; --spruce-300: #A3BEBC; --spruce-400: #82A3A1; --spruce-500: #618584; --spruce-600: #476767; --spruce-700: #2F4949; --spruce-800: #1D2F2F; --spruce-900: #101C1C;
+  --heather-100: #EEE9F1; --heather-200: #D8D1DE; --heather-300: #BDB3C6; --heather-400: #A296AD; --heather-500: #847790; --heather-600: #665B72; --heather-700: #483F51; --heather-800: #2E2935; --heather-900: #1B1820;
+  --plum-100: #F3E8EC; --plum-200: #E2CED6; --plum-300: #CAAFBA; --plum-400: #B1919F; --plum-500: #947282; --plum-600: #755665; --plum-700: #533B47; --plum-800: #36262E; --plum-900: #20161B;
   --ecru: #E9E0D0;
   /* 60: the ground. No frames: what can be tapped sits a step up, a box to type in one more, what's chosen or held
      lighter still */
@@ -124,7 +130,7 @@ h1, h2, p { margin: 0; }
 .tone-navy > :is(.bal-sum, .sal-heads) { --card: var(--navy-700); --press: var(--navy-800); --soft: var(--navy-200); --label: var(--navy-300); --track: var(--navy-600); }
 .tone-olive > :is(.bal-sum, .sal-heads) { --card: var(--olive-700); --press: var(--olive-800); --soft: var(--olive-200); --label: var(--olive-200); --track: var(--olive-600); }
 .tone-chestnut > :is(.bal-sum, .sal-heads) { --card: var(--chestnut-700); --press: var(--chestnut-800); --soft: var(--chestnut-200); --label: var(--chestnut-200); --track: var(--chestnut-600); }
-.tone-taupe > :is(.bal-sum, .sal-heads) { --card: #57534B; --press: var(--taupe-700); --soft: var(--taupe-200); --label: var(--taupe-200); --track: var(--taupe-500); }
+.tone-stone > :is(.bal-sum, .sal-heads) { --card: var(--stone-600); --press: var(--stone-700); --soft: var(--stone-200); --label: var(--stone-200); --track: var(--stone-500); }
 .tone-sand > :is(.bal-sum, .sal-heads) { --card: var(--sand-200); --press: var(--sand-300); --ink: #12110F; --soft: #3B352B; --label: var(--sand-700); --short: var(--rust-700); --accent: var(--rust-700); --track: var(--sand-400); }
 /* no frames: a button sits on the switch's ground, lighter while held; the one that does the thing is filled in ink.
    Round icon buttons are discs on the same ground; pressed, a light runs once round the edge (js/motion.js) */
@@ -555,7 +561,7 @@ button.yweeks { all: unset; box-sizing: border-box; padding: 15px 0 15px 12px; m
 
 /* ------------------------------------------------------------------ Balance */
 /* one colour family for each kind of money, in the charts only (js/app.js FAMILY): navy to spend from, olive set
-   aside, taupe for the long term; the savings bars take the olive of the scale's middle */
+   aside, stone for the long term; the savings bars take the olive of the scale's middle */
 :root { --c-aside: var(--olive-400); }
 
 /* the free card on Balance: the days left and what that is a day beside the figure, and the pay period so far */

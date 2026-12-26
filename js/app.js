@@ -104,10 +104,10 @@
     navy: ['#AAB9CD', '#8E9DB2', '#718096', '#45566D'], // expenses, and the money to spend from
     olive: ['#BCB8A0', '#AAA58C', '#89836B', '#625A49'], // savings
     chestnut: ['#CFAFAB', '#B9908C', '#9E6F6B', '#795652'], // debt
-    taupe: ['#C5B4A7', '#B09B88', '#847773', '#685E5B'], // funds, the long term
+    stone: ['#BCB7AC', '#A09B90', '#827D73', '#57534B'], // funds, the long term
   };
   // each section of Balance: the family its total wears, as a group's total on the planner wears its own
-  const tabFamily = { accounts: 'navy', savings: 'olive', funds: 'taupe', salary: 'sand' };
+  const tabFamily = { accounts: 'navy', savings: 'olive', funds: 'stone', salary: 'sand' };
   const groupFamily = { income: 'sand', expense: 'navy', saving: 'olive', debt: 'chestnut' };
   /**
    * n colours of a family, light to dark: its own colours, spread across it as far apart as they go; with more parts
@@ -393,7 +393,7 @@
   /*
    * Balance: the free card, then four sections in a strip, as the pay periods are on Spending (accounts, savings,
    * funds, the salary); under it, the chosen section. One colour family for each kind of money: navy to spend from,
-   * olive set aside (as savings are on the Planner), taupe for the long term; each account or fund a step of it.
+   * olive set aside (as savings are on the Planner), stone for the long term; each account or fund a step of it.
    */
   const kindName = { spending: 'To spend from', savings: 'Savings account', credit: 'Owed on a card', investment: 'Investment, not counted' };
   const fundKind = { pension: 'Pension', severance: 'Severance', other: 'Fund' };
@@ -474,7 +474,7 @@
 
   /** Funds: what is in them, a bar with a part for each, then each fund. */
   function fundsPanel(b) {
-    const hues = shades('taupe', b.funds.length); // each fund a step of taupe, in the funds' order
+    const hues = shades('stone', b.funds.length); // each fund a step of stone, in the funds' order
     const rows = b.funds.map((f, i) => `<button class="row" data-act="open" data-dlg="fund" data-id="${esc(f.id)}" data-key="fund-${esc(f.id)}">
         <span class="words"><span class="name">${esc(f.name || T('Untitled'))}</span><span class="detail">${swatch(hues[i])}${T(fundKind[f.kind])}</span></span><span class="value${f.amount ? '' : ' zero'}">${num(f.amount)}</span></button>`).join('');
     return `<div class="bal-sum">
