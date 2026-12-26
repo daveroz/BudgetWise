@@ -71,8 +71,7 @@
   function moneyWell(attrs, value, formula, placeholder) {
     const f = formula && M.isFormula(formula) ? formula : null;
     const v = f ? M.calc(f) : value;
-    const kbd = ui.sums ? 'text' : 'decimal';
-    return `<label class="well money"><input inputmode="${kbd}" autocomplete="off" data-money ${attrs} value="${esc(f || shown(value))}" placeholder="${esc(placeholder == null ? '0' : placeholder)}"${f && !isFinite(v) ? ' class="bad"' : ''}></label>` +
+    return `<label class="well money"><input inputmode="decimal" autocomplete="off" data-money ${attrs} value="${esc(f || shown(value))}" placeholder="${esc(placeholder == null ? '0' : placeholder)}"${f && !isFinite(v) ? ' class="bad"' : ''}></label>` +
       (f ? `<span class="calc${isFinite(v) ? '' : ' bad'}">${isFinite(v) ? `= ${money(v)} · ${esc(pretty(f))}` : T("That sum doesn't add up")}</span>` : '');
   }
   const textWell = (attrs, value, placeholder) => `<input class="well text" autocomplete="off" ${attrs} value="${esc(value)}" placeholder="${esc(placeholder || '')}">`;
@@ -126,7 +125,7 @@
   }
 
   // ---------------------------------------------------------------- state
-  const ui = { tab: 'planner', month: null, dialog: null, scroll: {}, periodKey: null, sums: false, hideRestore: false, balTab: 'accounts', planGroup: 'expense', salId: null };
+  const ui = { tab: 'planner', month: null, dialog: null, scroll: {}, periodKey: null, hideRestore: false, balTab: 'accounts', planGroup: 'expense', salId: null };
   const settings = () => S.settings;
   const plan = () => S.active;
   const today = () => new Date();
@@ -778,16 +777,13 @@
           const v = l.v || [];
           const on = `data-id="${esc(l.id)}"`, none = d.by == null, off = !(d.by > 0);
           // one amount for all twelve: = puts it in each month, − and + take it away or add it; the months below, three across
-          body += `<div class="field-head"><span class="lbl">${T('Each month')}</span>
-              <button type="button" class="btn" data-act="sums" data-val="${ui.sums ? 'n' : 's'}" aria-pressed="${!!ui.sums}"><span class="ops">+×</span>${T('Sums')}</button></div>
-            <div class="field" style="margin-top:12px"><span class="lbl">${T('Put in, take away or add, in all 12')}</span><div class="field-row">
+          body += `<div class="field"><span class="lbl">${T('Put in, take away or add, in all 12')}</span><div class="field-row">
               <div class="field" style="margin-top:0">${moneyWell(`data-bind="line-by" ${on}`, d.by, null, T('Amount'))}</div>
               ${roundBtn(`data-act="line-fill" ${on}`, 'equal', T('Put it in every month'), none)}
               ${roundBtn(`data-act="line-by" ${on} data-d="-1"`, 'minus', T('Take it away from every month'), off)}
               ${roundBtn(`data-act="line-by" ${on} data-d="1"`, 'plus', T('Add it to every month'), off)}</div></div>
             ${d.byDone ? `<div class="by-done" data-key="by-done"><p>${d.byDone.text}</p><button class="btn" data-act="line-by-undo" ${on}>${T('Undo')}</button></div>` : ''}
-            <div class="mgrid">${Array.from({ length: 12 }, (_, i) => `<label class="well money mcell"><span class="mname">${esc(monthName(i))} <span>· ${I.n(c.weeks[i], 'wk')}</span></span><input inputmode="${ui.sums ? 'text' : 'decimal'}" autocomplete="off" data-money data-bind="line-v" ${on} data-m="${i}" value="${esc(shown(v[i]))}" placeholder="0" aria-label="${esc(monthName(i, 'long'))}"></label>`).join('')}</div>
-            <p class="dnote">${T('Type a sum and only its total is kept: 1200000+350000 keeps 1,550,000.')}</p>`;
+            <div class="mgrid">${Array.from({ length: 12 }, (_, i) => `<label class="well money mcell"><span class="mname">${esc(monthName(i))} <span>· ${I.n(c.weeks[i], 'wk')}</span></span><input inputmode="decimal" autocomplete="off" data-money data-bind="line-v" ${on} data-m="${i}" value="${esc(shown(v[i]))}" placeholder="0" aria-label="${esc(monthName(i, 'long'))}"></label>`).join('')}</div>`;
         } else if (l.kind === 'weekly') {
           const w = c.weeks[m], val = c.values[l.id][m];
           body += field(T('Each time'), moneyWell(`data-bind="line-price" data-id="${esc(l.id)}"`, l.price));
@@ -1085,6 +1081,7 @@
       layer.hidden = false;
       document.body.style.overflow = 'hidden';
     }
+    fitMonths(); // once shown: a hidden box measures nothing
     if (opening || swapped) {
       const box = $('.dialog', layer);
       box.scrollTop = 0;
@@ -1098,6 +1095,16 @@
       requestAnimationFrame(() => (first || box).focus({ preventScroll: true }));
     }
   }
+
+  /** The twelve month boxes of a line at one size: the largest, up to the stylesheet's, that lets every amount show whole. */
+  function fitMonths() {
+    const els = $$('#layer .mcell input');
+    if (!els.length) return;
+    for (const e of els) e.style.fontSize = '';
+    let size = parseFloat(getComputedStyle(els[0]).fontSize);
+    while (size > 11 && els.some((e) => e.scrollWidth > e.clientWidth)) { size -= 0.5; for (const e of els) e.style.fontSize = size + 'px'; }
+  }
+  if (document.fonts) document.fonts.addEventListener('loadingdone', fitMonths);
 
   // ---------------------------------------------------------------- motion
   const fmt = (v) => money(v);
@@ -1399,7 +1406,6 @@
         if (k === 'link' && !l.link) { const first = p.lines.find((x) => x.id !== l.id && x.kind !== 'link'); l.link = first ? first.id : null; }
         l.kind = k; changed(); return;
       }
-      case 'sums': ui.sums = el.dataset.val === 's'; render(); return;
       case 'line-fill': {
         const l = findLine(id), v = d.by;
         if (v == null) return;
@@ -1675,7 +1681,7 @@
   document.addEventListener('pointerup', stopHold);
   document.addEventListener('pointercancel', stopHold);
 
-  document.addEventListener('input', (e) => { if (e.target.dataset && e.target.dataset.bind) bind(e.target); });
+  document.addEventListener('input', (e) => { if (e.target.dataset && e.target.dataset.bind) { bind(e.target); if (e.target.closest('.mcell')) fitMonths(); } });
   // leaving a field that holds a typed sum shows the total it kept
   document.addEventListener('change', (e) => { if (e.target.hasAttribute && e.target.hasAttribute('data-money') && M.isFormula(e.target.value)) render(); });
   // the salary chart picks the salary nearest the finger, and follows it along; the arrow keys step one salary

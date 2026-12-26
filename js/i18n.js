@@ -52,8 +52,7 @@
       'Cada mes va de su día de pago al siguiente. Las líneas semanales cuentan los domingos que hay entre ambos.',
 
     // a line
-    'Amount': 'Monto', 'Same as': 'Igual a', 'Name': 'Nombre', 'What it is': 'Qué es', 'Kind': 'Tipo', 'Each month': 'Cada mes',
-    'Sums': 'Sumas',
+    'Amount': 'Monto', 'Same as': 'Igual a', 'Name': 'Nombre', 'What it is': 'Qué es', 'Kind': 'Tipo',
     'Each time': 'Cada vez', 'Times a week': 'Veces por semana', 'Once less': 'Una vez menos', 'Once more': 'Una vez más',
     'Round up': 'Redondear', 'As it comes': 'Tal cual', 'To the thousand': 'Al millar', 'Note': 'Nota',
     'Public transport and a car ride…': 'Transporte público y un carro…', 'The same as': 'Igual a', 'No': 'No',
@@ -96,8 +95,6 @@
     'Paid': 'Se paga', 'Every 2 months': 'Cada 2 meses', 'Every 3 months': 'Cada 3 meses', 'Paid in': 'Se paga en',
     'The planner keeps its amount every month. Between payments that amount is set aside on the Balance page; in the month it is paid, the months since the last payment come together to tick off once.':
       'El planeador guarda su valor cada mes. Entre pagos, ese valor queda apartado en la página de Balance; el mes en que se paga, los meses desde el último pago se juntan para marcarlos una sola vez.',
-    'Type a sum and only its total is kept: 1200000+350000 keeps 1,550,000.':
-      'Escribe una suma y solo se guarda su total: 1200000+350000 guarda 1.550.000.',
     'Put in, take away or add, in all 12': 'Poner, quitar o sumar, en los 12', 'Put it in every month': 'Ponerlo en cada mes',
     '{v} in each month: {y} in {year}.': '{v} en cada mes: {y} en {year}.',
     "{m}'s budgets and bills count too.": 'Cuentan también los presupuestos y facturas de {m}.',
