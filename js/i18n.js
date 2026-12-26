@@ -172,6 +172,10 @@
     'Connect Google Drive': 'Conectar Google Drive',
     "Google lets the app into Drive only once it's registered in Google Cloud, a one-time setup (see the README). Register it with these two, exactly:":
       'Google deja entrar a la app a Drive solo cuando está registrada en Google Cloud, algo que se hace una vez (mira el README). Regístrala con estos dos datos, tal cual:',
+    'Automatic backups': 'Copias automáticas', 'How often': 'Cada cuánto', 'Google Drive or a file': 'Google Drive o un archivo',
+    'Restoring a backup replaces what is on this phone.': 'Restaurar una copia reemplaza lo que hay en este teléfono.',
+    'From a file': 'Desde un archivo',
+    'Wi-Fi only never uses mobile data. Off backs up only when you tap the round button at the top of a page.': 'Solo Wi-Fi nunca usa datos móviles. Nunca: solo copia cuando tocas el botón redondo arriba de una página.',
     'Backups': 'Copias', 'Android only': 'Solo en Android', 'Save a backup file': 'Guardar un archivo de copia',
     'Not connected': 'Sin conectar', 'Connect it once, then backups run on their own.': 'Conéctala una vez y las copias se hacen solas.',
     'Last backup': 'Última copia', 'None yet': 'Ninguna aún', '{size} in your Google Drive': '{size} en tu Google Drive',

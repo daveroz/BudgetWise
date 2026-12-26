@@ -73,10 +73,10 @@ the last one (Drive keeps earlier versions for 30 days: right-click, *Manage ver
 app closed. On a new phone, install the app, connect the same account, and it offers the backup before anything
 replaces it. Android's own phone backup keeps a copy too.
 
-Everything sits in one **Backups** card: when the last backup went, as its figure, with **Back up now** under it; then
-rows to tap: how often and on which network (each opens its switch), **Save a backup file**, **Restore from Google
-Drive** and **Restore from a file**. Who is signed in, and **Disconnect**, sit under the card. Until Drive is
-connected, **Connect Google Drive** leads the card; in a browser, saving a backup file does.
+Everything sits in one **Backups** card: when the last backup went is its figure (the round button at the head of
+the page backs up now); then three rows: **Automatic backups** (how often and on which network, in one dialog), **Save
+a backup file**, and **Restore** (from Google Drive or from a file). Who is signed in, and **Disconnect**, sit under the
+card. Until Drive is connected, **Connect Google Drive** leads the card; in a browser, it holds the file rows only.
 
 Every page also has a round back-up button at the top right (on the Planner, beside the +): it backs up to Drive at
 once, shows a tick when the copy has landed, and says why if it failed. Until Drive is connected it opens Settings; in a

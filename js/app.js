@@ -663,15 +663,19 @@
    * Connect leads instead; in a browser, where Drive can't run, saving a backup file does.
    */
   /** A row to tap, in a card on Settings: its name, what it is set to, and a chevron. */
-  const tapRow = (act, name, value, attrs) => `<button class="row" data-act="${act}"${attrs || ''}><span class="words"><span class="name">${name}</span></span>${value ? `<span class="value soft">${value}</span>` : ''}${icon('chevron', { cls: 'chev' })}</button>`;
+  const tapRow = (act, name, value, attrs, detail) => `<button class="row" data-act="${act}"${attrs || ''}><span class="words"><span class="name">${name}</span>${detail ? `<span class="detail">${detail}</span>` : ''}</span>${value ? `<span class="value soft">${value}</span>` : ''}${icon('chevron', { cls: 'chev' })}</button>`;
   /** The head of a card on Settings: a label, the card's one figure, a line under it, and its one button, if any. */
   const cardTop = (label, fig, say, warn, btn) => `<div class="card-top"><span class="lbl">${label}</span><span class="card-fig">${fig}</span>${say ? `<span class="card-say${warn ? ' warn' : ''}">${say}</span>` : ''}${btn ? `<div class="actions">${btn}</div>` : ''}</div>`;
+  /**
+   * The backups card: when the last backup went is its figure (the round button at the head of the page backs up now);
+   * then three rows: automatic backups (how often and on which network, in one dialog), saving a backup file, and
+   * restoring one (from Drive or from a file). Until Drive is connected, Connect leads; in a browser, the file rows only.
+   */
   function backupCard() {
     const st = backupState(), row = tapRow, top = cardTop;
     const saveRow = row('export', T('Save a backup file'), '', ' data-key="bk-export"'), fileRow = row('import', T('Restore from a file'), '', ' data-key="bk-import"');
     if (!st) {
-      return `<div class="card">${top(T('Google Drive'), T('Android only'), T('Backups to Google Drive run in the Android app. Here, keep a backup file instead.'), false,
-        `<button class="btn lit" data-act="export">${icon('share')}${T('Save a backup')}</button>`)}${fileRow}</div>`;
+      return `<div class="card">${top(T('Google Drive'), T('Android only'), T('Backups to Google Drive run in the Android app. Here, keep a backup file instead.'))}${saveRow}${fileRow}</div>`;
     }
     const off = st.busy ? ' disabled' : '';
     const setup = st.setupNeeded ? `<div class="pad"><p class="dlg-text" style="margin:0 0 8px">${T("Google lets the app into Drive only once it's registered in Google Cloud, a one-time setup (see the README). Register it with these two, exactly:")}</p>
@@ -684,13 +688,10 @@
     const often = FREQ.find(([v]) => v === st.frequency) || FREQ[0];
     const say = st.busy ? T('Working…') : st.lastError ? T('Last try failed: {e}', { e: esc(st.lastError) })
       : st.last ? T('{size} in your Google Drive', { size: kb(st.lastSize || 0) }) : T('Nothing backed up yet');
-    return `<div class="card">${top(T('Last backup'), st.last ? esc(upFirst(ago(st.last))) : T('None yet'), say, !st.busy && !!st.lastError,
-        `<button class="btn lit" data-act="backup-now"${off}>${icon('upload')}${T('Back up now')}</button>`)}${setup}
-        ${row('open', T('Back up'), T(often[1]), ' data-dlg="backup-often" data-key="bk-often"')}
-        ${row('open', T('Network'), st.wifiOnly ? T('Wi-Fi only') : T('Any network'), ' data-dlg="backup-network" data-key="bk-network"')}
+    return `<div class="card">${top(T('Last backup'), st.last ? esc(upFirst(ago(st.last))) : T('None yet'), say, !st.busy && !!st.lastError)}${setup}
+        ${row('open', T('Automatic backups'), T(often[1]), ' data-dlg="backup-auto" data-key="bk-auto"', st.wifiOnly ? T('Wi-Fi only') : T('Any network'))}
         ${saveRow}
-        ${row('backup-restore', T('Restore from Google Drive'), '', off + ' data-key="bk-restore"')}
-        ${fileRow}</div>
+        ${row('open', T('Restore'), '', off + ' data-dlg="restore-from" data-key="bk-restore"')}</div>
       <div class="drive-who"><span>${st.account ? T('Signed in as {a}', { a: esc(st.account) }) : T('Signed in to Google Drive')}</span><button class="btn" data-act="backup-disconnect">${T('Disconnect')}</button></div>`;
   }
   /**
@@ -740,15 +741,19 @@
     switch (d.type) {
       case 'backup-failed':
         return { title: T("Couldn't back up"), sub: T('Google Drive'), body: `<p class="dlg-text">${esc(d.text)}</p><div class="actions"><button class="btn" data-act="quick-settings">${T('Backup settings')}</button>${closeBtn(T('OK'))}</div>` };
-      case 'backup-often': case 'backup-network': {
+      case 'backup-auto': {
         const st = backupState();
         if (!st) return null;
-        const often = d.type === 'backup-often';
-        const sw = often ? seg(FREQ.map(([v, l]) => ({ val: v, label: T(l) })), st.frequency, 'data-act="backup-freq"')
-          : seg([{ val: 'wifi', label: T('Wi-Fi only') }, { val: 'any', label: T('Any network') }], st.wifiOnly ? 'wifi' : 'any', 'data-act="backup-net"');
-        const note = often ? T('Off: it backs up only when you tap Back up now.') : T("Wi-Fi only waits for Wi-Fi, so it won't use mobile data.");
-        return { title: often ? T('Back up') : T('Network'), sub: T('Google Drive'), body: `${sw}<p class="dnote">${note}</p><div class="actions">${closeBtn()}</div>` };
+        return { title: T('Automatic backups'), sub: T('Google Drive'), body: `
+          ${field(T('How often'), seg(FREQ.map(([v, l]) => ({ val: v, label: T(l) })), st.frequency, 'data-act="backup-freq"'))}
+          ${field(T('Network'), seg([{ val: 'wifi', label: T('Wi-Fi only') }, { val: 'any', label: T('Any network') }], st.wifiOnly ? 'wifi' : 'any', 'data-act="backup-net"'))}
+          <p class="dnote">${T('Wi-Fi only never uses mobile data. Off backs up only when you tap the round button at the top of a page.')}</p>
+          <div class="actions">${closeBtn()}</div>` };
       }
+      case 'restore-from':
+        return { title: T('Restore'), sub: T('Google Drive or a file'), body: `<p class="dlg-text">${T('Restoring a backup replaces what is on this phone.')}</p>
+          <div class="actions"><button class="btn" data-act="restore-drive">${icon('download')}${T('From Google Drive')}</button><button class="btn" data-act="restore-file">${T('From a file')}</button></div>
+          <div class="actions"><button class="btn" data-act="close">${T('Cancel')}</button></div>` };
       case 'payday': {
         const nx = nextPayday(), cur = s.payday;
         const days = Array.from({ length: 31 }, (_, i) => i + 1).map((n) => `<button type="button" data-act="payday-day" data-val="${n}" aria-pressed="${n === cur}">${n}</button>`).join('');
@@ -1540,6 +1545,8 @@
       }
       case 'quick-settings': closeDialog(); ui.scroll.settings = 0; return act({ dataset: { act: 'tab', tab: 'settings' }, contains: (n) => el.contains(n) }, e);
       case 'backup-restore': if (A()) A().backupRestore(); render(); return;
+      case 'restore-drive': closeDialog(); if (A()) A().backupRestore(); render(); return;
+      case 'restore-file': closeDialog(); pickFile(); return;
     }
   }
 
